@@ -61,7 +61,7 @@
     stage.addEventListener('gestureend', function (e) { e.preventDefault(); });
 
     stage.addEventListener('pointerdown', function (e) {
-      stage.setPointerCapture(e.pointerId);
+      try { stage.setPointerCapture(e.pointerId); } catch (err) { /* متصفحات قديمة */ }
       pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
       moved = false;
       if (pts.size === 2) {
@@ -112,6 +112,48 @@
     stage.addEventListener('touchmove', function (e) {
       if (e.touches && e.touches.length > 1) e.preventDefault();
     }, { passive: false });
+
+    if (!window.PointerEvent) {
+      var touchPts = {}, tStartDist = 0, tStartScale = 1, tLast = null;
+      function tList() { return Object.keys(touchPts).map(function (k) { return touchPts[k]; }); }
+      stage.addEventListener('touchstart', function (e) {
+        for (var i = 0; i < e.touches.length; i++) {
+          var t = e.touches[i];
+          touchPts[t.identifier] = { x: t.clientX, y: t.clientY };
+        }
+        var l = tList();
+        tLast = l.length === 1 ? { x: l[0].x, y: l[0].y } : null;
+        if (l.length === 2) { tStartDist = dist(l); tStartScale = scale; }
+      }, { passive: true });
+      stage.addEventListener('touchmove', function (e) {
+        if (e.touches.length > 1) e.preventDefault();
+        for (var i = 0; i < e.touches.length; i++) {
+          var t = e.touches[i];
+          touchPts[t.identifier] = { x: t.clientX, y: t.clientY };
+        }
+        var l = tList();
+        if (l.length === 1 && scale > 1.001) {
+          if (tLast) { tx += l[0].x - tLast.x; ty += l[0].y - tLast.y; clamp(); apply(); }
+          tLast = { x: l[0].x, y: l[0].y };
+        } else if (l.length >= 2 && tStartDist > 0) {
+          var target = Math.max(MIN, Math.min(MAX, tStartScale * (dist(l) / tStartDist)));
+          var m = mid(l), rect = stage.getBoundingClientRect();
+          var cx = m.x - rect.left - rect.width / 2;
+          var cy = m.y - rect.top - rect.height / 2;
+          var k = target / scale;
+          tx = cx - (cx - tx) * k;
+          ty = cy - (cy - ty) * k;
+          scale = target;
+          clamp(); apply();
+        }
+      }, { passive: false });
+      stage.addEventListener('touchend', function (e) {
+        for (var i = 0; i < e.changedTouches.length; i++) delete touchPts[e.changedTouches[i].identifier];
+        if (tList().length < 2) tStartDist = 0;
+        tLast = null;
+      });
+      stage.addEventListener('touchcancel', function () { touchPts = {}; tStartDist = 0; });
+    }
 
     apply();
   }

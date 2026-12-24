@@ -1,7 +1,7 @@
 /* مكتب 3M — Service Worker
    الشبكة أولاً لكل حاجة (HTML + JS + CSS)، والكاش للطوارئ بس،
    عشان أي تحديث يظهر فورًا ومحدش يعلق على نسخة قديمة. */
-const VERSION = '3m-v1.1.0';
+const VERSION = '3m-v1.1.1';
 const SHELL = [
   '/', '/bookings', '/customers', '/programs', '/reports', '/client',
   '/posters', '/settings', '/static/offline.html'
