@@ -326,3 +326,13 @@ select.fi { appearance: none; background-image: none; }
   border:0; font:inherit; font-weight:700; padding:11px 18px; border-radius:999px; cursor:pointer; margin:8px 0 0; }
 .install-btn .ic { width:16px; height:16px; }
 .ios-install { font-size:12.5px; color:var(--muted); margin:8px 0 0; line-height:1.7; }
+
+/* قناة واتساب المكتب */
+.wa-channel { background:#25D366 !important; color:#fff !important; margin-top:8px; }
+.wa-qr { display:flex; align-items:center; gap:12px; justify-content:center; flex-wrap:wrap;
+  background:#fff; border:1px solid var(--line); border-radius:16px; padding:12px; margin-top:16px; }
+.wa-qr img { width:104px; height:104px; border-radius:10px; display:block; }
+.wa-qr-line { display:flex; flex-direction:column; gap:4px; font-size:13px; color:var(--muted); }
+.wa-qr-line strong { color:var(--navy); font-size:13.5px; }
+.wa-qr-line a { color:#0B3C6B; font-weight:700; text-decoration:none; }
+@media print { .wa-qr { display:none; } }
