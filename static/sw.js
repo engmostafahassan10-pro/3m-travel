@@ -2,7 +2,7 @@
    الشبكة أولاً لكل حاجة (HTML + JS + CSS)، والكاش للطوارئ بس،
    عشان أي تحديث يظهر فورًا ومحدش يعلق على نسخة قديمة.
    لو السيرفر رد خطأ (502 وقت الريلود) أو الشبكة قطعت، بنعرض صفحة عربية مفهومة. */
-const VERSION = '3m-v1.2.0';
+const VERSION = '3m-v1.2.1';
 const MAINT = '/static/maintenance.html';
 const OFFLINE = '/static/offline.html';
 const SHELL = [
