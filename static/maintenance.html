@@ -62,7 +62,9 @@
       if (up) {
         done = true;
         setStatus('تمام، بنفتح الصفحة…');
-        location.reload();
+        var back = document.referrer && document.referrer.indexOf(location.origin) === 0
+          ? document.referrer : '/client';
+        location.replace(back);
         return;
       }
       tries++;
