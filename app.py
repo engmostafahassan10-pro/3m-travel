@@ -33,13 +33,16 @@ os.makedirs(OUT_DIR, exist_ok=True)
 
 app = Flask(__name__)
 
-ASSET_VERSION = "20261224-8"   # بيتغير مع كل نشر عشان الكاش يتبطل
+ASSET_VERSION = "20261224-9"   # بيتغير مع كل نشر عشان الكاش يتبطل
 
 
 @app.context_processor
 def _inject_asset_version():
     return {"asset_v": ASSET_VERSION}
 app.config["JSON_AS_ASCII"] = False
+
+# علم الصيانة: لو الملف ده موجود، الموقع بيرد بصفحة عربية «التطبيق بيتحدّث» بدل أي صفحة
+MAINTENANCE_FLAG = os.path.join(dbm.DATA_DIR, "maintenance.flag")
 # قوالب تتحدث من غير ما نعمل ريلود للسايت (الريلود بيفتح لحظة 502)
 app.config["TEMPLATES_AUTO_RELOAD"] = True
 
@@ -71,6 +74,23 @@ app.secret_key = _secret_key()
 app.config["SESSION_COOKIE_HTTPONLY"] = True
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(days=30)
+
+
+@app.before_request
+def _maintenance_guard():
+    """صفحة صيانة عربية وقت التحديث بدل صفحة الخطأ الإنجليزية."""
+    if request.endpoint == "static":
+        return None
+    if os.path.exists(MAINTENANCE_FLAG):
+        path = os.path.join(app.static_folder, "maintenance.html")
+        try:
+            with open(path, encoding="utf-8") as fh:
+                html = fh.read()
+        except OSError:
+            html = "<h1>التطبيق بيتحدّث دلوقتي</h1>"
+        return html, 503, {"Content-Type": "text/html; charset=utf-8",
+                           "Retry-After": "30"}
+    return None
 
 _AR_DIGITS = str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")
 
