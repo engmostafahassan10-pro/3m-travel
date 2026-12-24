@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import money, initials %}
+{% block title %}طلبات الحجز{% endblock %}
+{% block h1 %}طلبات الحجز{% endblock %}
+{% block sub %}طلبات العملاء من شاشة العميل — الموافقة بتنشئ حجز فعلي بكود{% endblock %}
+
+{% block content %}
+<div class="tabs">
+  <a class="tab {{ 'on' if status == 'pending' }}" href="{{ url_for('requests_page', status='pending') }}">
+    بانتظار الرد {% if counts.get('pending') %}<span class="tab-n">{{ counts.get('pending') }}</span>{% endif %}
+  </a>
+  <a class="tab {{ 'on' if status == 'approved' }}" href="{{ url_for('requests_page', status='approved') }}">تمت الموافقة</a>
+  <a class="tab {{ 'on' if status == 'rejected' }}" href="{{ url_for('requests_page', status='rejected') }}">مرفوضة</a>
+  <a class="tab {{ 'on' if not status }}" href="{{ url_for('requests_page', status='') }}">الكل</a>
+</div>
+
+{% if items %}
+<div class="req-list">
+  {% for it in items %}
+  {% set r = it.r %}
+  <div class="req-card">
+    <div class="rc-head">
+      <div class="name-cell"><span class="avatar">{{ initials(r.acc_name) }}</span>
+        <div>
+          <b>{{ r.acc_name }}</b>
+          <div class="muted small" dir="ltr">{{ r.acc_phone }}</div>
+        </div>
+      </div>
+      <div class="rc-status">
+        {% if r.status == 'pending' %}<span class="badge dep">بانتظار الرد</span>
+        {% elif r.status == 'approved' %}<span class="badge paid">تمت الموافقة</span>
+        {% else %}<span class="badge cancel">مرفوض</span>{% endif %}
+        <div class="muted small"><span dir="ltr">{{ r.created_at[:16].replace('T', ' ') if r.created_at else '' }}</span></div>
+      </div>
+    </div>
+
+    <div class="rc-body">
+      <div><span>البرنامج</span><b>{{ r.level }} — {{ r.days|ar }} يوم</b></div>
+      <div><span>التواريخ</span><b>{{ r.dates_text|ard }}</b></div>
+      <div><span>الغرفة</span><b>{{ {'double':'ثنائية','triple':'ثلاثية','quad':'رباعية'}.get(r.occupancy, 'ثنائية') }}</b></div>
+      <div><span>أفراد / أطفال / رضع</span><b>{{ r.travelers|ar }} / {{ r.children|ar }} / {{ r.infants|ar }}</b></div>
+      <div><span>تقدير الإجمالي</span><b>{{ money(it.bd.total) }} ج.م</b></div>
+      <div><span>المقدم المتوقع</span><b class="green">{{ money(it.bd.deposit_amount) }} ج.م</b></div>
+    </div>
+
+    {% if r.notes %}<div class="rc-note">ملاحظات العميل: {{ r.notes }}</div>{% endif %}
+    {% if r.status == 'rejected' and r.reject_reason %}<div class="rc-note">سبب الرفض: {{ r.reject_reason }}</div>{% endif %}
+
+    <div class="rc-acts">
+      {% if r.status == 'pending' %}
+      <form method="post" action="{{ url_for('request_approve', rid=r.id) }}"
+            onsubmit="return confirm('موافقة على طلب {{ r.acc_name }} وإنشاء حجز فعلي؟')">
+        <button class="btn btn-primary" type="submit"><svg class="ic"><use href="#i-check"/></svg>موافقة وإنشاء حجز</button>
+      </form>
+      <form method="post" action="{{ url_for('request_reject', rid=r.id) }}" style="display:flex;gap:8px;flex-wrap:wrap">
+        <input name="reason" placeholder="سبب الرفض (اختياري)"
+               style="padding:10px 14px;border:1px solid #DDE8F3;border-radius:12px;font:inherit;min-width:180px">
+        <button class="btn btn-ghost" type="submit">رفض</button>
+      </form>
+      {% elif r.status == 'approved' and r.booking_id %}
+      <a class="btn btn-ghost" href="{{ url_for('booking_view', bid=r.booking_id) }}">افتح الحجز</a>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card">
+  <div class="card-body">
+    <div class="empty">
+      <svg class="ic"><use href="#i-check"/></svg>
+      <div>{{ 'مفيش طلبات في الحالة دي.' if status else 'مفيش طلبات لسه.' }}</div>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{% block title %}برامج العمرة{% endblock %} — {{ settings.company_ar }}</title>
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/app-icon-512.png') }}">
+  <meta name="theme-color" content="#0B3C6B">
+  <meta name="description" content="{{ settings.company_ar }} — {{ settings.tagline }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='client.css') }}">
+</head>
+<body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-plane" viewBox="0 0 24 24"><path d="M2 14.5 21 6l-3.5 5.5-6.5 2-3 4.5-1.5-4-4.5-1.5Z"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s6.5-6 6.5-11a6.5 6.5 0 1 0-13 0C5.5 15 12 21 12 21Z"/><circle cx="12" cy="10" r="2.4"/></symbol>
+  <symbol id="i-bed" viewBox="0 0 24 24"><path d="M3 18V7"/><path d="M3 12h18v6"/><path d="M3 18h18"/><path d="M7.5 12V9.5h4V12"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M6.5 3.5h3l1.5 4-2 1.5a11 11 0 0 0 6 6l1.5-2 4 1.5v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.5 5.7 2 2 0 0 1 6.5 3.5Z"/></symbol>
+  <symbol id="i-wa" viewBox="0 0 24 24"><path d="M3.6 20.4 5 16.6a8 8 0 1 1 3 3l-4.4.8Z"/><path d="M8.7 8.6c.3 2.2 2.5 4.4 4.7 4.7"/></symbol>
+  <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 8V3h10v5"/><rect x="3.5" y="8" width="17" height="8" rx="2.5"/><path d="M7 13h10v8H7z"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c0-3.6 3-6 7-6s7 2.4 7 6"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10" width="15" height="10.5" rx="3"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 13 4.5 4.5L19 7"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Z"/><path d="M9 8h6M9 12h6"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-out" viewBox="0 0 24 24"><path d="M14 4H6v16h8"/><path d="M11 12h9"/><path d="m17 8.5 3.5 3.5L17 15.5"/></symbol>
+</svg>
+
+<header class="top">
+  <img class="logo" src="{{ url_for('static', filename='img/app-icon-512.png') }}" alt="3M Travel">
+  <h1>{{ settings.company_ar }}</h1>
+  <p>{{ settings.tagline }}</p>
+  {% block top_actions %}
+  <div class="top-actions">
+    {% if account %}
+      <a class="chip solid" href="{{ url_for('client_account') }}"><svg class="ic"><use href="#i-user"/></svg>حسابي</a>
+    {% else %}
+      <a class="chip" href="{{ url_for('client_login') }}"><svg class="ic"><use href="#i-lock"/></svg>دخول</a>
+      <a class="chip solid" href="{{ url_for('client_register') }}"><svg class="ic"><use href="#i-plus"/></svg>تسجيل</a>
+    {% endif %}
+  </div>
+  {% endblock %}
+</header>
+
+<div class="wrap">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      {% for cat, msg in messages %}
+      <div class="flash {{ cat }}">
+        <svg class="ic"><use href="#{{ 'i-check' if cat == 'ok' else 'i-clock' }}"/></svg>
+        <span>{{ msg }}</span>
+      </div>
+      {% endfor %}
+    {% endif %}
+  {% endwith %}
+
+  {% block content %}{% endblock %}
+
+  <div class="foot">
+    <div class="name">{{ settings.contact_name }}</div>
+    <div>{{ settings.company_ar }}</div>
+    <div class="foot-acts">
+      <a href="tel:{{ settings.phone1 }}"><svg class="ic"><use href="#i-phone"/></svg>{{ settings.phone1 }}</a>
+      {% if wa %}<a class="wa" href="https://wa.me/{{ wa }}" target="_blank" rel="noopener"><svg class="ic"><use href="#i-wa"/></svg>واتساب</a>{% endif %}
+    </div>
+  </div>
+</div>
+
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () { navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(function () {}); });
+  }
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

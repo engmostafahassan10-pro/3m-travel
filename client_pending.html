@@ -1,0 +1,32 @@
+{% extends 'client_base.html' %}
+{% block title %}حسابك تحت المراجعة{% endblock %}
+
+{% block top_actions %}
+<div class="top-actions">
+  <form method="post" action="{{ url_for('client_logout') }}" style="display:inline">
+    <button class="chip" type="submit"><svg class="ic"><use href="#i-out"/></svg>خروج</button>
+  </form>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="auth center">
+  <div class="big-icon"><svg class="ic"><use href="#i-clock"/></svg></div>
+  <h2>حسابك اتبعت للمكتب</h2>
+  <p class="auth-sub">
+    أهلاً {{ acc.name }} — تسجيلك وصل، والمكتب بيراجعه قبل ما يفتح لك الحجوزات.
+    عادةً بياخد وقت قصير في مواعيد العمل.
+  </p>
+
+  <div class="info-list">
+    <div><span>الاسم</span><b>{{ acc.name }}</b></div>
+    <div><span>الموبايل</span><b>{{ acc.phone }}</b></div>
+    <div><span>الحالة</span><b class="pending">بانتظار الموافقة</b></div>
+  </div>
+
+  <p class="auth-note">لو مستعجل، كلّم المكتب على {{ settings.phone1 }} وقول لهم إنك سجلت في التطبيق.</p>
+
+  <a class="btn primary big" href="tel:{{ settings.phone1 }}"><svg class="ic"><use href="#i-phone"/></svg>اتصل بالمكتب</a>
+  <a class="btn ghost big" href="{{ url_for('client') }}"><svg class="ic"><use href="#i-calendar"/></svg>شوف البرامج والأسعار</a>
+</div>
+{% endblock %}

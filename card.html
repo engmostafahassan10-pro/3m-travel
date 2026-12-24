@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}كارت التواصل{% endblock %}
+{% block h1 %}كارت التواصل{% endblock %}
+{% block sub %}كارت جاهز للمشاركة على واتساب أو فيسبوك{% endblock %}
+{% block actions %}<a class="btn btn-ghost" href="{{ url_for('poster') }}"><svg class="ic"><use href="#i-image"/></svg>بوستر الرحلات</a>{% endblock %}
+
+{% block content %}
+<div class="poster-layout">
+  <form method="post" class="card">
+    <div class="card-head"><div class="card-title"><svg class="ic"><use href="#i-card"/></svg>بيانات الكارت</div></div>
+    <div class="card-body">
+      <div class="form-grid">
+        <div class="field full"><label>الاسم</label><input name="contact_name" value="{{ settings.contact_name }}"></div>
+        <div class="field"><label>موبايل 1</label><input name="phone1" value="{{ settings.phone1 }}"></div>
+        <div class="field"><label>موبايل 2</label><input name="phone2" value="{{ settings.phone2 }}"></div>
+        <div class="field full"><label>السطر التعريفي</label><input name="tagline" value="{{ settings.tagline }}"></div>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit"><svg class="ic"><use href="#i-image"/></svg>إنشاء الكارت</button>
+      </div>
+    </div>
+  </form>
+
+  <div class="preview-box">
+    <div class="card-title" style="margin-bottom:10px"><svg class="ic"><use href="#i-card"/></svg>المعاينة</div>
+    {% if image_url %}
+      <img src="{{ image_url }}" alt="كارت التواصل">
+      <a class="btn btn-primary btn-block" style="margin-top:12px" href="{{ image_url }}" download>
+        <svg class="ic"><use href="#i-download"/></svg>تحميل الكارت PNG
+      </a>
+    {% else %}
+      <div class="empty" style="padding:60px 10px">
+        <svg class="ic"><use href="#i-card"/></svg>
+        <div>اضغط «إنشاء الكارت» وهتشوف المعاينة هنا.</div>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

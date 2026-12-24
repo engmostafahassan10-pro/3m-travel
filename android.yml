@@ -1,0 +1,80 @@
+name: build-android-apk
+
+# يبني ملف APK تلقائيًا على GitHub — من غير ما تحتاج Android على جهازك.
+# - على أي push لفرع main (لو فيه تعديل في android-app)
+# - أو يدويًا من تبويب Actions
+# - ولما تعمل Tag اسمه v1.0.0 بيتعمل Release والـ APK يترفع عليه كلينك تحميل
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: android-app
+
+    steps:
+      - name: سحب الكود
+        uses: actions/checkout@v4
+
+      - name: تنصيب Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: تنصيب Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: تنصيب أدوات أندرويد
+        uses: android-actions/setup-android@v3
+
+      - name: تنصيب مكتبات Capacitor
+        run: npm install
+
+      - name: إنشاء مشروع أندرويد
+        run: |
+          if [ ! -d android ]; then npx cap add android; fi
+          npx cap sync android
+
+      - name: توليد أيقونة التطبيق
+        run: npx @capacitor/assets generate --android || echo "تخطي توليد الأيقونة"
+
+      - name: بناء APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: رفع APK كـ Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: 3m-travel-apk
+          path: android-app/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+
+      - name: إنشاء Release وإرفاق APK (على Tag فقط)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: "3M Travel ${{ github.ref_name }}"
+          body: |
+            نسخة أندرويد من تطبيق مكتب 3M للسياحة.
+
+            طريقة التثبيت:
+            1. نزّل ملف app-debug.apk من تحت.
+            2. افتحه على الموبايل، ولو ظهر تحذير اختار «السماح بالتثبيت من المصدر ده».
+            3. افتح التطبيق.
+          files: android-app/android/app/build/outputs/apk/debug/app-debug.apk
+          draft: false
+          prerelease: false

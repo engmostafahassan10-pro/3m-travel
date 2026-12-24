@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import status_badge, money, initials %}
+{% block title %}الحجوزات{% endblock %}
+{% block h1 %}الحجوزات{% endblock %}
+{% block sub %}{{ rows|length }} حجز — إجمالي {{ money(totals.total) }} ج.م{% endblock %}
+{% block actions %}
+  <form method="get" style="display:flex;gap:8px;flex-wrap:wrap">
+    <input name="q" value="{{ q }}" placeholder="ابحث بالاسم أو الكود"
+           style="padding:10px 14px;border:1px solid #DDE8F3;border-radius:12px;font:inherit;min-width:200px">
+    <select name="status" onchange="this.form.submit()"
+            style="padding:10px 14px;border:1px solid #DDE8F3;border-radius:12px;font:inherit;background:#fff">
+      <option value="">كل الحالات</option>
+      <option value="due" {{ 'selected' if status == 'due' }}>عليهم باقي</option>
+      {% for s in ['جديد', 'مقدم مدفوع', 'مسدد', 'ملغي'] %}
+      <option value="{{ s }}" {{ 'selected' if status == s }}>{{ s }}</option>
+      {% endfor %}
+    </select>
+    <button class="btn btn-ghost" type="submit"><svg class="ic"><use href="#i-search"/></svg>بحث</button>
+  </form>
+  <a class="btn btn-primary" href="{{ url_for('booking_new') }}"><svg class="ic"><use href="#i-plus"/></svg>حجز جديد</a>
+{% endblock %}
+
+{% block content %}
+<div class="grid stats stats-3" style="margin-bottom:18px">
+  <div class="stat"><div class="label">إجمالي الحجوزات المعروضة</div><div class="value">{{ money(totals.total) }} <small>ج.م</small></div></div>
+  <div class="stat green"><div class="label">المحصّل</div><div class="value">{{ money(totals.paid) }} <small>ج.م</small></div></div>
+  <div class="stat red"><div class="label">المتبقي</div><div class="value">{{ money(totals.remaining) }} <small>ج.م</small></div></div>
+</div>
+
+<div class="card">
+  <div class="card-body tight">
+    {% if rows %}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>الكود</th><th>العميل</th><th>البرنامج</th><th>الغرفة</th><th>أفراد</th><th>الإجمالي</th><th>المدفوع</th><th>المتبقي</th><th>الحالة</th></tr></thead>
+        <tbody>
+        {% for b in rows %}
+          <tr onclick="location.href='{{ url_for('booking_view', bid=b.id) }}'" style="cursor:pointer">
+            <td class="muted small" data-label="الكود">{{ b.code }}</td>
+            <td data-label="العميل"><div class="name-cell"><span class="avatar">{{ initials(b.customer_name) }}</span>
+              <div>{{ b.customer_name or '-' }}<div class="muted small">{{ b.customer_phone or '' }}</div></div></div></td>
+            <td class="small" data-label="البرنامج">{{ b.level }} {{ b.days }} يوم<div class="muted small">{{ b.issue }}</div></td>
+            <td class="small" data-label="الغرفة">{{ {'double':'ثنائي','triple':'ثلاثي','quad':'رباعي'}[b.occupancy] }}</td>
+            <td class="num" data-label="أفراد">{{ b.travelers }}</td>
+            <td class="num" data-label="الإجمالي">{{ money(b.total) }}</td>
+            <td class="num" data-label="المدفوع">{{ money(b.paid_amount) }}</td>
+            <td class="num {{ 'muted' if not b.remaining }}" data-label="المتبقي">{{ money(b.remaining) }}</td>
+            <td data-label="الحالة">{{ status_badge(b.status) }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty">
+      <svg class="ic"><use href="#i-calendar"/></svg>
+      <div>{{ 'مفيش حجوزات بالفلتر ده.' if (q or status) else 'لسه مفيش حجوزات.' }}</div>
+      <a class="btn btn-primary btn-sm" href="{{ url_for('booking_new') }}"><svg class="ic ic-sm"><use href="#i-plus"/></svg>{{ 'حجز جديد' if (q or status) else 'تسجيل أول حجز' }}</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

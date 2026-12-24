@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+{% block title %}بوستر الرحلات{% endblock %}
+{% block h1 %}مولّد البوستر{% endblock %}
+{% block sub %}عدّل العنوان والأسعار وحمّل البوستر جاهز للطباعة{% endblock %}
+
+{% block content %}
+<div class="poster-layout">
+  <form method="post">
+    <div class="card">
+      <div class="card-head"><div class="card-title"><svg class="ic"><use href="#i-image"/></svg>بيانات البوستر</div></div>
+      <div class="card-body">
+        <div class="form-grid">
+          <div class="field">
+            <label>الإصدار</label>
+            <input name="issue" value="الإصدار السابع">
+          </div>
+          <div class="field">
+            <label>الأرقام</label>
+            <select name="digits">
+              <option value="arabic">عربية (٧٢٠٠٠)</option>
+              <option value="latin">إنجليزية (72,000)</option>
+            </select>
+          </div>
+          <div class="field full">
+            <label>العنوان الرئيسي</label>
+            <input name="title" value="رحلات ( شهر رمضان المعظم )">
+          </div>
+          <div class="field full">
+            <label>السطر التوضيحي</label>
+            <input name="subtitle" value="يتشرف مكتب 3M بأن يقدم لعملائه الكرام أسعار برامج العمرة لعام ١٤٤٨ هـ / ٢٠٢٧">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><div class="card-title"><svg class="ic"><use href="#i-layers"/></svg>صفوف البرامج</div></div>
+      <div class="card-body">
+        <div class="poster-rows">
+          {% for p in progs %}
+          <div class="poster-row">
+            <div class="pr-head"><span>صف {{ loop.index }}</span><span class="muted small">{{ p.issue }}</span></div>
+            <div class="pr-grid">
+              <div class="field"><label>المستوى</label><input name="level_{{ loop.index0 }}" value="{{ p.level }}"></div>
+              <div class="field"><label>الأيام</label><input name="days_{{ loop.index0 }}" value="{{ p.days }}"></div>
+              <div class="field" style="grid-column:span 2"><label>خط السير</label><input name="itinerary_{{ loop.index0 }}" value="{{ p.itinerary }}"></div>
+              <div class="field" style="grid-column:span 2"><label>التواريخ</label><input name="dates_{{ loop.index0 }}" value="{{ p.dates_text }}"></div>
+              <div class="field" style="grid-column:span 2"><label>فندق مكة</label><input name="makkah_{{ loop.index0 }}" value="{{ p.makkah_hotel }}"></div>
+              <div class="field" style="grid-column:span 2"><label>فندق المدينة</label><input name="madinah_{{ loop.index0 }}" value="{{ p.madinah_hotel }}"></div>
+              <div class="field"><label>ثنائي</label><input name="pdouble_{{ loop.index0 }}" value="{{ p.price_double }}"></div>
+              <div class="field"><label>ثلاثي</label><input name="ptriple_{{ loop.index0 }}" value="{{ p.price_triple }}"></div>
+              <div class="field"><label>رباعي</label><input name="pquad_{{ loop.index0 }}" value="{{ p.price_quad }}"></div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><div class="card-title"><svg class="ic"><use href="#i-doc"/></svg>الشروط</div></div>
+      <div class="card-body">
+        <div class="form-grid">
+          <div class="field full">
+            <label>الأسعار تشمل</label>
+            <textarea name="terms_include" rows="7">{{ settings.terms_include }}</textarea>
+          </div>
+          <div class="field full">
+            <label>المستندات المطلوبة</label>
+            <textarea name="terms_docs" rows="5">{{ settings.terms_docs }}</textarea>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-primary" type="submit"><svg class="ic"><use href="#i-image"/></svg>إنشاء البوستر</button>
+        </div>
+      </div>
+    </div>
+  </form>
+
+  <div class="preview-box">
+    <div class="card-title" style="margin-bottom:10px"><svg class="ic"><use href="#i-image"/></svg>المعاينة</div>
+    {% if image_url %}
+      <img src="{{ image_url }}" alt="البوستر">
+      <a class="btn btn-primary btn-block" style="margin-top:12px" href="{{ image_url }}" download>
+        <svg class="ic"><use href="#i-download"/></svg>تحميل البوستر PNG
+      </a>
+      <div class="hint" style="margin-top:8px">المقاس A4 بدقة 300 DPI — جاهز للطباعة أو للنشر على فيسبوك.</div>
+    {% else %}
+      <div class="empty" style="padding:60px 10px">
+        <svg class="ic"><use href="#i-image"/></svg>
+        <div>اضغط «إنشاء البوستر» وهتشوف المعاينة هنا.</div>
+      </div>
+    {% endif %}
+
+    <div style="margin-top:18px;padding-top:16px;border-top:1px solid var(--line)">
+      <div class="card-title" style="margin-bottom:10px"><svg class="ic"><use href="#i-card"/></svg>كارت التواصل</div>
+      <form method="post" action="{{ url_for('card') }}">
+        <div class="field" style="margin-bottom:8px"><label>الاسم</label><input name="contact_name" value="{{ settings.contact_name }}"></div>
+        <div class="field" style="margin-bottom:8px"><label>موبايل 1</label><input name="phone1" value="{{ settings.phone1 }}"></div>
+        <div class="field" style="margin-bottom:8px"><label>موبايل 2</label><input name="phone2" value="{{ settings.phone2 }}"></div>
+        <div class="field" style="margin-bottom:10px"><label>السطر التعريفي</label><input name="tagline" value="{{ settings.tagline }}"></div>
+        <button class="btn btn-ghost btn-block" type="submit">إنشاء كارت التواصل</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

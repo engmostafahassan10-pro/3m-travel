@@ -1,0 +1,30 @@
+# بيانات وقواعد بيانات — ممنوع ترفعها
+data/
+*.db
+*.sqlite
+*.sqlite3
+
+# ملفات مولّدة
+out/
+*.pyc
+__pycache__/
+.venv/
+venv/
+env/
+
+# أسرار وإعدادات محلية
+.env
+.env.*
+instance/
+*.pem
+*.keystore
+*.jks
+
+# QR بيتولّد مع التشغيل
+static/img/lan-qr.png
+
+# نظام التشغيل والمحرر
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ settings.company_ar }}{% endblock %} | 3M Travel</title>
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/app-icon-512.png') }}">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='img/app-icon-512.png') }}">
+  <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
+  <meta name="theme-color" content="#0B3C6B">
+  <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+</head>
+<body>
+<svg class="sprite" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 5.2a3 3 0 0 1 0 5.6"/><path d="M17.5 14.4c2.1.6 3.5 2.4 3.5 5"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 8 4.5-8 4.5L4 7.5 12 3Z"/><path d="m4 12 8 4.5 8-4.5"/><path d="m4 16.5 8 4.5 8-4.5"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/><path d="M8 14h3v3H8z"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V4"/><path d="M4 20h16"/><rect x="7.5" y="12" width="3" height="5" rx="1"/><rect x="13" y="8" width="3" height="9" rx="1"/><rect x="18" y="14" width="2.5" height="3" rx="1"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="3"/><circle cx="8.5" cy="10" r="1.6"/><path d="m4 17 5-4.5 4 3.5 3-2.5 4 3.5"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 14.5a7.6 7.6 0 0 0 0-5l1.6-1.3-2-3.4-1.9.8a7.6 7.6 0 0 0-4.3-2.5L12.5 1h-4l-.3 2.1A7.6 7.6 0 0 0 4 5.6l-1.9-.8-2 3.4L1.7 9.5a7.6 7.6 0 0 0 0 5L0 15.8l2 3.4 1.9-.8a7.6 7.6 0 0 0 4.3 2.5l.3 2.1h4l.3-2.1a7.6 7.6 0 0 0 4.3-2.5l1.9.8 2-3.4-1.6-1.3Z" transform="translate(1.2 0) scale(.9)"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M6.5 3.5h3l1.5 4-2 1.5a11 11 0 0 0 6 6l1.5-2 4 1.5v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.5 5.7 2 2 0 0 1 6.5 3.5Z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M4 20h16"/></symbol>
+  <symbol id="i-print" viewBox="0 0 24 24"><path d="M7 8V3h10v5"/><rect x="3.5" y="8" width="17" height="8" rx="2.5"/><path d="M7 13h10v8H7z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V4.5h6V7"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L20 8l-4-4L4 16v4Z"/><path d="m14.5 5.5 4 4"/></symbol>
+  <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Z"/><path d="M9 8h6M9 12h6"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/><path d="M9.5 12h5M9.5 15.5h5"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/><circle cx="17" cy="14.5" r="1.2"/></symbol>
+  <symbol id="i-monitor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2.5"/><path d="M8 20h8M12 16v4"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 13 4.5 4.5L19 7"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c0-3.6 3-6 7-6s7 2.4 7 6"/></symbol>
+  <symbol id="i-plane" viewBox="0 0 24 24"><path d="M2 14.5 21 6l-3.5 5.5-6.5 2-3 4.5-1.5-4-4.5-1.5Z"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s6.5-6 6.5-11a6.5 6.5 0 1 0-13 0C5.5 15 12 21 12 21Z"/><circle cx="12" cy="10" r="2.4"/></symbol>
+  <symbol id="i-bed" viewBox="0 0 24 24"><path d="M3 18V7"/><path d="M3 12h18v6"/><path d="M3 18h18"/><path d="M7.5 12V9.5h4V12"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4.5" y="10" width="15" height="10.5" rx="3"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10"/></symbol>
+  <symbol id="i-card" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18"/><path d="M6.5 14.5h4"/></symbol>
+</svg>
+
+<div class="shell">
+  <aside class="sidebar">
+    <a class="brand" href="{{ url_for('dashboard') }}">
+      <img src="{{ url_for('static', filename='img/app-icon-512.png') }}" alt="3M Travel">
+      <div>
+        <div class="brand-name">3M Travel</div>
+        <div class="brand-sub">{{ settings.company_ar }}</div>
+      </div>
+    </a>
+
+    {% macro navlink(endpoint, icon, label, key) -%}
+      <a href="{{ url_for(endpoint) }}" class="{{ 'on' if active == key else '' }}">
+        <svg class="ic"><use href="#i-{{ icon }}"/></svg><span>{{ label }}</span>
+      </a>
+    {%- endmacro %}
+
+    <nav class="nav">
+      {{ navlink('dashboard', 'home', 'الرئيسية', 'home') }}
+      {{ navlink('bookings', 'calendar', 'الحجوزات', 'bookings') }}
+      {{ navlink('customers', 'users', 'العملاء', 'customers') }}
+      <a href="{{ url_for('accounts_page') }}" class="{{ 'on' if active == 'accounts' else '' }}">
+        <svg class="ic"><use href="#i-user"/></svg><span>حسابات العملاء</span>
+        {% if pending_accounts %}<b class="nav-badge">{{ pending_accounts }}</b>{% endif %}
+      </a>
+      <a href="{{ url_for('requests_page') }}" class="{{ 'on' if active == 'requests' else '' }}">
+        <svg class="ic"><use href="#i-receipt"/></svg><span>طلبات الحجز</span>
+        {% if pending_requests %}<b class="nav-badge">{{ pending_requests }}</b>{% endif %}
+      </a>
+      {{ navlink('programs', 'layers', 'البرامج والأسعار', 'programs') }}
+      {{ navlink('reports', 'chart', 'التقارير', 'reports') }}
+      <div class="nav-sep"></div>
+      {{ navlink('poster', 'image', 'بوستر الرحلات', 'poster') }}
+      {{ navlink('client', 'monitor', 'شاشة العميل', 'client') }}
+      {{ navlink('settings_page', 'settings', 'الإعدادات', 'settings') }}
+    </nav>
+
+    <div class="sidebar-foot">
+      <strong>{{ settings.contact_name }}</strong>
+      {{ settings.phone1 }}<br>{{ settings.phone2 }}
+      {% if settings.office_pin %}
+      <form method="post" action="{{ url_for('office_lock_out') }}" style="margin-top:10px">
+        <button class="btn btn-ghost btn-sm" type="submit" style="width:100%">قفل المكتب</button>
+      </form>
+      {% endif %}
+    </div>
+  </aside>
+
+  <main>
+    <div class="topbar">
+      <div>
+        <h1>{% block h1 %}{% endblock %}</h1>
+        <p class="sub">{% block sub %}{% endblock %}</p>
+      </div>
+      <div class="topbar-actions">{% block actions %}{% endblock %}</div>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flashes">
+          {% for cat, msg in messages %}
+          <div class="flash {{ cat }}">
+            <svg class="ic"><use href="#{{ 'i-check' if cat == 'ok' else ('i-receipt' if cat == 'warn' else 'i-doc') }}"/></svg>
+            <span>{{ msg }}</span>
+            <button type="button" class="flash-x" onclick="this.parentNode.remove()" aria-label="إغلاق">×</button>
+          </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+</div>
+
+<nav class="bottomnav">
+  <a href="{{ url_for('dashboard') }}" class="{{ 'on' if active == 'home' else '' }}"><svg class="ic"><use href="#i-home"/></svg>الرئيسية</a>
+  <a href="{{ url_for('bookings') }}" class="{{ 'on' if active == 'bookings' else '' }}"><svg class="ic"><use href="#i-calendar"/></svg>الحجوزات</a>
+  <a href="{{ url_for('customers') }}" class="{{ 'on' if active == 'customers' else '' }}"><svg class="ic"><use href="#i-users"/></svg>العملاء</a>
+  <a href="{{ url_for('programs') }}" class="{{ 'on' if active == 'programs' else '' }}"><svg class="ic"><use href="#i-layers"/></svg>البرامج</a>
+  <a href="{{ url_for('reports') }}" class="{{ 'on' if active == 'reports' else '' }}"><svg class="ic"><use href="#i-chart"/></svg>التقارير</a>
+</nav>
+<script>
+  // رسائل التأكيد تختفي لوحدها بعد 6 ثواني
+  setTimeout(function () {
+    document.querySelectorAll('.flashes .flash').forEach(function (el) {
+      el.classList.add('out');
+      setTimeout(function () { el.remove(); }, 400);
+    });
+  }, 6000);
+</script>
+<script>
+(function () {
+  function wrapOf(el) { return el.closest('.field') || el.parentNode; }
+  function clearErr(wrap) {
+    wrap.classList.remove('invalid');
+    var e = wrap.querySelector('.field-err');
+    if (e) e.remove();
+  }
+  function showErr(wrap, msg) {
+    wrap.classList.add('invalid');
+    var e = wrap.querySelector('.field-err');
+    if (!e) { e = document.createElement('div'); e.className = 'field-err'; wrap.appendChild(e); }
+    e.textContent = msg;
+  }
+  function check(el) {
+    var v = (el.value || '').trim();
+    if (el.required && !v) return el.dataset.msg || 'الحقل ده مطلوب';
+    if (v && el.type === 'number') {
+      if (el.min !== '' && Number(v) < Number(el.min)) return 'أقل قيمة مسموحة ' + el.min;
+      if (el.max !== '' && Number(v) > Number(el.max)) return 'أكبر قيمة مسموحة ' + el.max;
+    }
+    if (v && el.dataset.kind === 'phone' && !/^[0-9+\s-]{7,}$/.test(v)) return 'اكتب رقم موبايل صحيح';
+    return '';
+  }
+  document.querySelectorAll('form').forEach(function (form) {
+    form.querySelectorAll('input, select, textarea').forEach(function (el) {
+      var ev = (el.tagName === 'SELECT' || el.type === 'checkbox') ? 'change' : 'input';
+      el.addEventListener(ev, function () { clearErr(wrapOf(el)); });
+    });
+    form.addEventListener('submit', function (e) {
+      if (e.defaultPrevented) return;
+      if (form.dataset.busy === '1') { e.preventDefault(); return; }
+      var bad = null;
+      form.querySelectorAll('input, select, textarea').forEach(function (el) {
+        if (el.disabled || el.type === 'hidden') return;
+        var msg = check(el);
+        if (msg) { showErr(wrapOf(el), msg); if (!bad) bad = el; }
+      });
+      if (bad) {
+        e.preventDefault();
+        bad.focus();
+        bad.scrollIntoView({ block: 'center', behavior: 'smooth' });
+        return;
+      }
+      form.dataset.busy = '1';
+      var btn = form.querySelector('button[type=submit]');
+      if (btn && !btn.classList.contains('no-busy')) {
+        btn.classList.add('busy');
+        btn.dataset.label = btn.innerHTML;
+        btn.innerHTML = 'جارٍ الحفظ…';
+      }
+      setTimeout(function () { form.dataset.busy = '0'; }, 12000);
+    });
+  });
+})();
+</script>
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(function () {});
+    });
+  }
+</script>
+</body>
+</html>

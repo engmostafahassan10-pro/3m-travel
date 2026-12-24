@@ -1,0 +1,14 @@
+{
+  "appId": "com.m3travel.app",
+  "appName": "3M Travel",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "server": {
+    "url": "https://YOUR-APP.onrender.com",
+    "cleartext": false,
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}

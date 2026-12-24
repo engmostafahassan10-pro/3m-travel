@@ -1,0 +1,112 @@
+{% extends 'client_base.html' %}
+{% block title %}حسابي{% endblock %}
+
+{% block top_actions %}
+<div class="top-actions">
+  <a class="chip" href="{{ url_for('client') }}"><svg class="ic"><use href="#i-calendar"/></svg>البرامج</a>
+  <form method="post" action="{{ url_for('client_logout') }}" style="display:inline">
+    <button class="chip" type="submit"><svg class="ic"><use href="#i-out"/></svg>خروج</button>
+  </form>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="lead">
+  <h2>أهلاً {{ acc.name.split()[0] }}</h2>
+  <p>ده ملخص حجوزاتك وطلباتك مع مكتب {{ settings.company_ar }}.</p>
+</div>
+
+<div class="tiles">
+  <div class="tile">
+    <div class="t-label">حجوزاتي</div>
+    <div class="t-val">{{ totals.count|ar }}</div>
+  </div>
+  <div class="tile green">
+    <div class="t-label">إجمالي المدفوع</div>
+    <div class="t-val">{{ totals.paid|ar }} <small>ج.م</small></div>
+  </div>
+  <div class="tile red">
+    <div class="t-label">المتبقي عليك</div>
+    <div class="t-val">{{ totals.remaining|ar }} <small>ج.م</small></div>
+  </div>
+</div>
+
+<a class="btn primary big wide" href="{{ url_for('client_request') }}">
+  <svg class="ic"><use href="#i-plus"/></svg>طلب حجز جديد
+</a>
+
+<h3 class="sec">حجوزاتي</h3>
+{% if bookings %}
+  {% for b in bookings %}
+  <article class="bcard">
+    <div class="bhead">
+      <div>
+        <div class="bcode">{{ b.code }}</div>
+        <div class="btitle">{{ b.level or 'برنامج' }} — {{ b.days|ar }} يوم</div>
+      </div>
+      <span class="bst {{ 'ok' if b.status == 'مسدد' else ('off' if b.status == 'ملغي' else 'wait') }}">{{ b.status }}</span>
+    </div>
+    <div class="brows">
+      <div><span>التواريخ</span><b>{{ b.dates_text|ard if b.dates_text else '—' }}</b></div>
+      <div><span>الغرفة</span><b>{{ {'double':'ثنائية','triple':'ثلاثية','quad':'رباعية'}.get(b.occupancy, 'ثنائية') }}</b></div>
+      <div><span>الأفراد</span><b>{{ b.travelers|ar }}</b></div>
+      <div><span>الإجمالي</span><b>{{ b.total|ar }} ج.م</b></div>
+      <div><span>المدفوع</span><b class="green">{{ b.paid_amount|ar }} ج.م</b></div>
+      <div><span>المتبقي</span><b class="{{ 'red' if b.remaining else '' }}">{{ b.remaining|ar }} ج.م</b></div>
+      {% if b.due_date %}<div><span>آخر ميعاد للسداد</span><b>{{ b.due_date }}</b></div>{% endif %}
+    </div>
+    <div class="bacts">
+      <a class="btn ghost" href="{{ url_for('client_booking', bid=b.id) }}">تفاصيل</a>
+      <a class="btn ghost" href="{{ url_for('client_receipt', bid=b.id) }}" target="_blank" rel="noopener">
+        <svg class="ic"><use href="#i-receipt"/></svg>الإيصال
+      </a>
+    </div>
+  </article>
+  {% endfor %}
+{% else %}
+  <div class="empty-box">
+    <svg class="ic"><use href="#i-calendar"/></svg>
+    <div>لسه مفيش حجوزات في حسابك.</div>
+    <a class="btn primary" href="{{ url_for('client_request') }}">اطلب حجز</a>
+  </div>
+{% endif %}
+
+<h3 class="sec">طلباتي</h3>
+{% if reqs %}
+  {% for it in reqs %}
+  {% set r = it.r %}
+  <article class="rcard">
+    <div class="bhead">
+      <div>
+        <div class="btitle">{{ r.level }} — {{ r.days|ar }} يوم</div>
+        <div class="bsub">طلب رقم {{ r.id }} · {{ r.created_at[:10] if r.created_at else '' }}</div>
+      </div>
+      <span class="bst {{ 'ok' if r.status == 'approved' else ('off' if r.status == 'rejected' else 'wait') }}">
+        {{ {'pending':'قيد المراجعة','approved':'تم','rejected':'مرفوض'}.get(r.status, r.status) }}
+      </span>
+    </div>
+    <div class="brows">
+      <div><span>الغرفة</span><b>{{ {'double':'ثنائية','triple':'ثلاثية','quad':'رباعية'}.get(r.occupancy, 'ثنائية') }}</b></div>
+      <div><span>الأفراد</span><b>{{ r.travelers|ar }}</b></div>
+      <div><span>تقدير الإجمالي</span><b>{{ it.bd.total|ar }} ج.م</b></div>
+      <div><span>المقدم المتوقع</span><b>{{ it.bd.deposit_amount|ar }} ج.م</b></div>
+    </div>
+    {% if r.status == 'rejected' and r.reject_reason %}
+      <div class="rnote">سبب الرفض: {{ r.reject_reason }}</div>
+    {% elif r.status == 'pending' %}
+      <div class="rnote">المكتب بيراجع الطلب وهيتواصل معاك على {{ acc.phone }}.</div>
+    {% elif r.status == 'approved' and r.booking_id %}
+      <div class="bacts">
+        <a class="btn ghost" href="{{ url_for('client_booking', bid=r.booking_id) }}">افتح الحجز</a>
+      </div>
+    {% endif %}
+  </article>
+  {% endfor %}
+{% else %}
+  <p class="muted-note">مفيش طلبات لسه.</p>
+{% endif %}
+
+<div class="foot-links">
+  <a href="{{ url_for('client') }}">البرامج والأسعار</a>
+</div>
+{% endblock %}

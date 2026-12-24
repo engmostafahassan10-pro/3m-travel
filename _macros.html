@@ -1,0 +1,11 @@
+{% macro status_class(status) -%}
+{%- if status == 'مسدد' -%}paid{%- elif status == 'مقدم مدفوع' -%}dep{%- elif status == 'ملغي' -%}cancel{%- else -%}new{%- endif -%}
+{%- endmacro %}
+
+{% macro status_badge(status) -%}
+<span class="badge {{ status_class(status) }}">{{ status or 'جديد' }}</span>
+{%- endmacro %}
+
+{% macro money(value) -%}{{ '{:,}'.format(value|int) }}{%- endmacro %}
+
+{% macro initials(name) -%}{{ (name or '؟')[:1] }}{%- endmacro %}

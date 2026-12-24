@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'تعديل عميل' if row else 'عميل جديد' }}{% endblock %}
+{% block h1 %}{{ 'تعديل بيانات العميل' if row else 'إضافة عميل جديد' }}{% endblock %}
+{% block sub %}الاسم والموبايل أساسيين، والباقي اختياري{% endblock %}
+
+{% block content %}
+<form method="post" class="card" style="max-width:820px">
+  <div class="card-body">
+    <div class="form-grid">
+      <div class="field">
+        <label>اسم العميل *</label>
+        <input name="name" required data-msg="اكتب اسم العميل" value="{{ row.name if row else '' }}" placeholder="مثال: أحمد محمد علي">
+      </div>
+      <div class="field">
+        <label>الموبايل</label>
+        <input name="phone" data-kind="phone" value="{{ row.phone if row else '' }}" placeholder="01xxxxxxxxx" inputmode="tel">
+      </div>
+      <div class="field">
+        <label>رقم الجواز</label>
+        <input name="passport_no" value="{{ row.passport_no if row else '' }}" placeholder="A12345678">
+      </div>
+      <div class="field">
+        <label>مين اللي دلّه عليك؟</label>
+        <input name="referral" value="{{ row.referral if row else '' }}" placeholder="صديق / فيسبوك / معرض...">
+      </div>
+      <div class="field full">
+        <label>ملاحظات</label>
+        <textarea name="notes" placeholder="أي تفاصيل تفيدك بعدين">{{ row.notes if row else '' }}</textarea>
+      </div>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-primary" type="submit"><svg class="ic"><use href="#i-check"/></svg>حفظ</button>
+      <a class="btn btn-ghost" href="{{ url_for('customers') }}">رجوع</a>
+      {% if not row %}
+      <button class="btn btn-soft" type="submit" name="next" value="booking">حفظ وفتح حجز</button>
+      {% endif %}
+    </div>
+  </div>
+</form>
+{% endblock %}

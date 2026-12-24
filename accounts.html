@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import money, initials %}
+{% block title %}حسابات العملاء{% endblock %}
+{% block h1 %}حسابات العملاء{% endblock %}
+{% block sub %}اللي سجلوا من شاشة العميل — تقدر توافق أو توقف أي حساب{% endblock %}
+{% block actions %}
+  <form method="get" style="display:flex;gap:8px;flex-wrap:wrap">
+    <input name="q" value="{{ q }}" placeholder="ابحث بالاسم أو الموبايل"
+           style="padding:10px 14px;border:1px solid #DDE8F3;border-radius:12px;font:inherit;min-width:200px">
+    <button class="btn btn-ghost" type="submit"><svg class="ic"><use href="#i-search"/></svg>بحث</button>
+  </form>
+{% endblock %}
+
+{% block content %}
+<div class="tabs">
+  <a class="tab {{ 'on' if not status }}" href="{{ url_for('accounts_page') }}">الكل</a>
+  <a class="tab {{ 'on' if status == 'pending' }}" href="{{ url_for('accounts_page', status='pending') }}">
+    بانتظار الموافقة {% if counts.get('pending') %}<span class="tab-n">{{ counts.get('pending') }}</span>{% endif %}
+  </a>
+  <a class="tab {{ 'on' if status == 'active' }}" href="{{ url_for('accounts_page', status='active') }}">نشط</a>
+  <a class="tab {{ 'on' if status == 'suspended' }}" href="{{ url_for('accounts_page', status='suspended') }}">موقوف</a>
+</div>
+
+<div class="card">
+  <div class="card-body tight">
+    {% if rows %}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>العميل</th><th>الموبايل</th><th>الحالة</th><th>التسجيل</th><th>حجوزات</th><th>متبقي</th><th>إجراء</th></tr></thead>
+        <tbody>
+        {% for a in rows %}
+          <tr>
+            <td data-label="العميل">
+              <div class="name-cell"><span class="avatar">{{ initials(a.name) }}</span>
+                <div>{{ a.name }}
+                  {% if a.customer_id %}<div class="muted small">عميل مسجل عندك</div>{% endif %}
+                </div>
+              </div>
+            </td>
+            <td class="num" data-label="الموبايل" dir="ltr">{{ a.phone }}</td>
+            <td data-label="الحالة">
+              {% if a.status == 'pending' %}<span class="badge dep">بانتظار الموافقة</span>
+              {% elif a.status == 'active' %}<span class="badge paid">نشط</span>
+              {% else %}<span class="badge cancel">موقوف</span>{% endif %}
+            </td>
+            <td class="small muted" data-label="التسجيل">{{ a.created_at[:10] if a.created_at else '' }}</td>
+            <td class="num" data-label="حجوزات">{{ a.bookings }}</td>
+            <td class="num" data-label="متبقي">{{ money(a.remaining) }}</td>
+            <td data-label="إجراء">
+              <div style="display:flex;gap:6px;flex-wrap:wrap">
+                {% if a.status == 'pending' %}
+                <form method="post" action="{{ url_for('account_status', aid=a.id) }}">
+                  <input type="hidden" name="status" value="active">
+                  <button class="btn btn-primary btn-sm" type="submit"><svg class="ic ic-sm"><use href="#i-check"/></svg>موافقة</button>
+                </form>
+                {% endif %}
+                {% if a.status == 'active' %}
+                <form method="post" action="{{ url_for('account_status', aid=a.id) }}"
+                      onsubmit="return confirm('إيقاف حساب {{ a.name }}؟ مش هيقدر يدخل لحد ما ترجعه.')">
+                  <input type="hidden" name="status" value="suspended">
+                  <button class="btn btn-ghost btn-sm" type="submit">إيقاف</button>
+                </form>
+                {% elif a.status == 'suspended' %}
+                <form method="post" action="{{ url_for('account_status', aid=a.id) }}">
+                  <input type="hidden" name="status" value="active">
+                  <button class="btn btn-ghost btn-sm" type="submit">تنشيط</button>
+                </form>
+                {% endif %}
+                {% if a.customer_id %}
+                <a class="btn btn-ghost btn-sm" href="{{ url_for('customer_view', cid=a.customer_id) }}">ملفه</a>
+                {% endif %}
+                <details class="pin-reset">
+                  <summary>رقم سري جديد</summary>
+                  <form method="post" action="{{ url_for('account_reset_pin', aid=a.id) }}">
+                    <input name="pin" inputmode="numeric" maxlength="4" placeholder="٤ أرقام" required
+                           style="width:92px;padding:7px 10px;border:1px solid #DDE8F3;border-radius:10px;font:inherit;text-align:center">
+                    <button class="btn btn-soft btn-sm" type="submit">تعيين</button>
+                  </form>
+                </details>
+              </div>
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty">
+      <svg class="ic"><use href="#i-users"/></svg>
+      <div>{{ 'مفيش حسابات بالفلتر ده.' if (status or q) else 'لسه محدش سجل من شاشة العميل.' }}</div>
+      <a class="btn btn-ghost btn-sm" href="{{ url_for('client') }}" target="_blank">افتح شاشة العميل</a>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="hint-box">
+  <b>إزاي التسجيل بيشتغل؟</b>
+  العميل بيدخل شاشة العميل ويضغط «تسجيل» ويكتب اسمه ورقم واتسابه ورقم سري من ٤ أرقام.
+  {% if settings.signup_mode == 'open' %}
+  التسجيل مفتوح حاليًا: الحساب بيتفعل على طول. تقدر تغيّر ده من <a href="{{ url_for('settings_page') }}">الإعدادات</a>.
+  {% else %}
+  حاليًا أي تسجيل جديد بيقف هنا لحد ما تضغط «موافقة». تقدر تفتح التسجيل على طول من <a href="{{ url_for('settings_page') }}">الإعدادات</a>.
+  {% endif %}
+</div>
+{% endblock %}

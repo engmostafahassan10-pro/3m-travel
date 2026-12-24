@@ -1,0 +1,59 @@
+{
+  "id": "/",
+  "name": "مكتب 3M للسياحة",
+  "short_name": "3M Travel",
+  "description": "إدارة حجوزات وبرامج العمرة — مكتب 3M للسياحة",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "portrait-primary",
+  "background_color": "#F3F7FC",
+  "theme_color": "#0B3C6B",
+  "dir": "rtl",
+  "lang": "ar-EG",
+  "categories": [
+    "business",
+    "productivity"
+  ],
+  "icons": [
+    {
+      "src": "/static/img/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/static/img/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/static/img/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "حجز جديد",
+      "short_name": "حجز",
+      "url": "/bookings/new"
+    },
+    {
+      "name": "البرامج والأسعار",
+      "short_name": "البرامج",
+      "url": "/programs"
+    },
+    {
+      "name": "شاشة العميل",
+      "short_name": "العملاء",
+      "url": "/client"
+    }
+  ]
+}

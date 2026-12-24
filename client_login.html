@@ -1,0 +1,31 @@
+{% extends 'client_base.html' %}
+{% block title %}دخول{% endblock %}
+
+{% block top_actions %}
+<div class="top-actions">
+  <a class="chip" href="{{ url_for('client') }}"><svg class="ic"><use href="#i-calendar"/></svg>البرامج والأسعار</a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="auth">
+  <h2>دخول العميل</h2>
+  <p class="auth-sub">اكتب رقم الموبايل اللي سجلت بيه، والرقم السري بتاعك.</p>
+
+  {% if error %}<div class="alert err">{{ error }}</div>{% endif %}
+
+  <form method="post" class="auth-form">
+    <label class="fl">رقم الموبايل (واتساب)</label>
+    <input class="fi" type="tel" name="phone" inputmode="numeric" autocomplete="tel"
+           value="{{ phone }}" placeholder="01xxxxxxxxx" required>
+
+    <label class="fl">الرقم السري (٤ أرقام)</label>
+    <input class="fi pin" type="password" name="pin" inputmode="numeric" pattern="[0-9]{4}"
+           maxlength="4" autocomplete="current-password" placeholder="••••" required>
+
+    <button class="btn primary big" type="submit"><svg class="ic"><use href="#i-lock"/></svg>دخول</button>
+  </form>
+
+  <p class="auth-alt">لسه مسجلتش؟ <a href="{{ url_for('client_register') }}">سجّل من هنا</a></p>
+</div>
+{% endblock %}

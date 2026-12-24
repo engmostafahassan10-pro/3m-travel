@@ -1,0 +1,1386 @@
+# -*- coding: utf-8 -*-
+"""مكتب 3M للسياحة — تطبيق إدارة الحجوزات والبرامج والبوسترات.
+
+التشغيل:  python app.py
+"""
+from __future__ import annotations
+
+import hashlib
+import hmac
+import os
+import glob
+import secrets
+import threading
+import time
+import webbrowser
+from contextlib import closing
+from datetime import date, datetime, timedelta
+from urllib.parse import quote
+
+from functools import wraps
+
+from flask import (Flask, flash, g, redirect, render_template, request, session,
+                   send_file, send_from_directory, url_for)
+
+import db as dbm
+import pdf_docs
+import poster as postermod
+import pricing
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+OUT_DIR = os.path.join(BASE_DIR, "out")
+os.makedirs(OUT_DIR, exist_ok=True)
+
+app = Flask(__name__)
+app.config["JSON_AS_ASCII"] = False
+
+
+def _secret_key() -> str:
+    """مفتاح الجلسات: بيتولد مرة واحدة ويتخزن في data/ (خارج المستودع)."""
+    path = os.path.join(dbm.DATA_DIR, "secret.key")
+    try:
+        os.makedirs(dbm.DATA_DIR, exist_ok=True)
+        if os.path.exists(path):
+            with open(path, "r", encoding="utf-8") as fh:
+                key = fh.read().strip()
+            if len(key) >= 32:
+                return key
+        key = secrets.token_hex(32)
+        with open(path, "w", encoding="utf-8") as fh:
+            fh.write(key)
+        try:
+            os.chmod(path, 0o600)
+        except Exception:
+            pass
+        return key
+    except Exception:
+        # مجلد غير قابل للكتابة (نادر) — مفتاح مؤقت للجلسة الحالية
+        return secrets.token_hex(32)
+
+
+app.secret_key = _secret_key()
+app.config["SESSION_COOKIE_HTTPONLY"] = True
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(days=30)
+
+_AR_DIGITS = str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")
+
+
+def ar_num(value):
+    """الأرقام بالعربي مع الفاصل العربي: 72000 -> ٧٢٬٠٠٠"""
+    try:
+        text = "{:,}".format(int(value))
+    except (TypeError, ValueError):
+        text = str(value or "")
+    return text.replace(",", "\u066c").translate(_AR_DIGITS)
+
+
+app.jinja_env.filters["ar"] = ar_num
+
+
+def ar_digits(value):
+    """تحويل الأرقام لعربي من غير فواصل: '2 رمضان' -> '٢ رمضان'"""
+    return str(value or "").translate(_AR_DIGITS)
+
+
+app.jinja_env.filters["ard"] = ar_digits
+
+
+def wa_number(phone):
+    """01008781918 -> 201008781918 (رقم واتساب دولي)"""
+    digits = "".join(ch for ch in str(phone or "") if ch.isdigit())
+    if not digits:
+        return ""
+    if digits.startswith("00"):
+        digits = digits[2:]
+    elif digits.startswith("0"):
+        digits = "20" + digits[1:]
+    return digits
+
+dbm.init_db()
+
+
+# ------------------------------------------------------------------ قاعدة البيانات
+def get_conn():
+    if "db" not in g:
+        g.db = dbm.connect()
+    return g.db
+
+
+@app.teardown_appcontext
+def _close_db(_exc):
+    conn = g.pop("db", None)
+    if conn is not None:
+        conn.close()
+
+
+def settings() -> dict:
+    return dbm.get_settings(get_conn())
+
+
+@app.context_processor
+def inject_globals():
+    try:
+        conn = get_conn()
+        pending_accounts = conn.execute(
+            "SELECT COUNT(*) FROM accounts WHERE status='pending'").fetchone()[0]
+        pending_requests = conn.execute(
+            "SELECT COUNT(*) FROM booking_requests WHERE status='pending'").fetchone()[0]
+    except Exception:
+        pending_accounts = pending_requests = 0
+    st = settings()
+    return {
+        "settings": st,
+        "wa": wa_number(st.get("phone1")),
+        "today": date.today().isoformat(),
+        "money": pricing.money,
+        "account": current_account(),
+        "pending_accounts": pending_accounts,
+        "pending_requests": pending_requests,
+    }
+
+
+# ------------------------------------------------------------------ مساعدات
+def _int(value, default=0):
+    try:
+        return int(float(str(value).replace(",", "").strip()))
+    except (TypeError, ValueError):
+        return default
+
+
+PROGRAM_STATUSES = ["متاح", "اكتمل العدد", "منتهي"]
+
+
+def _programs(status=None):
+    """كل البرامج، أو اللي بحالة معينة. status='متاح' = الظاهر للعميل."""
+    q = "SELECT * FROM programs"
+    params = ()
+    if status:
+        q += " WHERE status = ?"
+        params = (status,)
+    q += " ORDER BY sort_order, id"
+    return get_conn().execute(q, params).fetchall()
+
+
+def _next_code() -> str:
+    year = date.today().year
+    row = get_conn().execute(
+        "SELECT COUNT(*) FROM bookings WHERE code LIKE ?", (f"3M-{year}-%",)
+    ).fetchone()
+    return f"3M-{year}-{row[0] + 1:04d}"
+
+
+def _insert_booking(conn, customer_id, program, occupancy, breakdown, booking_date,
+                    due_date, paid, notes):
+    """ينشئ حجزًا فعليًا. بيتنادى من المكتب ومن الموافقة على طلب العميل."""
+    code = _next_code()
+    total = int(breakdown["total"])
+    paid = int(paid or 0)
+    remaining = max(0, total - paid)
+    status = pricing.status_for(total, paid)
+    cur = conn.execute(
+        """INSERT INTO bookings(code, customer_id, program_id, occupancy, travelers, children,
+           infants, tickets, visit_discount, unit_price, extras_total, total, deposit_percent,
+           deposit_amount, paid_amount, remaining, booking_date, due_date, status, notes)
+           VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+        (code, customer_id, program["id"], occupancy, breakdown["travelers"],
+         breakdown["children"], breakdown["infants"], breakdown["tickets"],
+         1 if breakdown.get("discount") else 0, breakdown["unit_price"],
+         breakdown["extras_total"], total, breakdown["deposit_percent"],
+         breakdown["deposit_amount"], paid, remaining, booking_date, due_date, status,
+         notes or ""))
+    booking_id = cur.lastrowid
+    if paid > 0:
+        conn.execute(
+            "INSERT INTO payments(booking_id, amount, paid_at, note) VALUES (?,?,?,?)",
+            (booking_id, paid, booking_date, "دفعة عند الحجز"))
+    return booking_id, code
+
+
+def _booking_full(booking_id):
+    return get_conn().execute(
+        """SELECT b.*, c.name AS customer_name, c.phone AS customer_phone,
+                  c.passport_no, c.referral, p.issue, p.level, p.days, p.itinerary,
+                  p.dates_text, p.makkah_hotel, p.madinah_hotel
+           FROM bookings b
+           LEFT JOIN customers c ON c.id = b.customer_id
+           LEFT JOIN programs p ON p.id = b.program_id
+           WHERE b.id = ?""", (booking_id,)
+    ).fetchone()
+
+
+def _recalc_booking(conn, booking_id):
+    """إعادة حساب المدفوع والمتبقي والحالة من جدول الدفعات."""
+    b = conn.execute("SELECT * FROM bookings WHERE id = ?", (booking_id,)).fetchone()
+    if not b:
+        return
+    paid = conn.execute(
+        "SELECT COALESCE(SUM(amount),0) FROM payments WHERE booking_id = ?", (booking_id,)
+    ).fetchone()[0]
+    total = int(b["total"] or 0)
+    remaining = max(0, total - int(paid))
+    status = pricing.status_for(total, int(paid), b["status"])
+    conn.execute(
+        "UPDATE bookings SET paid_amount=?, remaining=?, status=? WHERE id=?",
+        (int(paid), remaining, status, booking_id),
+    )
+
+
+# ------------------------------------------------------------------ حسابات العملاء
+_AR2EN = str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")
+PIN_ATTEMPTS = 5
+PIN_LOCK_MINUTES = 5
+
+
+def norm_phone(raw) -> str:
+    """رقم مصري موحّد: 01008781918 (من +20 أو 0020 أو مسافات)."""
+    d = "".join(ch for ch in str(raw or "").translate(_AR2EN) if ch.isdigit())
+    if d.startswith("00"):
+        d = d[2:]
+    if d.startswith("20") and len(d) >= 11:
+        d = "0" + d[2:]
+    if d.startswith("1") and len(d) == 10:
+        d = "0" + d
+    return d
+
+
+def hash_pin(pin: str) -> str:
+    salt = secrets.token_bytes(16)
+    dk = hashlib.pbkdf2_hmac("sha256", str(pin).encode("utf-8"), salt, 120_000)
+    return f"pbkdf2$120000${salt.hex()}${dk.hex()}"
+
+
+def verify_pin(pin: str, stored: str) -> bool:
+    try:
+        _algo, iters, salt_hex, hash_hex = str(stored).split("$")
+        dk = hashlib.pbkdf2_hmac("sha256", str(pin).encode("utf-8"),
+                                 bytes.fromhex(salt_hex), int(iters))
+        return hmac.compare_digest(dk.hex(), hash_hex)
+    except Exception:
+        return False
+
+
+def current_account():
+    acc_id = session.get("account_id")
+    if not acc_id:
+        return None
+    return get_conn().execute("SELECT * FROM accounts WHERE id=?", (acc_id,)).fetchone()
+
+
+def _signin(account_id: int) -> None:
+    session.clear()
+    session.permanent = True
+    session["account_id"] = int(account_id)
+
+
+def account_required(view):
+    @wraps(view)
+    def inner(*args, **kwargs):
+        acc = current_account()
+        if not acc:
+            return redirect(url_for("client_login", next=request.path))
+        if acc["status"] == "suspended":
+            session.clear()
+            flash("الحساب موقوف. كلّم المكتب لو في حاجة.", "err")
+            return redirect(url_for("client_login"))
+        if acc["status"] == "pending":
+            return redirect(url_for("client_pending"))
+        g.account = acc
+        return view(*args, **kwargs)
+    return inner
+
+
+def _account_bookings(acc):
+    """حجوزات العميل صاحب الحساب فقط."""
+    if not acc["customer_id"]:
+        return []
+    return get_conn().execute(
+        """SELECT b.*, p.level, p.days, p.dates_text, p.itinerary
+           FROM bookings b LEFT JOIN programs p ON p.id = b.program_id
+           WHERE b.customer_id = ? ORDER BY b.id DESC""", (acc["customer_id"],)).fetchall()
+
+
+def _account_requests(acc):
+    return get_conn().execute(
+        """SELECT r.*, p.level, p.days, p.dates_text, p.price_double, p.price_triple, p.price_quad
+           FROM booking_requests r JOIN programs p ON p.id = r.program_id
+           WHERE r.account_id = ? ORDER BY r.id DESC""", (acc["id"],)).fetchall()
+
+
+def _request_estimate(r, st=None):
+    """تقدير الإجمالي والمقدم لطلب (من غير بيانات دفع)."""
+    keys = r.keys() if hasattr(r, "keys") else []
+    program = {k: (r[k] if k in keys else 0)
+               for k in ("price_double", "price_triple", "price_quad")}
+    return pricing.calculate(program, r["occupancy"], r["travelers"], r["children"],
+                             r["infants"], 0, False, st or settings())
+
+
+# ------------------------------------------------------------------ الرئيسية
+
+MONTHS_AR = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"]
+
+def month_label(m):
+    try:
+        y, mm = m.split("-")
+        return f"{MONTHS_AR[int(mm)-1]} {y}"
+    except Exception:
+        return m
+
+@app.route("/")
+def dashboard():
+    conn = get_conn()
+    month = date.today().strftime("%Y-%m")
+    stats = {
+        "customers": conn.execute("SELECT COUNT(*) FROM customers").fetchone()[0],
+        "bookings": conn.execute("SELECT COUNT(*) FROM bookings").fetchone()[0],
+        "month_count": conn.execute(
+            "SELECT COUNT(*) FROM bookings WHERE substr(booking_date,1,7)=?", (month,)
+        ).fetchone()[0],
+        "month_total": conn.execute(
+            "SELECT COALESCE(SUM(total),0) FROM bookings "
+            "WHERE substr(booking_date,1,7)=? AND status!='ملغي'", (month,)
+        ).fetchone()[0],
+        "collected": conn.execute(
+            "SELECT COALESCE(SUM(paid_amount),0) FROM bookings WHERE status!='ملغي'"
+        ).fetchone()[0],
+        "outstanding": conn.execute(
+            "SELECT COALESCE(SUM(remaining),0) FROM bookings WHERE status!='ملغي'"
+        ).fetchone()[0],
+        "programs": conn.execute(
+            "SELECT COUNT(*) FROM programs WHERE active=1"
+        ).fetchone()[0],
+    }
+    recent = conn.execute(
+        """SELECT b.*, c.name AS customer_name, p.level, p.days
+           FROM bookings b LEFT JOIN customers c ON c.id=b.customer_id
+           LEFT JOIN programs p ON p.id=b.program_id
+           ORDER BY b.id DESC LIMIT 6"""
+    ).fetchall()
+    due = conn.execute(
+        """SELECT b.*, c.name AS customer_name FROM bookings b
+           LEFT JOIN customers c ON c.id=b.customer_id
+           WHERE b.remaining > 0 AND b.status != 'ملغي'
+           ORDER BY b.due_date LIMIT 5"""
+    ).fetchall()
+    pending = {
+        "accounts": conn.execute(
+            "SELECT COUNT(*) FROM accounts WHERE status='pending'").fetchone()[0],
+        "requests": conn.execute(
+            "SELECT COUNT(*) FROM booking_requests WHERE status='pending'").fetchone()[0],
+    }
+    return render_template("dashboard.html", stats=stats, recent=recent, due=due, pending=pending,
+                           lan=lan_url(),
+                           qr_ready=os.path.exists(os.path.join(BASE_DIR, "static", "img", "lan-qr.png")),
+                           active="home")
+
+
+# ------------------------------------------------------------------ العملاء
+@app.route("/customers")
+def customers():
+    q = (request.args.get("q") or "").strip()
+    conn = get_conn()
+    if q:
+        rows = conn.execute(
+            """SELECT c.*, (SELECT COUNT(*) FROM bookings b WHERE b.customer_id=c.id) AS bookings,
+                      (SELECT COALESCE(SUM(b.total),0) FROM bookings b WHERE b.customer_id=c.id) AS total
+               FROM customers c
+               WHERE c.name LIKE ? OR c.phone LIKE ? OR c.passport_no LIKE ?
+               ORDER BY c.id DESC""", (f"%{q}%", f"%{q}%", f"%{q}%")
+        ).fetchall()
+    else:
+        rows = conn.execute(
+            """SELECT c.*, (SELECT COUNT(*) FROM bookings b WHERE b.customer_id=c.id) AS bookings,
+                      (SELECT COALESCE(SUM(b.total),0) FROM bookings b WHERE b.customer_id=c.id) AS total
+               FROM customers c ORDER BY c.id DESC"""
+        ).fetchall()
+    return render_template("customers.html", rows=rows, q=q, active="customers")
+
+
+@app.route("/customers/new", methods=["GET", "POST"])
+def customer_new():
+    if request.method == "POST":
+        conn = get_conn()
+        with conn:
+            cur = conn.execute(
+                "INSERT INTO customers(name, phone, passport_no, referral, notes) VALUES (?,?,?,?,?)",
+                (request.form.get("name", "").strip(), request.form.get("phone", "").strip(),
+                 request.form.get("passport_no", "").strip(), request.form.get("referral", "").strip(),
+                 request.form.get("notes", "").strip()),
+            )
+        flash("تم إضافة العميل", "ok")
+        nxt = request.form.get("next")
+        if nxt == "booking":
+            return redirect(url_for("booking_new", customer_id=cur.lastrowid))
+        return redirect(url_for("customers"))
+    return render_template("customer_form.html", row=None, active="customers")
+
+
+@app.route("/customers/<int:cid>/edit", methods=["GET", "POST"])
+def customer_edit(cid):
+    conn = get_conn()
+    row = conn.execute("SELECT * FROM customers WHERE id=?", (cid,)).fetchone()
+    if not row:
+        return redirect(url_for("customers"))
+    if request.method == "POST":
+        with conn:
+            conn.execute(
+                "UPDATE customers SET name=?, phone=?, passport_no=?, referral=?, notes=? WHERE id=?",
+                (request.form.get("name", "").strip(), request.form.get("phone", "").strip(),
+                 request.form.get("passport_no", "").strip(), request.form.get("referral", "").strip(),
+                 request.form.get("notes", "").strip(), cid),
+            )
+        flash("تم تحديث بيانات العميل", "ok")
+        return redirect(url_for("customer_view", cid=cid))
+    return render_template("customer_form.html", row=row, active="customers")
+
+
+@app.route("/customers/<int:cid>")
+def customer_view(cid):
+    conn = get_conn()
+    row = conn.execute("SELECT * FROM customers WHERE id=?", (cid,)).fetchone()
+    if not row:
+        return redirect(url_for("customers"))
+    bookings = conn.execute(
+        """SELECT b.*, p.level, p.days, p.issue FROM bookings b
+           LEFT JOIN programs p ON p.id=b.program_id
+           WHERE b.customer_id=? ORDER BY b.id DESC""", (cid,)
+    ).fetchall()
+    totals = {
+        "total": sum(int(b["total"] or 0) for b in bookings),
+        "paid": sum(int(b["paid_amount"] or 0) for b in bookings),
+        "remaining": sum(int(b["remaining"] or 0) for b in bookings),
+    }
+    return render_template("customer_view.html", row=row, bookings=bookings,
+                           totals=totals, active="customers")
+
+
+# ------------------------------------------------------------------ البرامج
+@app.route("/programs")
+def programs():
+    rows = _programs()
+    issues = sorted({r["issue"] for r in rows})
+    counts = {
+        "available": sum(1 for r in rows if r["status"] == "متاح"),
+        "full": sum(1 for r in rows if r["status"] == "اكتمل العدد"),
+        "ended": sum(1 for r in rows if r["status"] == "منتهي"),
+    }
+    return render_template("programs.html", rows=rows, issues=issues, counts=counts,
+                           active="programs")
+
+
+@app.route("/programs/new", methods=["GET", "POST"])
+@app.route("/programs/<int:pid>/edit", methods=["GET", "POST"])
+def program_form(pid=None):
+    conn = get_conn()
+    row = conn.execute("SELECT * FROM programs WHERE id=?", (pid,)).fetchone() if pid else None
+    if request.method == "POST":
+        f = request.form
+        status = (f.get("status") or "متاح").strip()
+        if status not in PROGRAM_STATUSES:
+            status = "متاح"
+        if not f.get("level", "").strip():
+            flash("اكتب اسم المستوى (اقتصادي / اقتصادي مميز)", "err")
+            return render_template("program_form.html", row=row, statuses=PROGRAM_STATUSES,
+                                   active="programs")
+        values = (
+            f.get("issue", "الإصدار السابع").strip(), f.get("level", "").strip(),
+            _int(f.get("days")), f.get("itinerary", "").strip(), f.get("dates_text", "").strip(),
+            f.get("makkah_hotel", "").strip(), f.get("madinah_hotel", "").strip(),
+            _int(f.get("price_double")), _int(f.get("price_triple")), _int(f.get("price_quad")),
+            _int(f.get("sort_order"), 99), 1 if status == "متاح" else 0, status,
+        )
+        with conn:
+            if pid:
+                conn.execute(
+                    """UPDATE programs SET issue=?, level=?, days=?, itinerary=?, dates_text=?,
+                       makkah_hotel=?, madinah_hotel=?, price_double=?, price_triple=?,
+                       price_quad=?, sort_order=?, active=?, status=? WHERE id=?""", (*values, pid))
+            else:
+                conn.execute(
+                    """INSERT INTO programs(issue, level, days, itinerary, dates_text, makkah_hotel,
+                       madinah_hotel, price_double, price_triple, price_quad, sort_order, active, status)
+                       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)""", values)
+        if status == "متاح":
+            flash("تم حفظ البرنامج — ظاهر للعملاء الآن", "ok")
+        else:
+            flash("تم حفظ البرنامج — حالته «%s» ومش ظاهر في شاشة العميل" % status, "ok")
+        return redirect(url_for("programs"))
+    return render_template("program_form.html", row=row, statuses=PROGRAM_STATUSES, active="programs")
+
+
+@app.route("/programs/<int:pid>/status", methods=["POST"])
+def program_status(pid):
+    conn = get_conn()
+    status = (request.form.get("status") or "").strip()
+    if status not in PROGRAM_STATUSES:
+        flash("حالة غير معروفة", "err")
+        return redirect(url_for("programs"))
+    with conn:
+        conn.execute("UPDATE programs SET status=?, active=? WHERE id=?",
+                     (status, 1 if status == "متاح" else 0, pid))
+    if status == "متاح":
+        flash("البرنامج رجع ظاهر للعملاء", "ok")
+    elif status == "اكتمل العدد":
+        flash("تم تعليم البرنامج «اكتمل العدد» — اختفى من شاشة العميل", "ok")
+    else:
+        flash("تم أرشفة البرنامج «منتهي» — بياناته وحجوزاته محفوظة", "ok")
+    return redirect(url_for("programs"))
+
+
+@app.route("/programs/<int:pid>/delete", methods=["POST"])
+def program_delete(pid):
+    conn = get_conn()
+    used = conn.execute("SELECT COUNT(*) FROM bookings WHERE program_id=?", (pid,)).fetchone()[0]
+    with conn:
+        if used:
+            conn.execute("UPDATE programs SET status='منتهي', active=0 WHERE id=?", (pid,))
+            flash("البرنامج عليه %d حجز، فما اتمسحش — اتحول لـ«منتهي» وبياناته محفوظة" % used, "warn")
+        else:
+            conn.execute("DELETE FROM programs WHERE id=?", (pid,))
+            flash("تم حذف البرنامج", "ok")
+    return redirect(url_for("programs"))
+
+
+# ------------------------------------------------------------------ الحجوزات
+@app.route("/bookings")
+def bookings():
+    conn = get_conn()
+    status = request.args.get("status") or ""
+    q = (request.args.get("q") or "").strip()
+    sql = """SELECT b.*, c.name AS customer_name, c.phone AS customer_phone,
+                    p.level, p.days, p.issue
+             FROM bookings b LEFT JOIN customers c ON c.id=b.customer_id
+             LEFT JOIN programs p ON p.id=b.program_id WHERE 1=1"""
+    params = []
+    if status == "due":
+        sql += " AND b.remaining > 0 AND b.status != 'ملغي'"
+    elif status:
+        sql += " AND b.status=?"
+        params.append(status)
+    if q:
+        sql += " AND (c.name LIKE ? OR b.code LIKE ? OR c.phone LIKE ?)"
+        params += [f"%{q}%"] * 3
+    sql += " ORDER BY b.id DESC"
+    rows = conn.execute(sql, params).fetchall()
+    totals = {
+        "total": sum(int(r["total"] or 0) for r in rows),
+        "paid": sum(int(r["paid_amount"] or 0) for r in rows),
+        "remaining": sum(int(r["remaining"] or 0) for r in rows),
+    }
+    return render_template("bookings.html", rows=rows, totals=totals, status=status,
+                           q=q, active="bookings")
+
+
+@app.route("/bookings/new", methods=["GET", "POST"])
+def booking_new():
+    conn = get_conn()
+    progs = _programs()
+
+    def render_form(errors=None):
+        return render_template(
+            "booking_form.html", progs=progs,
+            customers=conn.execute("SELECT id, name, phone FROM customers ORDER BY name").fetchall(),
+            customer_id=_int(request.args.get("customer_id")),
+            preset_date=date.today().isoformat(),
+            preset_due=pricing.default_due_date(),
+            form=request.form.to_dict() if request.method == "POST" else {},
+            errors=errors or {},
+            active="bookings")
+
+    if request.method == "POST":
+        f = request.form
+        customer_id = _int(f.get("customer_id"))
+        if not customer_id and f.get("new_name", "").strip():
+            with conn:
+                cur = conn.execute(
+                    "INSERT INTO customers(name, phone) VALUES (?,?)",
+                    (f.get("new_name", "").strip(), f.get("new_phone", "").strip()))
+            customer_id = cur.lastrowid
+        if not customer_id:
+            return render_form({"customer": "اختار عميل من القايمة أو اكتب اسم عميل جديد"})
+
+        program = conn.execute("SELECT * FROM programs WHERE id=?", (_int(f.get("program_id")),)).fetchone()
+        if not program:
+            return render_form({"program": "اختار البرنامج الأول"})
+
+        st = settings()
+        breakdown = pricing.calculate(
+            program, f.get("occupancy", "double"), _int(f.get("travelers"), 1),
+            _int(f.get("children")), _int(f.get("infants")), _int(f.get("tickets")),
+            bool(f.get("visit_discount")), st)
+
+        booking_date = f.get("booking_date") or date.today().isoformat()
+        due_date = f.get("due_date") or pricing.default_due_date(booking_date)
+        paid = _int(f.get("paid_amount"), breakdown["deposit_amount"])
+        remaining = max(0, breakdown["total"] - paid)
+        status = pricing.status_for(breakdown["total"], paid)
+
+        with conn:
+            booking_id, _code = _insert_booking(
+                conn, customer_id, program, f.get("occupancy", "double"), breakdown,
+                booking_date, due_date, paid, f.get("notes", "").strip())
+        flash("تم تسجيل الحجز بنجاح", "ok")
+        return redirect(url_for("booking_view", bid=booking_id))
+
+    return render_form()
+
+
+@app.route("/bookings/<int:bid>")
+def booking_view(bid):
+    conn = get_conn()
+    row = _booking_full(bid)
+    if not row:
+        return redirect(url_for("bookings"))
+    payments = conn.execute(
+        "SELECT * FROM payments WHERE booking_id=? ORDER BY id", (bid,)).fetchall()
+    return render_template("booking_view.html", b=row, payments=payments, active="bookings")
+
+
+@app.route("/bookings/<int:bid>/payment", methods=["POST"])
+def booking_payment(bid):
+    conn = get_conn()
+    row = conn.execute("SELECT * FROM bookings WHERE id=?", (bid,)).fetchone()
+    if not row:
+        return redirect(url_for("bookings"))
+    amount = _int(request.form.get("amount"))
+    if amount <= 0:
+        flash("أدخل مبلغاً صحيحاً", "err")
+        return redirect(url_for("booking_view", bid=bid))
+    with conn:
+        conn.execute("INSERT INTO payments(booking_id, amount, paid_at, note) VALUES (?,?,?,?)",
+                     (bid, amount, request.form.get("paid_at") or date.today().isoformat(),
+                      request.form.get("note", "").strip()))
+        _recalc_booking(conn, bid)
+    flash("تم تسجيل الدفعة", "ok")
+    return redirect(url_for("booking_view", bid=bid))
+
+
+@app.route("/bookings/<int:bid>/status", methods=["POST"])
+def booking_status(bid):
+    conn = get_conn()
+    new = request.form.get("status", "")
+    with conn:
+        conn.execute("UPDATE bookings SET status=? WHERE id=?", (new, bid))
+        _recalc_booking(conn, bid)
+    flash("تم تحديث حالة الحجز", "ok")
+    return redirect(url_for("booking_view", bid=bid))
+
+
+@app.route("/bookings/<int:bid>/delete", methods=["POST"])
+def booking_delete(bid):
+    conn = get_conn()
+    with conn:
+        conn.execute("DELETE FROM payments WHERE booking_id=?", (bid,))
+        conn.execute("DELETE FROM bookings WHERE id=?", (bid,))
+    flash("تم حذف الحجز", "ok")
+    return redirect(url_for("bookings"))
+
+
+# ------------------------------------------------------------------ المستندات
+def _doc_context(bid):
+    conn = get_conn()
+    row = _booking_full(bid)
+    if not row:
+        return None
+    customer = {"name": row["customer_name"], "phone": row["customer_phone"],
+                "passport_no": row["passport_no"], "referral": row["referral"]}
+    program = {"issue": row["issue"], "level": row["level"], "days": row["days"],
+               "itinerary": row["itinerary"], "dates_text": row["dates_text"],
+               "makkah_hotel": row["makkah_hotel"], "madinah_hotel": row["madinah_hotel"]}
+    breakdown = {
+        "occupancy_label": pricing.OCCUPANCY.get(row["occupancy"], ("ثنائي", ""))[0],
+        "travelers": row["travelers"], "unit_price": row["unit_price"], "base":
+            int(row["unit_price"] or 0) * int(row["travelers"] or 1),
+        "children": row["children"], "infants": row["infants"], "tickets": row["tickets"],
+        "child_price": int(settings().get("price_child_no_bed") or 0),
+        "infant_price": int(settings().get("price_infant") or 0),
+        "ticket_price": int(settings().get("price_ticket") or 0),
+        "discount": int(settings().get("visit_discount") or 0) if row["visit_discount"] else 0,
+        "total": int(row["total"] or 0), "deposit_percent": int(row["deposit_percent"] or 60),
+        "deposit_amount": int(row["deposit_amount"] or 0),
+    }
+    breakdown["children_total"] = int(breakdown["children"] or 0) * breakdown["child_price"]
+    breakdown["infants_total"] = int(breakdown["infants"] or 0) * breakdown["infant_price"]
+    breakdown["tickets_total"] = int(breakdown["tickets"] or 0) * breakdown["ticket_price"]
+    return customer, program, dict(row), breakdown
+
+
+@app.route("/bookings/<int:bid>/receipt.pdf")
+def booking_receipt(bid):
+    ctx = _doc_context(bid)
+    if not ctx:
+        return redirect(url_for("bookings"))
+    customer, program, booking, breakdown = ctx
+    name = f"receipt-{booking['code']}.pdf"
+    path = os.path.join(OUT_DIR, name)
+    pdf_docs.build_receipt(path, customer, program, booking, breakdown, settings())
+    return send_file(path, mimetype="application/pdf", as_attachment=False, download_name=name)
+
+
+@app.route("/bookings/<int:bid>/contract.pdf")
+def booking_contract(bid):
+    ctx = _doc_context(bid)
+    if not ctx:
+        return redirect(url_for("bookings"))
+    customer, program, booking, breakdown = ctx
+    name = f"contract-{booking['code']}.pdf"
+    path = os.path.join(OUT_DIR, name)
+    pdf_docs.build_contract(path, customer, program, booking, breakdown, settings())
+    return send_file(path, mimetype="application/pdf", as_attachment=False, download_name=name)
+
+
+# ------------------------------------------------------------------ التقارير
+@app.route("/reports")
+def reports():
+    conn = get_conn()
+    month = date.today().strftime("%Y-%m")
+    outstanding = conn.execute(
+        """SELECT b.*, c.name AS customer_name, c.phone, p.level, p.days
+           FROM bookings b LEFT JOIN customers c ON c.id=b.customer_id
+           LEFT JOIN programs p ON p.id=b.program_id
+           WHERE b.remaining > 0 AND b.status != 'ملغي'
+           ORDER BY b.due_date"""
+    ).fetchall()
+    month_rows = conn.execute(
+        """SELECT b.*, c.name AS customer_name FROM bookings b
+           LEFT JOIN customers c ON c.id=b.customer_id
+           WHERE substr(b.booking_date,1,7)=? ORDER BY b.id DESC""", (month,)
+    ).fetchall()
+    by_program = conn.execute(
+        """SELECT p.level, p.days, p.issue, COUNT(b.id) AS cnt,
+                  COALESCE(SUM(b.total),0) AS total, COALESCE(SUM(b.paid_amount),0) AS paid
+           FROM programs p LEFT JOIN bookings b ON b.program_id=p.id AND b.status!='ملغي'
+           GROUP BY p.id ORDER BY p.sort_order"""
+    ).fetchall()
+    totals = {
+        "outstanding": sum(int(r["remaining"] or 0) for r in outstanding),
+        "month_total": sum(int(r["total"] or 0) for r in month_rows),
+        "month_paid": sum(int(r["paid_amount"] or 0) for r in month_rows),
+        "month_count": len(month_rows),
+        "collected": conn.execute(
+            "SELECT COALESCE(SUM(amount),0) FROM payments").fetchone()[0],
+        "collected_month": conn.execute(
+            "SELECT COALESCE(SUM(amount),0) FROM payments WHERE substr(paid_at,1,7)=?",
+            (month,)).fetchone()[0],
+    }
+    return render_template("reports.html", outstanding=outstanding, month_rows=month_rows,
+                           by_program=by_program, totals=totals, month=month,
+                           month_label=month_label(month), active="reports")
+
+
+# ------------------------------------------------------------------ البوسترات
+@app.route("/poster", methods=["GET", "POST"])
+def poster():
+    conn = get_conn()
+    st = settings()
+    progs = _programs()
+    image_url = None
+    if request.method == "GET":
+        latest = sorted(glob.glob(os.path.join(OUT_DIR, "poster-*.png")))
+        if latest:
+            image_url = url_for("out_file", name=os.path.basename(latest[-1]))
+    if request.method == "POST":
+        rows = []
+        for i in range(len(progs)):
+            level = request.form.get(f"level_{i}")
+            if level is None:
+                continue
+            rows.append({
+                "level": level.strip(),
+                "days": request.form.get(f"days_{i}", "").strip(),
+                "itinerary": request.form.get(f"itinerary_{i}", "").strip(),
+                "dates_text": request.form.get(f"dates_{i}", "").strip(),
+                "makkah_hotel": request.form.get(f"makkah_{i}", "").strip(),
+                "madinah_hotel": request.form.get(f"madinah_{i}", "").strip(),
+                "price_double": _int(request.form.get(f"pdouble_{i}")),
+                "price_triple": _int(request.form.get(f"ptriple_{i}")),
+                "price_quad": _int(request.form.get(f"pquad_{i}")),
+            })
+        opts = {
+            "issue": request.form.get("issue", "").strip(),
+            "title": request.form.get("title", "").strip(),
+            "subtitle": request.form.get("subtitle", "").strip(),
+            "digits": request.form.get("digits", "arabic"),
+            "terms_include": request.form.get("terms_include", ""),
+            "terms_docs": request.form.get("terms_docs", ""),
+        }
+        stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+        name = f"poster-{stamp}.png"
+        postermod.build_poster(st, rows, opts, os.path.join(OUT_DIR, name))
+        image_url = url_for("out_file", name=name)
+        flash("تم إنشاء البوستر", "ok")
+    return render_template("poster.html", progs=progs, image_url=image_url, active="poster",
+                           opts=st)
+
+
+@app.route("/card", methods=["POST", "GET"])
+def card():
+    st = settings()
+    image_url = None
+    if request.method == "GET":
+        latest = sorted(glob.glob(os.path.join(OUT_DIR, "card-*.png")))
+        if latest:
+            image_url = url_for("out_file", name=os.path.basename(latest[-1]))
+    if request.method == "POST":
+        opts = {"tagline": request.form.get("tagline", "").strip()}
+        values = {
+            "contact_name": request.form.get("contact_name", st.get("contact_name")),
+            "phone1": request.form.get("phone1", st.get("phone1")),
+            "phone2": request.form.get("phone2", st.get("phone2")),
+        }
+        temp = dict(st)
+        temp.update(values)
+        stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+        name = f"card-{stamp}.png"
+        postermod.build_card(temp, opts, os.path.join(OUT_DIR, name))
+        image_url = url_for("out_file", name=name)
+        flash("تم إنشاء كارت التواصل", "ok")
+    return render_template("card.html", image_url=image_url, active="poster")
+
+
+@app.route("/sw.js")
+def service_worker():
+    resp = send_from_directory(os.path.join(BASE_DIR, "static"), "sw.js", mimetype="application/javascript")
+    resp.headers["Service-Worker-Allowed"] = "/"
+    resp.headers["Cache-Control"] = "no-cache"
+    return resp
+
+
+@app.route("/out/<path:name>")
+def out_file(name):
+    return send_from_directory(OUT_DIR, name)
+
+
+# ------------------------------------------------------------------ الإعدادات
+@app.route("/settings", methods=["GET", "POST"])
+def settings_page():
+    conn = get_conn()
+    st = settings()
+    if request.method == "POST":
+        keys = ["company_ar", "company_en", "tagline", "contact_name", "phone1", "phone2",
+                "address", "deposit_percent", "price_child_no_bed", "price_infant",
+                "visit_discount", "price_ticket", "sar_rate", "terms_include", "terms_docs",
+                "digits_style", "signup_mode"]
+        values = {k: request.form.get(k, st.get(k, "")) for k in keys}
+        logo = request.files.get("logo")
+        if logo and logo.filename:
+            ext = os.path.splitext(logo.filename)[1].lower() or ".png"
+            rel = f"static/img/logo_upload{ext}"
+            logo.save(os.path.join(BASE_DIR, rel))
+            values["logo_path"] = rel
+        dbm.save_settings(conn, values)
+        flash("تم حفظ الإعدادات", "ok")
+        return redirect(url_for("settings_page"))
+    return render_template("settings.html", st=st, active="settings")
+
+
+# ------------------------------------------------------------------ شاشة العميل
+@app.route("/client")
+def client():
+    st = settings()
+    rows = _programs(status="متاح")
+    wa = wa_number(st.get("phone1"))
+    cards = []
+    for p in rows:
+        prices = [
+            {"label": "غرفة ثنائية", "people": "فردان في الغرفة", "value": p["price_double"]},
+            {"label": "غرفة ثلاثية", "people": "٣ أفراد في الغرفة", "value": p["price_triple"]},
+            {"label": "غرفة رباعية", "people": "٤ أفراد في الغرفة", "value": p["price_quad"]},
+        ]
+        values = [x["value"] for x in prices if x["value"]]
+        cheapest = min(values) if values else 0
+        for x in prices:
+            x["best"] = bool(cheapest) and x["value"] == cheapest
+        msg = ("السلام عليكم مكتب 3M، عايز أحجز برنامج {level} — {days} يوم ({dates}). "
+               "ممكن تفاصيل الحجز؟").format(level=p["level"], days=p["days"],
+                                            dates=p["dates_text"])
+        cards.append({
+            "p": p,
+            "prices": prices,
+            "wa": ("https://wa.me/" + wa + "?text=" + quote(msg)) if wa else "",
+            "tel": ("tel:+" + wa) if wa else "tel:" + str(st.get("phone1") or ""),
+        })
+    issues = []
+    for p in rows:
+        if p["issue"] not in issues:
+            issues.append(p["issue"])
+    return render_template("client.html", cards=cards, issues=issues, settings=st,
+                           wa=wa, active="client")
+
+
+# ------------------------------------------------------------------ تسجيل ودخول العميل
+# ------------------------------------------------------------------ قفل المكتب (اختياري)
+@app.before_request
+def _office_guard():
+    """لو فيه PIN للمكتب متظبط في الإعدادات، صفحات المكتب بتتقفل عليه."""
+    pin = (settings().get("office_pin") or "").strip()
+    if not pin:
+        return None
+    ep = request.endpoint or ""
+    if ep in ("static", "office_lock") or ep.startswith("client") or session.get("office_ok"):
+        return None
+    return redirect(url_for("office_lock", next=request.path))
+
+
+@app.route("/office-lock", methods=["GET", "POST"])
+def office_lock():
+    st = settings()
+    pin = (st.get("office_pin") or "").strip()
+    if not pin:
+        return redirect(url_for("dashboard"))
+    err = None
+    if request.method == "POST":
+        if hmac.compare_digest((request.form.get("pin") or "").strip(), pin):
+            session["office_ok"] = True
+            nxt = request.args.get("next") or ""
+            return redirect(nxt if nxt.startswith("/") else url_for("dashboard"))
+        err = "الرقم السري غلط"
+    return render_template("office_lock.html", st=st, err=err)
+
+
+@app.route("/office-lock-out", methods=["POST"])
+def office_lock_out():
+    session.pop("office_ok", None)
+    return redirect(url_for("office_lock"))
+
+
+@app.route("/client/register", methods=["GET", "POST"])
+def client_register():
+    st = settings()
+    if request.method != "POST":
+        return render_template("client_register.html", st=st, errors={}, form={}, active="client")
+
+    conn = get_conn()
+    f = request.form
+    name = (f.get("name") or "").strip()
+    phone = (f.get("phone") or "").strip()
+    pn = norm_phone(phone)
+    pin = (f.get("pin") or "").strip()
+    pin2 = (f.get("pin2") or "").strip()
+
+    errors = {}
+    if len(name) < 3:
+        errors["name"] = "اكتب اسمك بالكامل"
+    if not (pn.startswith("01") and len(pn) == 11):
+        errors["phone"] = "اكتب رقم موبايل صحيح ١١ رقم يبدأ بـ 01"
+    if not (pin.isdigit() and len(pin) == 4):
+        errors["pin"] = "الرقم السري لازم يكون ٤ أرقام"
+    elif pin != pin2:
+        errors["pin2"] = "الرقمين مش زي بعض"
+    if not errors.get("phone"):
+        if conn.execute("SELECT 1 FROM accounts WHERE phone_norm=?", (pn,)).fetchone():
+            errors["phone"] = "الرقم ده متسجل قبل كده — ادخل بالرقم السري بتاعك"
+
+    if errors:
+        return render_template("client_register.html", st=st, errors=errors, form=f, active="client")
+
+    cust_id = None
+    for c in conn.execute("SELECT id, phone FROM customers").fetchall():
+        if norm_phone(c["phone"]) == pn:
+            cust_id = c["id"]
+            break
+
+    mode = (st.get("signup_mode") or "approval").strip()
+    status = "active" if mode == "open" else "pending"
+    with conn:
+        cur = conn.execute(
+            """INSERT INTO accounts(customer_id, name, phone, phone_norm, pin_hash, status, created_at)
+               VALUES (?,?,?,?,?,?,?)""",
+            (cust_id, name, phone, pn, hash_pin(pin), status,
+             datetime.now().isoformat(timespec="seconds")))
+    _signin(cur.lastrowid)
+    if status == "active":
+        flash("أهلاً بيك يا " + name.split()[0] + " — حسابك جاهز", "ok")
+        return redirect(url_for("client_account"))
+    return redirect(url_for("client_pending"))
+
+
+@app.route("/client/login", methods=["GET", "POST"])
+def client_login():
+    st = settings()
+    if request.method != "POST":
+        return render_template("client_login.html", st=st, error=None, phone="", active="client")
+
+    conn = get_conn()
+    pn = norm_phone(request.form.get("phone"))
+    pin = (request.form.get("pin") or "").strip()
+    acc = conn.execute("SELECT * FROM accounts WHERE phone_norm=?", (pn,)).fetchone()
+    now = datetime.now().isoformat(timespec="seconds")
+    err = None
+
+    if not acc:
+        err = "الرقم أو الرقم السري غلط"
+    elif acc["locked_until"] and acc["locked_until"] > now:
+        err = "محاولات كتير غلط — استنى ٥ دقايق وجرب تاني"
+    elif acc["status"] == "suspended":
+        err = "الحساب موقوف — كلّم المكتب"
+    elif not verify_pin(pin, acc["pin_hash"]):
+        fails = int(acc["failed_count"] or 0) + 1
+        lock = None
+        if fails >= PIN_ATTEMPTS:
+            lock = (datetime.now() + timedelta(minutes=PIN_LOCK_MINUTES)).isoformat(timespec="seconds")
+            fails = 0
+        with conn:
+            conn.execute("UPDATE accounts SET failed_count=?, locked_until=? WHERE id=?",
+                         (fails, lock, acc["id"]))
+        err = "الرقم أو الرقم السري غلط"
+
+    if err:
+        return render_template("client_login.html", st=st, error=err,
+                               phone=request.form.get("phone", ""), active="client")
+
+    with conn:
+        conn.execute("UPDATE accounts SET failed_count=0, locked_until=NULL, last_login_at=? WHERE id=?",
+                     (now, acc["id"]))
+    _signin(acc["id"])
+    nxt = request.args.get("next") or ""
+    if nxt.startswith("/client"):
+        return redirect(nxt)
+    return redirect(url_for("client_account"))
+
+
+@app.route("/client/logout", methods=["POST"])
+def client_logout():
+    session.clear()
+    flash("تم الخروج", "ok")
+    return redirect(url_for("client"))
+
+
+@app.route("/client/pending")
+def client_pending():
+    acc = current_account()
+    if not acc:
+        return redirect(url_for("client_login"))
+    if acc["status"] == "active":
+        return redirect(url_for("client_account"))
+    if acc["status"] == "suspended":
+        session.clear()
+        return redirect(url_for("client_login"))
+    return render_template("client_pending.html", st=settings(), acc=acc, active="client")
+
+
+@app.route("/client/account")
+@account_required
+def client_account():
+    acc = g.account
+    st = settings()
+    bookings = _account_bookings(acc)
+    reqs = [{"r": r, "bd": _request_estimate(r, st)} for r in _account_requests(acc)]
+    live = [b for b in bookings if b["status"] != "ملغي"]
+    totals = {
+        "count": len(live),
+        "total": sum(int(b["total"] or 0) for b in live),
+        "paid": sum(int(b["paid_amount"] or 0) for b in live),
+        "remaining": sum(int(b["remaining"] or 0) for b in live),
+    }
+    return render_template("client_account.html", st=st, acc=acc, bookings=bookings,
+                           reqs=reqs, totals=totals, active="client")
+
+
+def _own_booking(bid):
+    """حجز العميل نفسه فقط — أي حجز تاني بيرجع None."""
+    acc = g.account
+    row = _booking_full(bid)
+    if not row or not acc["customer_id"]:
+        return None
+    if row["customer_id"] != acc["customer_id"]:
+        return None
+    return row
+
+
+@app.route("/client/booking/<int:bid>")
+@account_required
+def client_booking(bid):
+    row = _own_booking(bid)
+    if not row:
+        flash("الحجز ده مش موجود في حسابك", "err")
+        return redirect(url_for("client_account"))
+    payments = get_conn().execute(
+        "SELECT * FROM payments WHERE booking_id=? ORDER BY id", (bid,)).fetchall()
+    return render_template("client_booking.html", st=settings(), acc=g.account,
+                           b=row, payments=payments, active="client")
+
+
+@app.route("/client/booking/<int:bid>/receipt.pdf")
+@account_required
+def client_receipt(bid):
+    row = _own_booking(bid)
+    if not row:
+        flash("الحجز ده مش موجود في حسابك", "err")
+        return redirect(url_for("client_account"))
+    ctx = _doc_context(bid)
+    if not ctx:
+        return redirect(url_for("client_account"))
+    customer, program, booking, breakdown = ctx
+    name = f"receipt-{booking['code']}.pdf"
+    path = os.path.join(OUT_DIR, name)
+    pdf_docs.build_receipt(path, customer, program, booking, breakdown, settings())
+    return send_file(path, mimetype="application/pdf", as_attachment=False, download_name=name)
+
+
+@app.route("/client/request", methods=["GET", "POST"])
+@account_required
+def client_request():
+    acc = g.account
+    st = settings()
+    progs = _programs(status="متاح")
+
+    if request.method != "POST":
+        return render_template("client_request.html", st=st, progs=progs, errors={},
+                               form={}, acc=acc, active="client")
+
+    conn = get_conn()
+    f = request.form
+    pid = _int(f.get("program_id"))
+    program = conn.execute("SELECT * FROM programs WHERE id=?", (pid,)).fetchone()
+    occupancy = f.get("occupancy", "double")
+    travelers = max(1, min(20, _int(f.get("travelers"), 1)))
+    children = max(0, min(10, _int(f.get("children"))))
+    infants = max(0, min(10, _int(f.get("infants"))))
+    notes = (f.get("notes") or "").strip()[:500]
+
+    errors = {}
+    if not program or program["status"] != "متاح":
+        errors["program"] = "اختار برنامج من القايمة"
+    if occupancy not in pricing.OCCUPANCY:
+        errors["occupancy"] = "اختار نوع الغرفة"
+    if not errors and conn.execute(
+            "SELECT 1 FROM booking_requests WHERE account_id=? AND program_id=? AND status='pending'",
+            (acc["id"], pid)).fetchone():
+        errors["program"] = "عندك طلب تحت المراجعة لنفس البرنامج"
+
+    if errors:
+        return render_template("client_request.html", st=st, progs=progs, errors=errors,
+                               form=f, acc=acc, active="client")
+
+    with conn:
+        conn.execute(
+            """INSERT INTO booking_requests(account_id, program_id, occupancy, travelers,
+               children, infants, notes, status, created_at)
+               VALUES (?,?,?,?,?,?,?, 'pending', ?)""",
+            (acc["id"], pid, occupancy, travelers, children, infants, notes,
+             datetime.now().isoformat(timespec="seconds")))
+    flash("تم إرسال طلبك — المكتب هيراجعه ويتواصل معاك", "ok")
+    return redirect(url_for("client_account"))
+
+
+# ------------------------------------------------------------------ المكتب: الحسابات والطلبات
+@app.route("/accounts")
+def accounts_page():
+    conn = get_conn()
+    status = (request.args.get("status") or "").strip()
+    q = (request.args.get("q") or "").strip()
+    where, params = [], []
+    if status:
+        where.append("a.status = ?")
+        params.append(status)
+    if q:
+        where.append("(a.name LIKE ? OR a.phone LIKE ?)")
+        params += [f"%{q}%", f"%{q}%"]
+    sql = """SELECT a.*,
+                    (SELECT COUNT(*) FROM bookings b WHERE b.customer_id = a.customer_id) AS bookings,
+                    (SELECT COALESCE(SUM(b.remaining),0) FROM bookings b
+                     WHERE b.customer_id = a.customer_id AND b.status != 'ملغي') AS remaining,
+                    (SELECT COUNT(*) FROM booking_requests r WHERE r.account_id = a.id) AS requests
+             FROM accounts a"""
+    if where:
+        sql += " WHERE " + " AND ".join(where)
+    sql += " ORDER BY CASE a.status WHEN 'pending' THEN 0 ELSE 1 END, a.id DESC"
+    rows = conn.execute(sql, params).fetchall()
+    counts = {r["status"]: r["n"] for r in conn.execute(
+        "SELECT status, COUNT(*) n FROM accounts GROUP BY status").fetchall()}
+    return render_template("accounts.html", rows=rows, status=status, q=q,
+                           counts=counts, active="accounts")
+
+
+@app.route("/accounts/<int:aid>/status", methods=["POST"])
+def account_status(aid):
+    new = (request.form.get("status") or "").strip()
+    if new not in ("active", "pending", "suspended"):
+        flash("حالة غير معروفة", "err")
+        return redirect(url_for("accounts_page"))
+    conn = get_conn()
+    with conn:
+        conn.execute("UPDATE accounts SET status=? WHERE id=?", (new, aid))
+    flash({"active": "تم تنشيط الحساب", "suspended": "تم إيقاف الحساب",
+           "pending": "الحساب رجع للمراجعة"}[new], "ok")
+    return redirect(url_for("accounts_page"))
+
+
+@app.route("/accounts/<int:aid>/reset-pin", methods=["POST"])
+def account_reset_pin(aid):
+    """المكتب بيحط رقم سري جديد للعميل اللي نسيه."""
+    pin = (request.form.get("pin") or "").strip()
+    if not (pin.isdigit() and len(pin) == 4):
+        flash("الرقم السري لازم يكون ٤ أرقام", "err")
+        return redirect(url_for("accounts_page"))
+    conn = get_conn()
+    with conn:
+        conn.execute(
+            "UPDATE accounts SET pin_hash=?, failed_count=0, locked_until=NULL WHERE id=?",
+            (hash_pin(pin), aid))
+    flash("تم تغيير الرقم السري — قول للعميل الرقم الجديد", "ok")
+    return redirect(url_for("accounts_page"))
+
+
+@app.route("/requests")
+def requests_page():
+    conn = get_conn()
+    status = (request.args.get("status") or "pending").strip()
+    sql = """SELECT r.*, a.name AS acc_name, a.phone AS acc_phone, a.status AS acc_status,
+                    p.level, p.days, p.dates_text, p.price_double, p.price_triple, p.price_quad
+             FROM booking_requests r
+             JOIN accounts a ON a.id = r.account_id
+             JOIN programs p ON p.id = r.program_id"""
+    params = ()
+    if status:
+        sql += " WHERE r.status = ?"
+        params = (status,)
+    sql += " ORDER BY r.id DESC"
+    rows = conn.execute(sql, params).fetchall()
+    st = settings()
+    items = [{"r": r, "bd": _request_estimate(r, st)} for r in rows]
+    counts = {r["status"]: r["n"] for r in conn.execute(
+        "SELECT status, COUNT(*) n FROM booking_requests GROUP BY status").fetchall()}
+    return render_template("requests.html", items=items, status=status, counts=counts,
+                           active="requests")
+
+
+@app.route("/requests/<int:rid>/approve", methods=["POST"])
+def request_approve(rid):
+    conn = get_conn()
+    r = conn.execute("SELECT * FROM booking_requests WHERE id=?", (rid,)).fetchone()
+    if not r or r["status"] != "pending":
+        flash("الطلب مش موجود أو اتنفذ قبل كده", "err")
+        return redirect(url_for("requests_page"))
+    program = conn.execute("SELECT * FROM programs WHERE id=?", (r["program_id"],)).fetchone()
+    acc = conn.execute("SELECT * FROM accounts WHERE id=?", (r["account_id"],)).fetchone()
+    if not program or not acc:
+        flash("بيانات الطلب ناقصة", "err")
+        return redirect(url_for("requests_page"))
+
+    st = settings()
+    bd = pricing.calculate(program, r["occupancy"], r["travelers"], r["children"],
+                           r["infants"], 0, False, st)
+    cust_id = acc["customer_id"]
+    with conn:
+        if not cust_id:
+            cur = conn.execute("INSERT INTO customers(name, phone) VALUES (?,?)",
+                               (acc["name"], acc["phone"]))
+            cust_id = cur.lastrowid
+            conn.execute("UPDATE accounts SET customer_id=? WHERE id=?", (cust_id, acc["id"]))
+        booking_id, code = _insert_booking(
+            conn, cust_id, program, r["occupancy"], bd, date.today().isoformat(),
+            pricing.default_due_date(), 0, (r["notes"] or "").strip())
+        conn.execute(
+            "UPDATE booking_requests SET status='approved', booking_id=?, decided_at=? WHERE id=?",
+            (booking_id, datetime.now().isoformat(timespec="seconds"), rid))
+    flash(f"تمت الموافقة على طلب {acc['name']} — حجز {code}", "ok")
+    return redirect(url_for("booking_view", bid=booking_id))
+
+
+@app.route("/requests/<int:rid>/reject", methods=["POST"])
+def request_reject(rid):
+    conn = get_conn()
+    reason = (request.form.get("reason") or "").strip()[:300]
+    with conn:
+        conn.execute(
+            """UPDATE booking_requests SET status='rejected', reject_reason=?, decided_at=?
+               WHERE id=? AND status='pending'""",
+            (reason, datetime.now().isoformat(timespec="seconds"), rid))
+    flash("تم رفض الطلب", "ok")
+    return redirect(url_for("requests_page"))
+
+
+# ------------------------------------------------------------------ صفحات الأخطاء
+@app.errorhandler(404)
+def _not_found(_e):
+    return render_template("error.html", code=404, msg="الصفحة مش موجودة",
+                           hint="يمكن اللينك قديم أو اتكتب غلط."), 404
+
+
+@app.errorhandler(500)
+def _server_error(_e):
+    return render_template("error.html", code=500, msg="حصل خطأ غير متوقع",
+                           hint="جرّب تحدّث الصفحة. لو المشكلة فضلت، اقفل التطبيق وشغّله تاني."), 500
+
+
+# ------------------------------------------------------------------ تشغيل
+def _open_browser(url):
+    time.sleep(1.2)
+    try:
+        webbrowser.open(url)
+    except Exception:
+        pass
+
+
+
+# ------------------------------------------------------------------ عنوان الشبكة + QR
+def lan_ip():
+    """عنوان اللابتوب على شبكة الواي فاي (عشان الموبايل يفتح التطبيق)."""
+    ip = "127.0.0.1"
+    try:
+        import socket
+        s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        try:
+            s.connect(("8.8.8.8", 80))
+            ip = s.getsockname()[0]
+        finally:
+            s.close()
+    except Exception:
+        pass
+    return ip
+
+
+def lan_url(port=None):
+    port = port or _int(os.environ.get("PORT"), 5055)
+    return f"http://{lan_ip()}:{port}/"
+
+
+def make_qr(url, path):
+    """يحفظ QR للرابط. لو مكتبة qrcode مش موجودة، بيرجع False بهدوء."""
+    try:
+        import qrcode
+    except Exception:
+        return False
+    try:
+        img = qrcode.make(url)
+        img.save(path)
+        return True
+    except Exception:
+        return False
+
+
+def print_qr_terminal(url):
+    try:
+        import qrcode
+        qr = qrcode.QRCode(border=1)
+        qr.add_data(url)
+        qr.make(fit=True)
+        qr.print_ascii(invert=True)
+    except Exception:
+        pass
+
+
+def main():
+    port = _int(os.environ.get("PORT"), 5055)
+    url = lan_url(port)
+    qr_path = os.path.join(BASE_DIR, "static", "img", "lan-qr.png")
+    make_qr(url, qr_path)
+    if os.environ.get("NO_BROWSER") != "1":
+        threading.Thread(target=_open_browser, args=(f"http://127.0.0.1:{port}/",),
+                         daemon=True).start()
+    print("=" * 58)
+    print("  مكتب 3M للسياحة — التطبيق يعمل الآن")
+    print(f"  على اللاب:      http://127.0.0.1:{port}/")
+    print(f"  على الموبايل:   {url}")
+    print("  (الموبايل لازم يكون على نفس شبكة الواي فاي بتاعة اللاب)")
+    print("  للإغلاق: اضغط Ctrl+C")
+    print("=" * 58)
+    print_qr_terminal(url)
+    app.run(host="0.0.0.0", port=port, debug=False, use_reloader=False)
+
+
+if __name__ == "__main__":
+    main()

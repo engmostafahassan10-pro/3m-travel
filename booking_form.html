@@ -1,0 +1,193 @@
+{% extends 'base.html' %}
+{% block title %}حجز جديد{% endblock %}
+{% block h1 %}حجز جديد{% endblock %}
+{% block sub %}اختار العميل والبرنامج، والحساب يظهر على طول{% endblock %}
+
+{% block content %}
+<form method="post" id="bookingForm" novalidate>
+<div class="grid two" style="align-items:start">
+  <div>
+    <div class="card">
+      <div class="card-head"><div class="card-title"><svg class="ic"><use href="#i-user"/></svg>العميل</div>
+        <a class="btn btn-soft btn-sm" href="{{ url_for('customer_new') }}">عميل جديد</a>
+      </div>
+      <div class="card-body">
+        <div class="form-grid">
+          <div class="field full">
+            <label>اختر عميل موجود</label>
+            <select name="customer_id" id="customer_id">
+              <option value="">— عميل جديد بالأسفل —</option>
+              {% for c in customers %}
+              <option value="{{ c.id }}" {{ 'selected' if (form.customer_id|string) == (c.id|string) or (not form and customer_id == c.id) }}>{{ c.name }}{% if c.phone %} — {{ c.phone }}{% endif %}</option>
+              {% endfor %}
+            </select>
+            {% if errors.customer %}<div class="field-err">{{ errors.customer }}</div>{% endif %}
+          </div>
+          <div class="field">
+            <label>أو اسم عميل جديد</label>
+            <input name="new_name" value="{{ form.new_name or '' }}" placeholder="الاسم بالكامل">
+          </div>
+          <div class="field">
+            <label>موبايل العميل الجديد</label>
+            <input name="new_phone" value="{{ form.new_phone or '' }}" placeholder="01xxxxxxxxx" inputmode="tel">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><div class="card-title"><svg class="ic"><use href="#i-layers"/></svg>البرنامج</div></div>
+      <div class="card-body">
+        <div class="form-grid">
+          <div class="field full">
+            <label>البرنامج</label>
+            <select name="program_id" id="program_id" required data-msg="اختار البرنامج">
+              {% for p in progs %}
+              <option value="{{ p.id }}" {{ 'selected' if (form.program_id|string) == (p.id|string) }} data-double="{{ p.price_double }}" data-triple="{{ p.price_triple }}"
+                      data-quad="{{ p.price_quad }}" data-label="{{ p.level }} {{ p.days }} يوم">
+                {{ p.issue }} — {{ p.level }} {{ p.days }} يوم — {{ p.dates_text }}{{ ' — ' + p.status if p.status and p.status != 'متاح' else '' }}
+              </option>
+              {% endfor %}
+            </select>
+            {% if errors.program %}<div class="field-err">{{ errors.program }}</div>{% endif %}
+          </div>
+          <div class="field">
+            <label>نوع الغرفة</label>
+            <select name="occupancy" id="occupancy">
+              {% set occ_cur = form.occupancy or 'double' %}
+              <option value="double" {{ 'selected' if occ_cur == 'double' }}>ثنائي (2 في الغرفة)</option>
+              <option value="triple" {{ 'selected' if occ_cur == 'triple' }}>ثلاثي (3 في الغرفة)</option>
+              <option value="quad" {{ 'selected' if occ_cur == 'quad' }}>رباعي (4 في الغرفة)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>عدد الأفراد</label>
+            <input name="travelers" id="travelers" type="number" min="1" value="{{ form.travelers or 2 }}">
+          </div>
+          <div class="field">
+            <label>أطفال بدون سرير — من ٢ إلى ١٢ سنة</label>
+            <input name="children" id="children" type="number" min="0" value="{{ form.children or 0 }}">
+          </div>
+          <div class="field">
+            <label>رضع أقل من سنتين</label>
+            <input name="infants" id="infants" type="number" min="0" value="{{ form.infants or 0 }}">
+          </div>
+          <div class="field">
+            <label>عدد تذاكر الطيران</label>
+            <input name="tickets" id="tickets" type="number" min="0" value="{{ form.tickets or 0 }}">
+          </div>
+          <div class="field">
+            <label class="check" style="margin-top:22px">
+              <input type="checkbox" name="visit_discount" id="visit_discount" {{ 'checked' if form.visit_discount }}>
+              خصم زيارة عائلية / أعمال ({{ money(settings.visit_discount|int) }} ج.م)
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><div class="card-title"><svg class="ic"><use href="#i-wallet"/></svg>السداد</div></div>
+      <div class="card-body">
+        <div class="form-grid">
+          <div class="field">
+            <label>تاريخ الحجز</label>
+            <input name="booking_date" id="booking_date" type="date" value="{{ preset_date }}">
+          </div>
+          <div class="field">
+            <label>تاريخ استحقاق الباقي</label>
+            <input name="due_date" type="date" value="{{ form.due_date or preset_due }}">
+          </div>
+          <div class="field">
+            <label>المدفوع الآن (المقدم)</label>
+            <input name="paid_amount" id="paid_amount" type="number" min="0" value="{{ form.paid_amount or 0 }}">
+            <span class="hint">المقدم الافتراضي {{ settings.deposit_percent }}٪ — عدّله لو العميل دفع أكتر أو أقل</span>
+          </div>
+          <div class="field">
+            <label>ملاحظات</label>
+            <input name="notes" value="{{ form.notes or '' }}" placeholder="أي تفاصيل تخص الحجز">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="preview-box">
+    <div class="card-title" style="margin-bottom:12px"><svg class="ic"><use href="#i-receipt"/></svg>ملخص الحساب</div>
+    <div class="money-row"><span class="k">سعر الفرد</span><span class="v" id="s_unit">0</span></div>
+    <div class="money-row"><span class="k">إقامة <span id="s_pax">2</span> أفراد</span><span class="v" id="s_base">0</span></div>
+    <div class="money-row"><span class="k">أطفال + رضع</span><span class="v" id="s_kids">0</span></div>
+    <div class="money-row"><span class="k">تذاكر طيران</span><span class="v" id="s_tickets">0</span></div>
+    <div class="money-row"><span class="k">خصم زيارة</span><span class="v" id="s_discount">0</span></div>
+    <div class="money-row total"><span class="k">الإجمالي</span><span class="v" id="s_total">0</span></div>
+    <div class="money-row"><span class="k">المقدم المطلوب ({{ settings.deposit_percent }}٪)</span><span class="v" id="s_deposit">0</span></div>
+    <div class="money-row"><span class="k">المتبقي</span><span class="v red" id="s_remaining">0</span></div>
+    <div style="margin-top:16px">
+      <button class="btn btn-primary btn-block" type="submit"><svg class="ic"><use href="#i-check"/></svg>تسجيل الحجز</button>
+      <a class="btn btn-ghost btn-block" style="margin-top:8px" href="{{ url_for('bookings') }}">إلغاء</a>
+    </div>
+  </div>
+</div>
+</form>
+
+<script>
+const CFG = {
+  child: {{ settings.price_child_no_bed|int }},
+  infant: {{ settings.price_infant|int }},
+  ticket: {{ settings.price_ticket|int }},
+  discount: {{ settings.visit_discount|int }},
+  pct: {{ settings.deposit_percent|int }}
+};
+const $ = id => document.getElementById(id);
+
+// لازم عميل موجود أو اسم عميل جديد
+document.getElementById('bookingForm').addEventListener('submit', function (e) {
+  const sel = $('customer_id'), name = document.querySelector('[name=new_name]');
+  if (sel.value || (name.value || '').trim()) return;
+  e.preventDefault();
+  const wrap = sel.closest('.field');
+  wrap.classList.add('invalid');
+  let err = wrap.querySelector('.field-err');
+  if (!err) { err = document.createElement('div'); err.className = 'field-err'; wrap.appendChild(err); }
+  err.textContent = 'اختار عميل من القايمة أو اكتب اسم عميل جديد';
+  sel.focus();
+  sel.scrollIntoView({ block: 'center', behavior: 'smooth' });
+}, true);
+const fmt = n => (Math.round(n) || 0).toLocaleString('en-US');
+
+function recalc() {
+  const opt = $('program_id').selectedOptions[0];
+  const occ = $('occupancy').value;
+  const unit = opt ? parseInt(opt.dataset[occ] || 0) : 0;
+  const pax = Math.max(1, parseInt($('travelers').value || 1));
+  const kids = Math.max(0, parseInt($('children').value || 0));
+  const babies = Math.max(0, parseInt($('infants').value || 0));
+  const tickets = Math.max(0, parseInt($('tickets').value || 0));
+  const disc = $('visit_discount').checked ? CFG.discount : 0;
+
+  const base = unit * pax;
+  const kidsTotal = kids * CFG.child + babies * CFG.infant;
+  const ticketsTotal = tickets * CFG.ticket;
+  const total = Math.max(0, base + kidsTotal + ticketsTotal - disc);
+  const deposit = Math.min(total, Math.round(total * CFG.pct / 100 / 50) * 50);
+
+  $('s_unit').textContent = fmt(unit);
+  $('s_pax').textContent = pax;
+  $('s_base').textContent = fmt(base);
+  $('s_kids').textContent = fmt(kidsTotal);
+  $('s_tickets').textContent = fmt(ticketsTotal);
+  $('s_discount').textContent = disc ? '-' + fmt(disc) : '0';
+  $('s_total').textContent = fmt(total) + ' ج.م';
+  $('s_deposit').textContent = fmt(deposit) + ' ج.م';
+
+  const paidEl = $('paid_amount');
+  if (!paidEl.dataset.touched) paidEl.value = deposit;
+  const paid = Math.max(0, parseInt(paidEl.value || 0));
+  $('s_remaining').textContent = fmt(Math.max(0, total - paid)) + ' ج.م';
+}
+['program_id', 'occupancy', 'travelers', 'children', 'infants', 'tickets', 'visit_discount']
+  .forEach(id => { $(id).addEventListener('change', recalc); $(id).addEventListener('input', recalc); });
+$('paid_amount').addEventListener('input', e => { e.target.dataset.touched = '1'; recalc(); });
+recalc();
+</script>
+{% endblock %}

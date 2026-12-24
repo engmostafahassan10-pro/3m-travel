@@ -1,0 +1,64 @@
+{% extends 'client_base.html' %}
+{% block title %}حجزي {{ b.code }}{% endblock %}
+
+{% block top_actions %}
+<div class="top-actions">
+  <a class="chip" href="{{ url_for('client_account') }}"><svg class="ic"><use href="#i-user"/></svg>حسابي</a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="lead">
+  <h2>حجز {{ b.code }}</h2>
+  <p>{{ b.level or 'برنامج' }} — {{ b.days|ar }} يوم · {{ b.dates_text|ard if b.dates_text else '' }}</p>
+</div>
+
+<article class="bcard">
+  <div class="bhead">
+    <div class="btitle">{{ b.itinerary or '' }}</div>
+    <span class="bst {{ 'ok' if b.status == 'مسدد' else ('off' if b.status == 'ملغي' else 'wait') }}">{{ b.status }}</span>
+  </div>
+  <div class="brows">
+    <div><span>مكة</span><b>{{ b.makkah_hotel or '—' }}</b></div>
+    <div><span>المدينة</span><b>{{ b.madinah_hotel or '—' }}</b></div>
+    <div><span>الغرفة</span><b>{{ {'double':'ثنائية','triple':'ثلاثية','quad':'رباعية'}.get(b.occupancy, 'ثنائية') }}</b></div>
+    <div><span>الأفراد</span><b>{{ b.travelers|ar }}</b></div>
+    <div><span>أطفال</span><b>{{ b.children|ar }}</b></div>
+    <div><span>رضع</span><b>{{ b.infants|ar }}</b></div>
+    <div><span>تاريخ الحجز</span><b>{{ b.booking_date or '—' }}</b></div>
+    <div><span>آخر ميعاد للسداد</span><b>{{ b.due_date or '—' }}</b></div>
+  </div>
+</article>
+
+<article class="bcard">
+  <div class="bhead"><div class="btitle">الحساب</div></div>
+  <div class="brows">
+    <div><span>سعر الفرد</span><b>{{ b.unit_price|ar }} ج.م</b></div>
+    <div><span>عدد الأفراد</span><b>{{ b.travelers|ar }}</b></div>
+    <div><span>الإجمالي</span><b>{{ b.total|ar }} ج.م</b></div>
+    <div><span>المقدم ({{ b.deposit_percent|ar }}٪)</span><b>{{ b.deposit_amount|ar }} ج.م</b></div>
+    <div><span>المدفوع</span><b class="green">{{ b.paid_amount|ar }} ج.م</b></div>
+    <div><span>المتبقي</span><b class="{{ 'red' if b.remaining else '' }}">{{ b.remaining|ar }} ج.م</b></div>
+  </div>
+</article>
+
+{% if payments %}
+<article class="bcard">
+  <div class="bhead"><div class="btitle">الدفعات</div></div>
+  <div class="brows">
+    {% for p in payments %}
+    <div><span>{{ p.paid_at }}</span><b>{{ p.amount|ar }} ج.م</b></div>
+    {% endfor %}
+  </div>
+</article>
+{% endif %}
+
+<div class="bacts">
+  <a class="btn primary" href="{{ url_for('client_receipt', bid=b.id) }}" target="_blank" rel="noopener">
+    <svg class="ic"><use href="#i-receipt"/></svg>الإيصال PDF
+  </a>
+  <a class="btn ghost" href="{{ url_for('client_account') }}">رجوع</a>
+</div>
+
+<p class="auth-note">لو في أي استفسار عن الحجز، كلّم المكتب على {{ settings.phone1 }} وقول لهم كود الحجز {{ b.code }}.</p>
+{% endblock %}

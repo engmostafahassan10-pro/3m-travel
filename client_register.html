@@ -1,0 +1,51 @@
+{% extends 'client_base.html' %}
+{% block title %}تسجيل عميل جديد{% endblock %}
+
+{% block top_actions %}
+<div class="top-actions">
+  <a class="chip" href="{{ url_for('client') }}"><svg class="ic"><use href="#i-calendar"/></svg>البرامج والأسعار</a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="auth">
+  <h2>تسجيل عميل جديد</h2>
+  <p class="auth-sub">اسمك ورقم الواتساب ورقم سري من ٤ أرقام — وبكده تشوف حجوزاتك وأسعارك.</p>
+
+  <form method="post" class="auth-form" novalidate>
+    <label class="fl">الاسم بالكامل</label>
+    <input class="fi {{ 'bad' if errors.name }}" type="text" name="name" autocomplete="name"
+           value="{{ form.get('name', '') }}" placeholder="مثال: أحمد محمد علي" required>
+    {% if errors.name %}<div class="err-msg">{{ errors.name }}</div>{% endif %}
+
+    <label class="fl">رقم الموبايل (اللي عليه واتساب)</label>
+    <input class="fi {{ 'bad' if errors.phone }}" type="tel" name="phone" inputmode="numeric"
+           autocomplete="tel" value="{{ form.get('phone', '') }}" placeholder="01xxxxxxxxx" required>
+    {% if errors.phone %}<div class="err-msg">{{ errors.phone }}</div>{% endif %}
+
+    <div class="pin-row">
+      <div>
+        <label class="fl">الرقم السري (٤ أرقام)</label>
+        <input class="fi pin {{ 'bad' if errors.pin }}" type="password" name="pin" inputmode="numeric"
+               pattern="[0-9]{4}" maxlength="4" autocomplete="new-password" placeholder="••••" required>
+        {% if errors.pin %}<div class="err-msg">{{ errors.pin }}</div>{% endif %}
+      </div>
+      <div>
+        <label class="fl">تأكيد الرقم السري</label>
+        <input class="fi pin {{ 'bad' if errors.pin2 }}" type="password" name="pin2" inputmode="numeric"
+               pattern="[0-9]{4}" maxlength="4" autocomplete="new-password" placeholder="••••" required>
+        {% if errors.pin2 %}<div class="err-msg">{{ errors.pin2 }}</div>{% endif %}
+      </div>
+    </div>
+
+    <p class="auth-note">
+      <svg class="ic"><use href="#i-lock"/></svg>
+      الرقم السري بيتحفظ مشفّر، ومحدش يقدر يشوف حجوزاتك غيرك.
+    </p>
+
+    <button class="btn primary big" type="submit"><svg class="ic"><use href="#i-check"/></svg>إنشاء الحساب</button>
+  </form>
+
+  <p class="auth-alt">عندك حساب؟ <a href="{{ url_for('client_login') }}">ادخل من هنا</a></p>
+</div>
+{% endblock %}

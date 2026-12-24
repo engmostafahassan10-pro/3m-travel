@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import money, status_badge %}
+{% block title %}التقارير{% endblock %}
+{% block h1 %}التقارير{% endblock %}
+{% block sub %}مين عليه باقي، وحجوزات الشهر، والمقدمات المحصلة{% endblock %}
+{% block actions %}
+  <button class="btn btn-ghost" onclick="window.print()"><svg class="ic"><use href="#i-print"/></svg>طباعة</button>
+{% endblock %}
+
+{% block content %}
+<div class="grid stats">
+  <div class="stat red"><div class="label">إجمالي المستحقات</div><div class="value">{{ money(totals.outstanding) }} <small>ج.م</small></div></div>
+  <div class="stat"><div class="label">حجوزات شهر {{ month_label }}</div><div class="value">{{ totals.month_count }} <small>حجز</small></div></div>
+  <div class="stat green"><div class="label">محصّل هذا الشهر</div><div class="value">{{ money(totals.collected_month) }} <small>ج.م</small></div></div>
+  <div class="stat"><div class="label">إجمالي المحصّل</div><div class="value">{{ money(totals.collected) }} <small>ج.م</small></div></div>
+</div>
+
+<div class="card" style="margin-top:18px">
+  <div class="card-head"><div class="card-title"><svg class="ic"><use href="#i-receipt"/></svg>مين عليه باقي</div>
+    <div class="num">{{ money(totals.outstanding) }} ج.م</div>
+  </div>
+  <div class="card-body tight">
+    {% if outstanding %}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>العميل</th><th>الكود</th><th>البرنامج</th><th>الإجمالي</th><th>المدفوع</th><th>المتبقي</th><th>الاستحقاق</th></tr></thead>
+        <tbody>
+        {% for b in outstanding %}
+          <tr onclick="location.href='{{ url_for('booking_view', bid=b.id) }}'" style="cursor:pointer">
+            <td data-label="العميل">{{ b.customer_name or '-' }}<div class="muted small">{{ b.phone or '' }}</div></td>
+            <td class="muted small" data-label="الكود">{{ b.code }}</td>
+            <td class="small" data-label="البرنامج">{{ b.level }} {{ b.days }} يوم</td>
+            <td class="num" data-label="الإجمالي">{{ money(b.total) }}</td>
+            <td class="num" data-label="المدفوع">{{ money(b.paid_amount) }}</td>
+            <td class="num" data-label="المتبقي">{{ money(b.remaining) }}</td>
+            <td class="small" data-label="الاستحقاق">{{ b.due_date }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty"><svg class="ic"><use href="#i-check"/></svg><div>مفيش مستحقات.</div></div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="grid two" style="margin-top:18px">
+  <div class="card">
+    <div class="card-head"><div class="card-title"><svg class="ic"><use href="#i-calendar"/></svg>حجوزات الشهر</div>
+      <div class="num">{{ money(totals.month_total) }} ج.م</div></div>
+    <div class="card-body tight">
+      {% if month_rows %}
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>الكود</th><th>العميل</th><th>الإجمالي</th><th>المدفوع</th><th>الحالة</th></tr></thead>
+          <tbody>
+          {% for b in month_rows %}
+            <tr onclick="location.href='{{ url_for('booking_view', bid=b.id) }}'" style="cursor:pointer">
+              <td class="muted small" data-label="الكود">{{ b.code }}</td>
+              <td data-label="العميل">{{ b.customer_name or '-' }}</td>
+              <td class="num" data-label="الإجمالي">{{ money(b.total) }}</td>
+              <td class="num" data-label="المدفوع">{{ money(b.paid_amount) }}</td>
+              <td data-label="الحالة">{{ status_badge(b.status) }}</td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty"><svg class="ic"><use href="#i-calendar"/></svg><div>مفيش حجوزات الشهر ده.</div></div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><div class="card-title"><svg class="ic"><use href="#i-layers"/></svg>أداء البرامج</div></div>
+    <div class="card-body tight">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>البرنامج</th><th>حجوزات</th><th>الإجمالي</th><th>المحصّل</th></tr></thead>
+          <tbody>
+          {% for p in by_program %}
+            <tr>
+              <td class="small" data-label="البرنامج">{{ p.level }} {{ p.days }} يوم</td>
+              <td class="num" data-label="حجوزات">{{ p.cnt }}</td>
+              <td class="num" data-label="الإجمالي">{{ money(p.total) }}</td>
+              <td class="num" data-label="المحصّل">{{ money(p.paid) }}</td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

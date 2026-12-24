@@ -1,0 +1,171 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import status_badge, money, initials %}
+{% block title %}الرئيسية{% endblock %}
+{% block h1 %}أهلاً يا {{ settings.contact_name }}{% endblock %}
+{% block sub %}نظرة سريعة على شغل المكتب النهارده{% endblock %}
+{% block actions %}
+  <a class="btn btn-ghost" href="{{ url_for('poster') }}"><svg class="ic"><use href="#i-image"/></svg>بوستر جديد</a>
+  <a class="btn btn-primary" href="{{ url_for('booking_new') }}"><svg class="ic"><use href="#i-plus"/></svg>حجز جديد</a>
+{% endblock %}
+
+{% block content %}
+{% if pending.accounts or pending.requests %}
+<div class="need-action">
+  <div class="na-title"><svg class="ic"><use href="#i-clock"/></svg>محتاج مراجعتك</div>
+  <div class="na-items">
+    {% if pending.accounts %}
+    <a class="na-item" href="{{ url_for('accounts_page', status='pending') }}">
+      <b>{{ pending.accounts|ar }}</b> تسجيل عميل جديد بانتظار الموافقة
+    </a>
+    {% endif %}
+    {% if pending.requests %}
+    <a class="na-item" href="{{ url_for('requests_page', status='pending') }}">
+      <b>{{ pending.requests|ar }}</b> طلب حجز من العملاء بانتظار الرد
+    </a>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+
+<div class="grid stats">
+  <div class="stat accent">
+    <div class="label">حجوزات الشهر</div>
+    <div class="value">{{ stats.month_count }} <small>حجز</small></div>
+    <div class="chip"><svg class="ic"><use href="#i-calendar"/></svg></div>
+  </div>
+  <div class="stat">
+    <div class="label">إجمالي المقدمات المحصلة</div>
+    <div class="value">{{ money(stats.collected) }} <small>ج.م</small></div>
+    <div class="chip"><svg class="ic"><use href="#i-wallet"/></svg></div>
+  </div>
+  <div class="stat red">
+    <div class="label">مستحقات عند العملاء</div>
+    <div class="value">{{ money(stats.outstanding) }} <small>ج.م</small></div>
+    <div class="chip"><svg class="ic"><use href="#i-receipt"/></svg></div>
+  </div>
+  <div class="stat">
+    <div class="label">العملاء المسجلين</div>
+    <div class="value">{{ stats.customers }} <small>عميل</small></div>
+    <div class="chip"><svg class="ic"><use href="#i-users"/></svg></div>
+  </div>
+</div>
+
+<div class="grid two" style="margin-top:18px">
+  <div class="card">
+    <div class="card-head">
+      <div class="card-title"><svg class="ic"><use href="#i-calendar"/></svg>آخر الحجوزات</div>
+      <a class="btn btn-soft btn-sm" href="{{ url_for('bookings') }}">كل الحجوزات</a>
+    </div>
+    <div class="card-body tight">
+      {% if recent %}
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>الكود</th><th>العميل</th><th>البرنامج</th><th>الإجمالي</th><th>المتبقي</th><th>الحالة</th></tr>
+          </thead>
+          <tbody>
+          {% for b in recent %}
+            <tr onclick="location.href='{{ url_for('booking_view', bid=b.id) }}'" style="cursor:pointer">
+              <td class="muted small" data-label="الكود">{{ b.code }}</td>
+              <td data-label="العميل"><div class="name-cell"><span class="avatar">{{ initials(b.customer_name) }}</span>{{ b.customer_name or '-' }}</div></td>
+              <td class="small" data-label="البرنامج">{{ b.level or '' }} {{ b.days or '' }} يوم</td>
+              <td class="num" data-label="الإجمالي">{{ money(b.total) }}</td>
+              <td class="num {{ 'muted' if not b.remaining }}" data-label="المتبقي">{{ money(b.remaining) }}</td>
+              <td data-label="الحالة">{{ status_badge(b.status) }}</td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty">
+        <svg class="ic"><use href="#i-calendar"/></svg>
+        <div>لسه مفيش حجوزات. ابدأ بأول حجز من زرار «حجز جديد».</div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head">
+      <div class="card-title"><svg class="ic"><use href="#i-receipt"/></svg>مستحقات قربت تستحق</div>
+      <a class="btn btn-soft btn-sm" href="{{ url_for('reports') }}">التقرير</a>
+    </div>
+    <div class="card-body tight">
+      {% if due %}
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>العميل</th><th>المتبقي</th><th>الاستحقاق</th></tr></thead>
+          <tbody>
+          {% for b in due %}
+            <tr onclick="location.href='{{ url_for('booking_view', bid=b.id) }}'" style="cursor:pointer">
+              <td data-label="العميل">{{ b.customer_name or '-' }}<div class="muted small">{{ b.code }}</div></td>
+              <td class="num" data-label="المتبقي">{{ money(b.remaining) }}</td>
+              <td class="small" data-label="الاستحقاق">{{ b.due_date }}</td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="empty"><svg class="ic"><use href="#i-check"/></svg><div>مفيش مستحقات. تمام!</div></div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="quick-grid">
+  <a class="quick primary" href="{{ url_for('booking_new') }}">
+    <svg class="ic"><use href="#i-plus"/></svg>
+    <div><b>تسجيل حجز</b><span>عميل + برنامج + مقدم ٦٠٪ في دقيقة</span></div>
+  </a>
+  <a class="quick" href="{{ url_for('customer_new') }}">
+    <svg class="ic"><use href="#i-user"/></svg>
+    <div><b>عميل جديد</b><span>الاسم والموبايل والجواز</span></div>
+  </a>
+  <a class="quick" href="{{ url_for('bookings', status='due') }}">
+    <svg class="ic"><use href="#i-wallet"/></svg>
+    <div><b>تسجيل دفعة</b><span>الحجوزات اللي عليها باقي</span></div>
+  </a>
+  <a class="quick" href="{{ url_for('requests_page') }}">
+    <svg class="ic"><use href="#i-receipt"/></svg>
+    <div><b>طلبات الحجز</b><span>طلبات العملاء من شاشة العميل</span></div>
+  </a>
+  <a class="quick" href="{{ url_for('poster') }}">
+    <svg class="ic"><use href="#i-image"/></svg>
+    <div><b>بوستر الإصدار</b><span>تعديل الأسعار وتحميل البوستر</span></div>
+  </a>
+  <a class="quick" href="{{ url_for('accounts_page') }}">
+    <svg class="ic"><use href="#i-user"/></svg>
+    <div><b>حسابات العملاء</b><span>اللي سجلوا من شاشة العميل</span></div>
+  </a>
+  <a class="quick" href="{{ url_for('client') }}" target="_blank">
+    <svg class="ic"><use href="#i-monitor"/></svg>
+    <div><b>شاشة العميل</b><span>اعرض البرامج والأسعار على الموبايل</span></div>
+  </a>
+</div>
+
+<div class="card" style="margin-top:18px">
+  <div class="card-head">
+    <div class="card-title"><svg class="ic"><use href="#i-phone"/></svg>التطبيق على الموبايل</div>
+    <span class="pill pill-ok">نفس شبكة الواي فاي</span>
+  </div>
+  <div class="card-body">
+    <div class="phone-access">
+      <div class="pa-text">
+        <p>افتح كاميرا الموبايل واقرأ الكود، أو اكتب العنوان ده في متصفح الموبايل:</p>
+        <div class="pa-url" dir="ltr">{{ lan }}</div>
+        <ol class="pa-steps">
+          <li>اتأكد إن الموبايل واللاب على نفس شبكة الواي فاي.</li>
+          <li>افتح العنوان فوق في Chrome على الأندرويد.</li>
+          <li>من قائمة Chrome ⋮ اختار <b>«إضافة إلى الشاشة الرئيسية»</b>.</li>
+          <li>هتلاقي أيقونة 3M على شاشة الموبايل زي أي تطبيق.</li>
+        </ol>
+      </div>
+      {% if qr_ready %}
+      <div class="pa-qr"><img src="{{ url_for('static', filename='img/lan-qr.png') }}" alt="QR"></div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

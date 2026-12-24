@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import status_badge, money %}
+{% block title %}{{ b.code }}{% endblock %}
+{% block h1 %}حجز {{ b.code }}{% endblock %}
+{% block sub %}{{ b.customer_name }} — {{ b.issue }} {{ b.level }} {{ b.days }} يوم{% endblock %}
+{% block actions %}
+  <a class="btn btn-ghost" href="{{ url_for('booking_receipt', bid=b.id) }}" target="_blank"><svg class="ic"><use href="#i-receipt"/></svg>إيصال PDF</a>
+  <a class="btn btn-ghost" href="{{ url_for('booking_contract', bid=b.id) }}" target="_blank"><svg class="ic"><use href="#i-doc"/></svg>عقد PDF</a>
+  <a class="btn btn-primary" href="{{ url_for('customer_view', cid=b.customer_id) }}"><svg class="ic"><use href="#i-user"/></svg>ملف العميل</a>
+{% endblock %}
+
+{% block content %}
+<div class="hero">
+  <div style="display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;position:relative;z-index:1">
+    <div>
+      <h2>{{ b.customer_name }}</h2>
+      <p>{{ b.customer_phone or '' }} {% if b.passport_no %}· جواز {{ b.passport_no }}{% endif %}</p>
+    </div>
+    <div>{{ status_badge(b.status) }}</div>
+  </div>
+  <div class="hero-row">
+    <div class="hero-item"><div class="k">الإجمالي</div><div class="v">{{ money(b.total) }} ج.م</div></div>
+    <div class="hero-item"><div class="k">المدفوع</div><div class="v">{{ money(b.paid_amount) }} ج.م</div></div>
+    <div class="hero-item"><div class="k">المتبقي</div><div class="v">{{ money(b.remaining) }} ج.م</div></div>
+    <div class="hero-item"><div class="k">الاستحقاق</div><div class="v">{{ b.due_date }}</div></div>
+  </div>
+</div>
+
+<div class="grid two" style="margin-top:18px">
+  <div class="card">
+    <div class="card-head"><div class="card-title"><svg class="ic"><use href="#i-layers"/></svg>تفاصيل البرنامج</div></div>
+    <div class="card-body">
+      <div class="kv">
+        <div><div class="k">البرنامج</div><div class="v">{{ b.issue }} — {{ b.level }}</div></div>
+        <div><div class="k">المدة</div><div class="v">{{ b.days }} يوم</div></div>
+        <div><div class="k">خط السير</div><div class="v">{{ b.itinerary }}</div></div>
+        <div><div class="k">التواريخ</div><div class="v">{{ b.dates_text }}</div></div>
+        <div><div class="k">فندق مكة</div><div class="v">{{ b.makkah_hotel }}</div></div>
+        <div><div class="k">فندق المدينة</div><div class="v">{{ b.madinah_hotel }}</div></div>
+        <div><div class="k">نوع الغرفة</div><div class="v">{{ {'double':'ثنائي','triple':'ثلاثي','quad':'رباعي'}[b.occupancy] }}</div></div>
+        <div><div class="k">عدد الأفراد</div><div class="v">{{ b.travelers }}</div></div>
+        {% if b.children %}<div><div class="k">أطفال بدون سرير</div><div class="v">{{ b.children }}</div></div>{% endif %}
+        {% if b.infants %}<div><div class="k">رضع</div><div class="v">{{ b.infants }}</div></div>{% endif %}
+        {% if b.tickets %}<div><div class="k">تذاكر طيران</div><div class="v">{{ b.tickets }}</div></div>{% endif %}
+        <div><div class="k">تاريخ الحجز</div><div class="v">{{ b.booking_date }}</div></div>
+      </div>
+      {% if b.notes %}<div style="margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)">
+        <div class="k muted small">ملاحظات</div><div>{{ b.notes }}</div></div>{% endif %}
+    </div>
+  </div>
+
+  <div>
+    <div class="card">
+      <div class="card-head"><div class="card-title"><svg class="ic"><use href="#i-wallet"/></svg>الحساب</div></div>
+      <div class="card-body">
+        <div class="money-row"><span class="k">سعر الفرد</span><span class="v">{{ money(b.unit_price) }}</span></div>
+        <div class="money-row"><span class="k">الإقامة</span><span class="v">{{ money(b.unit_price * b.travelers) }}</span></div>
+        <div class="money-row"><span class="k">إضافات / خصومات</span><span class="v">{{ money(b.extras_total) }}</span></div>
+        <div class="money-row total"><span class="k">الإجمالي</span><span class="v">{{ money(b.total) }} ج.م</span></div>
+        <div class="money-row"><span class="k">المقدم ({{ b.deposit_percent }}٪)</span><span class="v">{{ money(b.deposit_amount) }} ج.م</span></div>
+        <div class="money-row"><span class="k">المدفوع</span><span class="v green">{{ money(b.paid_amount) }} ج.م</span></div>
+        <div class="money-row"><span class="k">المتبقي</span><span class="v red">{{ money(b.remaining) }} ج.م</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><div class="card-title"><svg class="ic"><use href="#i-plus"/></svg>تسجيل دفعة</div></div>
+      <div class="card-body">
+        <form method="post" action="{{ url_for('booking_payment', bid=b.id) }}" class="form-grid">
+          <div class="field"><label>المبلغ</label><input name="amount" type="number" min="1" required></div>
+          <div class="field"><label>التاريخ</label><input name="paid_at" type="date" value="{{ today }}"></div>
+          <div class="field full"><label>ملاحظة</label><input name="note" placeholder="دفعة نقدية / تحويل"></div>
+          <div class="field full"><button class="btn btn-primary btn-block" type="submit">إضافة الدفعة</button></div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card" style="margin-top:18px">
+  <div class="card-head"><div class="card-title"><svg class="ic"><use href="#i-receipt"/></svg>سجل الدفعات</div>
+    <div style="display:flex;gap:8px">
+      <form method="post" action="{{ url_for('booking_status', bid=b.id) }}" style="display:flex;gap:6px">
+        <select name="status" style="padding:7px 12px;border:1px solid #DDE8F3;border-radius:10px;font:inherit;background:#fff">
+          {% for s in ['جديد', 'مقدم مدفوع', 'مسدد', 'ملغي'] %}<option value="{{ s }}" {{ 'selected' if b.status == s }}>{{ s }}</option>{% endfor %}
+        </select>
+        <button class="btn btn-ghost btn-sm" type="submit">تحديث الحالة</button>
+      </form>
+      <form method="post" action="{{ url_for('booking_delete', bid=b.id) }}" onsubmit="return confirm('حذف الحجز نهائياً؟')">
+        <button class="btn btn-danger btn-sm" type="submit"><svg class="ic ic-sm"><use href="#i-trash"/></svg>حذف</button>
+      </form>
+    </div>
+  </div>
+  <div class="card-body tight">
+    {% if payments %}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>التاريخ</th><th>المبلغ</th><th>ملاحظة</th></tr></thead>
+        <tbody>
+        {% for p in payments %}
+          <tr><td data-label="التاريخ">{{ p.paid_at }}</td><td class="num" data-label="المبلغ">{{ money(p.amount) }}</td><td class="muted small" data-label="ملاحظة">{{ p.note or '-' }}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty"><svg class="ic"><use href="#i-wallet"/></svg><div>مفيش دفعات مسجلة.</div></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

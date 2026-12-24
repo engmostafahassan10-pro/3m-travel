@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import money, initials %}
+{% block title %}العملاء{% endblock %}
+{% block h1 %}العملاء{% endblock %}
+{% block sub %}{{ rows|length }} عميل مسجل{% endblock %}
+{% block actions %}
+  <form method="get" style="display:flex;gap:8px">
+    <input class="field" name="q" value="{{ q }}" placeholder="ابحث بالاسم أو الموبايل أو الجواز"
+           style="padding:10px 14px;border:1px solid #DDE8F3;border-radius:12px;font:inherit;min-width:240px">
+    <button class="btn btn-ghost" type="submit"><svg class="ic"><use href="#i-search"/></svg>بحث</button>
+  </form>
+  <a class="btn btn-primary" href="{{ url_for('customer_new') }}"><svg class="ic"><use href="#i-plus"/></svg>عميل جديد</a>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+  <div class="card-body tight">
+    {% if rows %}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>العميل</th><th>الموبايل</th><th>رقم الجواز</th><th>المصدر</th><th>الحجوزات</th><th>إجمالي التعامل</th><th></th></tr></thead>
+        <tbody>
+        {% for c in rows %}
+          <tr>
+            <td data-label="العميل"><div class="name-cell"><span class="avatar">{{ initials(c.name) }}</span>
+              <div><a href="{{ url_for('customer_view', cid=c.id) }}" style="font-weight:600">{{ c.name }}</a>
+              {% if c.notes %}<div class="muted small">{{ c.notes[:48] }}</div>{% endif %}</div></div></td>
+            <td class="num" data-label="الموبايل">{{ c.phone or '-' }}</td>
+            <td class="muted" data-label="رقم الجواز">{{ c.passport_no or '-' }}</td>
+            <td class="muted small" data-label="المصدر">{{ c.referral or '-' }}</td>
+            <td class="num" data-label="الحجوزات">{{ c.bookings }}</td>
+            <td class="num" data-label="إجمالي التعامل">{{ money(c.total) }}</td>
+            <td data-label=""><a class="btn btn-ghost btn-sm" href="{{ url_for('customer_edit', cid=c.id) }}"><svg class="ic ic-sm"><use href="#i-edit"/></svg>تعديل</a></td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty">
+      <svg class="ic"><use href="#i-users"/></svg>
+      <div>مفيش عملاء{{ ' بالبحث ده' if q else ' لسه' }}.</div>
+      {% if not q %}<a class="btn btn-primary btn-sm" href="{{ url_for('customer_new') }}"><svg class="ic ic-sm"><use href="#i-plus"/></svg>إضافة أول عميل</a>{% endif %}
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

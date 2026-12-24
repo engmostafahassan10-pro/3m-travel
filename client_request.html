@@ -1,0 +1,146 @@
+{% extends 'client_base.html' %}
+{% block title %}طلب حجز{% endblock %}
+
+{% block top_actions %}
+<div class="top-actions">
+  <a class="chip" href="{{ url_for('client_account') }}"><svg class="ic"><use href="#i-user"/></svg>حسابي</a>
+</div>
+{% endblock %}
+
+{% block content %}
+{% set sel = form.get('program_id') or request.args.get('program_id') or '' %}
+{% set occ = form.get('occupancy') or 'double' %}
+
+<div class="lead">
+  <h2>طلب حجز</h2>
+  <p>اختار البرنامج والغرفة وعدد الأفراد — المكتب هيراجع الطلب ويتواصل معاك على {{ acc.phone }}.</p>
+</div>
+
+<form method="post" class="req-form"
+      data-child="{{ settings.price_child_no_bed }}"
+      data-infant="{{ settings.price_infant }}"
+      data-deposit="{{ settings.deposit_percent }}">
+
+  <label class="fl">البرنامج</label>
+  <select class="fi" name="program_id" id="prog" required>
+    <option value="">اختار البرنامج</option>
+    {% for p in progs %}
+    <option value="{{ p.id }}" {{ 'selected' if sel|string == p.id|string }}
+            data-double="{{ p.price_double }}" data-triple="{{ p.price_triple }}"
+            data-quad="{{ p.price_quad }}">
+      {{ p.level }} — {{ p.days|ar }} يوم — {{ p.dates_text|ard }}
+    </option>
+    {% endfor %}
+  </select>
+  {% if errors.program %}<div class="err-msg">{{ errors.program }}</div>{% endif %}
+
+  <label class="fl">نوع الغرفة</label>
+  <div class="rooms">
+    {% for key, label, people in [('double','غرفة ثنائية','فردان'), ('triple','غرفة ثلاثية','٣ أفراد'), ('quad','غرفة رباعية','٤ أفراد')] %}
+    <label class="room {{ 'on' if occ == key }}">
+      <input type="radio" name="occupancy" value="{{ key }}" {{ 'checked' if occ == key }}>
+      <span class="r-label">{{ label }}</span>
+      <span class="r-price" data-room="{{ key }}">—</span>
+      <span class="r-people">{{ people }} في الغرفة</span>
+    </label>
+    {% endfor %}
+  </div>
+  {% if errors.occupancy %}<div class="err-msg">{{ errors.occupancy }}</div>{% endif %}
+
+  <div class="counts">
+    <div>
+      <label class="fl">أفراد (١٢+)</label>
+      <input class="fi num" type="number" name="travelers" min="1" max="20" inputmode="numeric"
+             value="{{ form.get('travelers', 1) }}">
+    </div>
+    <div>
+      <label class="fl">أطفال (٢–١٢)</label>
+      <input class="fi num" type="number" name="children" min="0" max="10" inputmode="numeric"
+             value="{{ form.get('children', 0) }}">
+    </div>
+    <div>
+      <label class="fl">رضع (أقل من ٢)</label>
+      <input class="fi num" type="number" name="infants" min="0" max="10" inputmode="numeric"
+             value="{{ form.get('infants', 0) }}">
+    </div>
+  </div>
+
+  <label class="fl">ملاحظات (اختياري)</label>
+  <textarea class="fi" name="notes" rows="3" maxlength="500"
+            placeholder="أي طلب خاص، مثل غرفة قريبة من المصعد…">{{ form.get('notes', '') }}</textarea>
+
+  <div class="estimate">
+    <div class="est-row"><span>تقدير الإجمالي</span><b id="est-total">—</b></div>
+    <div class="est-row"><span>المقدم المتوقع ({{ settings.deposit_percent|ar }}٪)</span><b id="est-dep" class="green">—</b></div>
+    <p class="est-note">التقدير للتوضيح — السعر النهائي بيتأكد من المكتب قبل الحجز.</p>
+  </div>
+
+  <button class="btn primary big wide" type="submit">
+    <svg class="ic"><use href="#i-check"/></svg>إرسال الطلب للمكتب
+  </button>
+</form>
+
+<script>
+(function () {
+  var form = document.querySelector('.req-form');
+  if (!form) return;
+  var prog = document.getElementById('prog');
+  var childPrice = Number(form.dataset.child || 0);
+  var infantPrice = Number(form.dataset.infant || 0);
+  var depPct = Number(form.dataset.deposit || 60);
+  var rooms = form.querySelectorAll('input[name="occupancy"]');
+  var travelers = form.querySelector('input[name="travelers"]');
+  var children = form.querySelector('input[name="children"]');
+  var infants = form.querySelector('input[name="infants"]');
+
+  function fmt(n) {
+    return Number(n || 0).toLocaleString('en-US');
+  }
+
+  function priceFor(room) {
+    if (!prog.value) return 0;
+    var opt = prog.options[prog.selectedIndex];
+    return Number(opt.getAttribute('data-' + room) || 0);
+  }
+
+  function roomKey() {
+    for (var i = 0; i < rooms.length; i++) if (rooms[i].checked) return rooms[i].value;
+    return 'double';
+  }
+
+  function refresh() {
+    var key = roomKey();
+    rooms.forEach(function (r) {
+      r.closest('.room').classList.toggle('on', r.checked);
+    });
+    form.querySelectorAll('.r-price').forEach(function (el) {
+      var v = priceFor(el.dataset.room);
+      el.textContent = v ? fmt(v) + ' ج.م' : '—';
+    });
+    var unit = priceFor(key);
+    var t = Math.max(1, Number(travelers.value || 1));
+    var c = Math.max(0, Number(children.value || 0));
+    var inf = Math.max(0, Number(infants.value || 0));
+    var total = unit * t + c * childPrice + inf * infantPrice;
+    var dep = Math.round(total * depPct / 100 / 50) * 50;
+    var tEl = document.getElementById('est-total');
+    var dEl = document.getElementById('est-dep');
+    if (!unit) {
+      tEl.textContent = 'اختار البرنامج';
+      dEl.textContent = '—';
+      return;
+    }
+    tEl.textContent = fmt(total) + ' ج.م';
+    dEl.textContent = fmt(dep) + ' ج.م';
+  }
+
+  prog.addEventListener('change', refresh);
+  rooms.forEach(function (r) { r.addEventListener('change', refresh); });
+  [travelers, children, infants].forEach(function (el) {
+    el.addEventListener('input', refresh);
+    el.addEventListener('change', refresh);
+  });
+  refresh();
+})();
+</script>
+{% endblock %}

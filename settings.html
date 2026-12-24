@@ -1,0 +1,97 @@
+{% extends 'base.html' %}
+{% block title %}الإعدادات{% endblock %}
+{% block h1 %}الإعدادات{% endblock %}
+{% block sub %}بيانات المكتب والأسعار الإضافية تظهر في الإيصالات والبوسترات{% endblock %}
+
+{% block content %}
+<form method="post" enctype="multipart/form-data">
+<div class="grid two">
+  <div class="card">
+    <div class="card-head"><div class="card-title"><svg class="ic"><use href="#i-settings"/></svg>بيانات المكتب</div></div>
+    <div class="card-body">
+      <div class="form-grid">
+        <div class="field"><label>الاسم بالعربي</label><input name="company_ar" value="{{ st.company_ar }}"></div>
+        <div class="field"><label>الاسم بالإنجليزي</label><input name="company_en" value="{{ st.company_en }}"></div>
+        <div class="field full"><label>السطر التعريفي</label><input name="tagline" value="{{ st.tagline }}"></div>
+        <div class="field"><label>اسم المسؤول</label><input name="contact_name" value="{{ st.contact_name }}"></div>
+        <div class="field"><label>العنوان</label><input name="address" value="{{ st.address }}"></div>
+        <div class="field"><label>موبايل 1</label><input name="phone1" value="{{ st.phone1 }}"></div>
+        <div class="field"><label>موبايل 2</label><input name="phone2" value="{{ st.phone2 }}"></div>
+        <div class="field full">
+          <label>الشعار (PNG شفاف)</label>
+          <input type="file" name="logo" accept="image/png,image/jpeg">
+          <span class="hint">لو رفعت شعار جديد هيظهر في كل الإيصالات والعقود والبوسترات.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="card">
+      <div class="card-head"><div class="card-title"><svg class="ic"><use href="#i-wallet"/></svg>الحساب والأسعار</div></div>
+      <div class="card-body">
+        <div class="form-grid">
+          <div class="field"><label>نسبة المقدم ٪</label><input name="deposit_percent" type="number" value="{{ st.deposit_percent }}"></div>
+          <div class="field"><label>سعر الطفل بدون سرير</label><input name="price_child_no_bed" type="number" value="{{ st.price_child_no_bed }}"></div>
+          <div class="field"><label>سعر الرضيع</label><input name="price_infant" type="number" value="{{ st.price_infant }}"></div>
+          <div class="field"><label>خصم الزيارة العائلية</label><input name="visit_discount" type="number" value="{{ st.visit_discount }}"></div>
+          <div class="field"><label>سعر تذكرة الطيران</label><input name="price_ticket" type="number" value="{{ st.price_ticket }}"></div>
+          <div class="field"><label>سعر الريال</label><input name="sar_rate" value="{{ st.sar_rate }}"></div>
+          <div class="field">
+            <label>أرقام البوستر</label>
+            <select name="digits_style">
+              <option value="arabic" {{ 'selected' if st.digits_style == 'arabic' }}>عربية</option>
+              <option value="latin" {{ 'selected' if st.digits_style == 'latin' }}>إنجليزية</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><div class="card-title"><svg class="ic"><use href="#i-user"/></svg>تسجيل العملاء من شاشة العميل</div></div>
+      <div class="card-body">
+        <div class="field">
+          <label>وضع التسجيل</label>
+          <select name="signup_mode">
+            <option value="approval" {{ 'selected' if st.signup_mode == 'approval' }}>مراجعة أولاً — الحساب يفضل معلّق لحد ما توافق عليه</option>
+            <option value="open" {{ 'selected' if st.signup_mode == 'open' }}>مفتوح — أي حد يسجل يدخل على طول</option>
+          </select>
+          <span class="hint">
+            «مراجعة أولاً» أأمن لو اللينك هيتنشر على النت: أي تسجيل جديد هيقف في صفحة
+            <a href="{{ url_for('accounts_page', status='pending') }}">حسابات العملاء</a> لحد ما تضغط «موافقة».
+            العميل بيشوف البرامج والأسعار في الحالتين.
+          </span>
+        </div>
+        <div class="field" style="margin-top:14px">
+          <label>رقم سري للمكتب (اختياري)</label>
+          <input name="office_pin" value="{{ st.office_pin or '' }}" inputmode="numeric" placeholder="سيبه فاضي لو مش محتاجه">
+          <span class="hint">
+            لو التطبيق على جهازك بس، سيبه فاضي. لو هتنشره على لينك على النت، حدد رقم سري هنا —
+            كل صفحات المكتب (الحجوزات والعملاء والحسابات) هتتقفل عليه، وشاشة العميل تفضل مفتوحة للناس.
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><div class="card-title"><svg class="ic"><use href="#i-doc"/></svg>الشروط في المستندات</div></div>
+      <div class="card-body">
+        <div class="field" style="margin-bottom:12px">
+          <label>الأسعار تشمل</label>
+          <textarea name="terms_include" rows="8">{{ st.terms_include }}</textarea>
+        </div>
+        <div class="field">
+          <label>المستندات المطلوبة</label>
+          <textarea name="terms_docs" rows="5">{{ st.terms_docs }}</textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button class="btn btn-primary" type="submit"><svg class="ic"><use href="#i-check"/></svg>حفظ الإعدادات</button>
+    </div>
+  </div>
+</div>
+</form>
+{% endblock %}

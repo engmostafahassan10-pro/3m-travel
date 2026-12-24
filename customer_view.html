@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import status_badge, money, initials %}
+{% block title %}{{ row.name }}{% endblock %}
+{% block h1 %}{{ row.name }}{% endblock %}
+{% block sub %}ملف العميل وكل حجوزاته{% endblock %}
+{% block actions %}
+  <a class="btn btn-ghost" href="{{ url_for('customer_edit', cid=row.id) }}"><svg class="ic"><use href="#i-edit"/></svg>تعديل</a>
+  <a class="btn btn-primary" href="{{ url_for('booking_new', customer_id=row.id) }}"><svg class="ic"><use href="#i-plus"/></svg>حجز جديد</a>
+{% endblock %}
+
+{% block content %}
+<div class="grid two">
+  <div class="card">
+    <div class="card-head"><div class="card-title"><svg class="ic"><use href="#i-user"/></svg>بيانات العميل</div></div>
+    <div class="card-body">
+      <div class="kv">
+        <div><div class="k">الموبايل</div><div class="v num">{{ row.phone or '-' }}</div></div>
+        <div><div class="k">رقم الجواز</div><div class="v">{{ row.passport_no or '-' }}</div></div>
+        <div><div class="k">المصدر</div><div class="v">{{ row.referral or '-' }}</div></div>
+        <div><div class="k">تاريخ التسجيل</div><div class="v small">{{ row.created_at }}</div></div>
+        {% if row.notes %}<div style="grid-column:1/-1"><div class="k">ملاحظات</div><div class="v">{{ row.notes }}</div></div>{% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-head"><div class="card-title"><svg class="ic"><use href="#i-wallet"/></svg>الحساب</div></div>
+    <div class="card-body">
+      <div class="money-row"><span class="k">إجمالي الحجوزات</span><span class="v">{{ money(totals.total) }} ج.م</span></div>
+      <div class="money-row"><span class="k">المدفوع</span><span class="v green">{{ money(totals.paid) }} ج.م</span></div>
+      <div class="money-row total"><span class="k">المتبقي</span><span class="v {{ 'red' if totals.remaining else '' }}">{{ money(totals.remaining) }} ج.م</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="card" style="margin-top:18px">
+  <div class="card-head"><div class="card-title"><svg class="ic"><use href="#i-calendar"/></svg>حجوزات العميل</div></div>
+  <div class="card-body tight">
+    {% if bookings %}
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>الكود</th><th>البرنامج</th><th>التاريخ</th><th>الإجمالي</th><th>المدفوع</th><th>المتبقي</th><th>الحالة</th></tr></thead>
+        <tbody>
+        {% for b in bookings %}
+          <tr onclick="location.href='{{ url_for('booking_view', bid=b.id) }}'" style="cursor:pointer">
+            <td class="muted small" data-label="الكود">{{ b.code }}</td>
+            <td data-label="البرنامج">{{ b.level }} {{ b.days }} يوم</td>
+            <td class="small" data-label="التاريخ">{{ b.booking_date }}</td>
+            <td class="num" data-label="الإجمالي">{{ money(b.total) }}</td>
+            <td class="num" data-label="المدفوع">{{ money(b.paid_amount) }}</td>
+            <td class="num" data-label="المتبقي">{{ money(b.remaining) }}</td>
+            <td data-label="الحالة">{{ status_badge(b.status) }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty"><svg class="ic"><use href="#i-calendar"/></svg><div>مفيش حجوزات للعميل ده.</div></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
