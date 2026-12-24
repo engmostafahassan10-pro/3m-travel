@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>دخول صاحب الشركة — {{ st.company_ar }}</title>
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/app-icon-512.png') }}">
+  <meta name="theme-color" content="#0B3C6B">
+  <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+</head>
+<body class="lock-page">
+  <form method="post" class="lock-card">
+    <img src="{{ url_for('static', filename='img/app-icon-512.png') }}" alt="3M">
+    <h1>صاحب الشركة</h1>
+    <p>اكتب الإيميل والباسوورد بتوعك</p>
+    {% if err %}<div class="lock-err">{{ err }}</div>{% endif %}
+    <input type="email" name="email" value="{{ email or '' }}" dir="ltr" required
+           autocomplete="username" placeholder="name@example.com">
+    <input type="password" name="password" required autocomplete="current-password"
+           placeholder="الباسوورد">
+    <button class="btn btn-primary" type="submit">دخول</button>
+    {% if has_pin %}
+    <a class="lock-back" href="{{ url_for('office_lock') }}">الدخول بالرقم السري</a>
+    {% endif %}
+    <a class="lock-back" href="{{ url_for('app_launcher') }}">رجوع</a>
+  </form>
+  <style>
+    .lock-page { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center;
+      background:linear-gradient(155deg,#15518C,#0B3C6B 62%,#05243C); font-family:'NotoAr',system-ui,sans-serif; padding:20px; }
+    .lock-card { background:#fff; border-radius:22px; padding:28px 24px; width:100%; max-width:360px;
+      text-align:center; box-shadow:0 30px 60px -30px rgba(0,0,0,.6); }
+    .lock-card img { width:72px; height:72px; border-radius:20px; }
+    .lock-card h1 { font-size:19px; color:#0B3C6B; margin:12px 0 4px; }
+    .lock-card p { color:#55697D; font-size:14px; margin:0 0 14px; }
+    .lock-card input { width:100%; min-height:52px; text-align:right; font-size:15px;
+      border:1.5px solid #DCE7F3; border-radius:14px; margin-bottom:12px; font-family:inherit; padding:0 14px; }
+    .lock-card input[dir=ltr] { text-align:left; }
+    .lock-card .btn { width:100%; }
+    .lock-back { display:inline-block; margin-top:12px; color:#55697D; font-size:13px; text-decoration:none; }
+    .lock-err { background:#FDECEA; color:#9C2B22; border-radius:10px; padding:9px; font-size:13px; margin-bottom:12px; }
+  </style>
+</body>
+</html>

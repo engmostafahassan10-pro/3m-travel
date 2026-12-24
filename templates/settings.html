@@ -76,6 +76,36 @@
     </div>
 
     <div class="card">
+      <div class="card-head"><div class="card-title"><svg class="ic"><use href="#i-user"/></svg>حساب صاحب الشركة</div></div>
+      <div class="card-body">
+        <div class="field">
+          <label>الإيميل</label>
+          <input name="admin_email" type="email" dir="ltr" autocomplete="username"
+                 value="{{ st.admin_email or '' }}" placeholder="name@example.com">
+        </div>
+        <div class="field" style="margin-top:12px">
+          <label>باسوورد جديد</label>
+          <input name="admin_password" type="password" autocomplete="new-password"
+                 placeholder="سيبه فاضي لو مش عايز تغيّره">
+        </div>
+        <div class="field" style="margin-top:12px">
+          <label>تأكيد الباسوورد</label>
+          <input name="admin_password2" type="password" autocomplete="new-password"
+                 placeholder="نفس الباسوورد تاني">
+        </div>
+        <span class="hint" style="display:block;margin-top:10px">
+          {% if st.admin_email and st.admin_password_hash %}
+          الحساب متظبط. «صاحب الشركة» في شاشة بداية التطبيق بيفتح على صفحة الدخول بالإيميل والباسوورد،
+          وبعدها بيدخل على المكتب. الرقم السري شغال زي ما هو كطريقة تانية للدخول.
+          {% else %}
+          لسه مفيش حساب. لحد ما تحدد الإيميل والباسوورد، «صاحب الشركة» في شاشة بداية التطبيق بيفتح
+          على شاشة الرقم السري. الباسوورد بيتحفظ مشفّر، ومش بيظهر تاني بعد الحفظ.
+          {% endif %}
+        </span>
+      </div>
+    </div>
+
+    <div class="card">
       <div class="card-head"><div class="card-title"><svg class="ic"><use href="#i-doc"/></svg>الشروط في المستندات</div></div>
       <div class="card-body">
         <div class="field" style="margin-bottom:12px">

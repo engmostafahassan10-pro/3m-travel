@@ -151,6 +151,8 @@ DEFAULT_SETTINGS = {
     "signup_mode": "approval",
     "office_recovery_hash": "",
     "office_pin": "",
+    "admin_email": "",
+    "admin_password_hash": "",
 }
 
 SEED_PROGRAMS = [

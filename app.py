@@ -966,6 +966,22 @@ def settings_page():
             rel = f"static/img/logo_upload{ext}"
             logo.save(os.path.join(BASE_DIR, rel))
             values["logo_path"] = rel
+        admin_email = (request.form.get("admin_email") or "").strip()
+        admin_pwd = request.form.get("admin_password") or ""
+        admin_pwd2 = request.form.get("admin_password2") or ""
+        if admin_email:
+            if "@" not in admin_email or "." not in admin_email.rsplit("@", 1)[-1]:
+                flash("إيميل صاحب الشركة مش شكله صح — اكتبه زي name@example.com", "err")
+                return redirect(url_for("settings_page"))
+            values["admin_email"] = admin_email
+        if admin_pwd or admin_pwd2:
+            if len(admin_pwd) < 8:
+                flash("باسوورد صاحب الشركة لازم ٨ حروف أو أرقام على الأقل", "err")
+                return redirect(url_for("settings_page"))
+            if admin_pwd != admin_pwd2:
+                flash("الباسوورد والتأكيد مش زي بعض", "err")
+                return redirect(url_for("settings_page"))
+            values["admin_password_hash"] = hash_pin(admin_pwd)
         dbm.save_settings(conn, values)
         flash("تم حفظ الإعدادات", "ok")
         return redirect(url_for("settings_page"))
@@ -998,10 +1014,49 @@ def _client_cards(rows, st, wa):
     return cards
 
 
+def _admin_account(st):
+    """إيميل وباسوورد صاحب الشركة لو اتظبطوا من الإعدادات."""
+    email = (st.get("admin_email") or "").strip()
+    pwd = (st.get("admin_password_hash") or "").strip()
+    return email, pwd
+
+
 @app.route("/app")
 def app_launcher():
     """شاشة البداية في تطبيق الموبايل: صاحب الشركة ولا عميل."""
-    return render_template("app_launcher.html", st=settings())
+    st = settings()
+    email, pwd = _admin_account(st)
+    return render_template("app_launcher.html", st=st, has_admin=bool(email and pwd))
+
+
+@app.route("/admin-login", methods=["GET", "POST"])
+def admin_login():
+    """دخول صاحب الشركة بالإيميل والباسوورد بعد ما يتظبطوا من الإعدادات."""
+    st = settings()
+    email, pwd_hash = _admin_account(st)
+    if not (email and pwd_hash):
+        # مفيش حساب لسه — الدخول يفضل بالرقم السري زي الأول
+        if (st.get("office_pin") or "").strip():
+            return redirect(url_for("office_lock"))
+        return redirect(url_for("dashboard"))
+    err = None
+    if request.method == "POST":
+        fails = _int(session.get("admin_fails"))
+        typed_email = (request.form.get("email") or "").strip().lower()
+        typed_pwd = request.form.get("password") or ""
+        if fails >= 5:
+            err = "محاولات كتير غلط — استنى شوية وجرّب تاني"
+        elif typed_email != email.lower() or not verify_pin(typed_pwd, pwd_hash):
+            session["admin_fails"] = fails + 1
+            err = "الإيميل أو الباسوورد غلط"
+        else:
+            session["admin_fails"] = 0
+            session["office_ok"] = True
+            flash("أهلاً — أنت داخل المكتب", "ok")
+            return redirect(url_for("dashboard"))
+    typed = (request.form.get("email") or "").strip() if request.method == "POST" else ""
+    return render_template("admin_login.html", st=st, err=err, email=typed,
+                           has_pin=bool((st.get("office_pin") or "").strip()))
 
 
 @app.route("/client")
@@ -1034,7 +1089,7 @@ def _office_guard():
     if not pin:
         return None
     ep = request.endpoint or ""
-    if (ep in ("static", "office_lock", "office_lock_reset", "app_launcher")
+    if (ep in ("static", "office_lock", "office_lock_reset", "app_launcher", "admin_login")
             or ep.startswith("client") or session.get("office_ok")):
         return None
     return redirect(url_for("office_lock", next=request.path))
