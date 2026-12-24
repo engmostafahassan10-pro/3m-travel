@@ -236,9 +236,9 @@ tbody tr:hover td { background: #F8FBFF; }
   .bottomnav {
     display: flex; position: fixed; bottom: 0; right: 0; left: 0; z-index: 40;
     background: rgba(255, 255, 255, .96); backdrop-filter: blur(12px);
-    border-top: 1px solid var(--line); padding: 7px 4px 9px;
+    border-top: 1px solid var(--line); padding: 7px 2px 9px;
   }
-  .bottomnav a { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 10.5px; color: var(--muted); font-weight: 600; }
+  .bottomnav a { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 10px; letter-spacing: -.1px; color: var(--muted); font-weight: 600; white-space: nowrap; }
   .bottomnav a.on { color: var(--blue); }
   .bottomnav a.on .ic { stroke: var(--blue); }
   .grid.stats { grid-template-columns: 1fr 1fr; }
