@@ -12,6 +12,15 @@
         <input name="issue" value="{{ row.issue if row else 'الإصدار السابع' }}" placeholder="الإصدار السابع">
       </div>
       <div class="field">
+        <label>البوستر (قسم الصفحة)</label>
+        <select name="poster_id">
+          <option value="">بدون بوستر</option>
+          {% for po in posters %}
+          <option value="{{ po.id }}" {{ 'selected' if row and row.poster_id == po.id }}>{{ po.title }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
         <label>المستوى</label>
         <input name="level" required data-msg="اكتب اسم المستوى" value="{{ row.level if row else 'اقتصادي' }}" placeholder="اقتصادي / اقتصادي مميز">
       </div>

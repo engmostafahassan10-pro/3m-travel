@@ -19,8 +19,17 @@
     </button>
   </div>
 
+  {% for s in sections %}
+  <details class="pgroup" data-key="{{ s.poster_id }}" open>
+    <summary class="pgroup-head">
+      {% if s.poster_id %}
+      <img class="pgroup-thumb" src="{{ url_for('poster_thumb', pid=s.poster_id) }}" alt="" loading="lazy" decoding="async" width="46" height="46">
+      {% endif %}
+      <span class="pgroup-title">{{ s.title }}</span>
+      <span class="pgroup-count">{{ s.count|ar }} برنامج</span>
+    </summary>
   <div class="cards">
-  {% for c in cards %}
+  {% for c in s.cards %}
     {% set p = c.p %}
     <article class="pcard">
       <div class="phead">
@@ -61,6 +70,8 @@
     </article>
   {% endfor %}
   </div>
+  </details>
+  {% endfor %}
 
   <details class="terms">
     <summary>الشروط والمستندات المطلوبة</summary>
@@ -80,7 +91,21 @@
 
 {% block scripts %}
 <script>
-  // فتح الشروط تلقائياً عند الطباعة
+  // فتح الأقسام المفتوحة تلقائياً عند الطباعة
+  (function () {
+    var KEY = 'pgroup-open:';
+    document.querySelectorAll('details.pgroup').forEach(function (d) {
+      var k = KEY + (d.dataset.key || '');
+      try {
+        var v = localStorage.getItem(k);
+        if (v === '0') d.open = false;
+        if (v === '1') d.open = true;
+      } catch (e) {}
+      d.addEventListener('toggle', function () {
+        try { localStorage.setItem(k, d.open ? '1' : '0'); } catch (e) {}
+      });
+    });
+  })();
   window.addEventListener('beforeprint', function () {
     document.querySelectorAll('details').forEach(function (d) { d.open = true; });
   });

@@ -39,6 +39,7 @@ CREATE TABLE IF NOT EXISTS programs (
     price_quad INTEGER DEFAULT 0,
     sort_order INTEGER DEFAULT 0,
     status TEXT DEFAULT 'متاح',
+    poster_id INTEGER,
     active INTEGER DEFAULT 1
 );
 
@@ -194,6 +195,9 @@ def init_db(path: str = DB_PATH) -> None:
         cols = [r[1] for r in conn.execute("PRAGMA table_info(programs)").fetchall()]
         if "status" not in cols:
             conn.execute("ALTER TABLE programs ADD COLUMN status TEXT DEFAULT 'متاح'")
+        if "poster_id" not in cols:
+            conn.execute("ALTER TABLE programs ADD COLUMN poster_id INTEGER")
+        assign_poster_sections(conn)
         conn.execute(
             """UPDATE programs SET status = CASE WHEN COALESCE(active,1)=0 THEN 'منتهي' ELSE 'متاح' END
                WHERE status IS NULL OR status = ''""")
@@ -208,6 +212,48 @@ def init_db(path: str = DB_PATH) -> None:
                     ("الإصدار السابع", *row, i),
                 )
     conn.close()
+
+
+def assign_poster_sections(conn) -> int:
+    """يربط كل برنامج بالبوستر اللي اتقرأ منه، مرة واحدة بس (الصفوف اللي poster_id فاضي)."""
+    posters = {}
+    try:
+        for r in conn.execute("SELECT id, title FROM posters").fetchall():
+            posters[(r["title"] or "").strip()] = r["id"]
+    except sqlite3.OperationalError:
+        return 0
+    if not posters:
+        return 0
+
+    def poster_id(title):
+        return posters.get(title.strip())
+
+    I6J = poster_id("الإصدار السادس — يناير")
+    I6S_UPD = poster_id("تحديث الإصدار السادس — شعبان / رمضان")
+    I7 = poster_id("الإصدار السابع — رحلات رمضان")
+    I7_UPD = poster_id("تحديث الإصدار السابع — رمضان المعظم")
+    I8 = poster_id("الإصدار الثامن — مارس / شوال")
+
+    changed = 0
+    rows = conn.execute(
+        "SELECT id, issue, days, level FROM programs WHERE poster_id IS NULL").fetchall()
+    for r in rows:
+        issue = (r["issue"] or "").strip()
+        days = r["days"] or 0
+        target = None
+        if "الثامن" in issue:
+            target = I8
+        elif "يناير" in issue:
+            target = I6J
+        elif "تحديث" in issue:
+            target = I6S_UPD
+        elif issue == "الإصدار السابع":
+            new_only = days == 25 or "نجوم" in (r["level"] or "")
+            target = I7_UPD if new_only else I7
+        if target:
+            conn.execute("UPDATE programs SET poster_id=? WHERE id=?", (target, r["id"]))
+            changed += 1
+    return changed
 
 
 def get_settings(conn) -> dict:

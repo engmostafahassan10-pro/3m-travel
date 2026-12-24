@@ -169,6 +169,49 @@ def _programs(status=None):
     return get_conn().execute(q, params).fetchall()
 
 
+SECTION_ORDER = [
+    "الإصدار السابع — رحلات رمضان",
+    "تحديث الإصدار السابع — رمضان المعظم",
+    "الإصدار السادس — شعبان / رمضان",
+    "تحديث الإصدار السادس — شعبان / رمضان",
+    "الإصدار السادس — يناير",
+    "الإصدار الثامن — مارس / شوال",
+]
+NO_POSTER = "برامج من غير بوستر"
+
+
+def _posters():
+    return get_conn().execute("SELECT id, title FROM posters ORDER BY id DESC").fetchall()
+
+
+def _program_sections(status=None):
+    """البرامج مقسومة على البوسترات: كل برنامج في قسم واحد بس."""
+    rows = _programs(status)
+    posters = _posters()
+    titles = {p["id"]: (p["title"] or "").strip() for p in posters}
+    groups = {}
+    for r in rows:
+        pid = r["poster_id"] if r["poster_id"] in titles else None
+        groups.setdefault(pid, []).append(r)
+    sections = []
+    used = set()
+    for title in SECTION_ORDER:
+        for pid, t in titles.items():
+            if pid not in used and t == title:
+                used.add(pid)
+                sections.append({"poster_id": pid, "title": t,
+                                 "rows": groups.pop(pid, [])})
+    for pid in sorted([p for p in titles if p not in used]):
+        used.add(pid)
+        sections.append({"poster_id": pid, "title": titles[pid],
+                         "rows": groups.pop(pid, [])})
+    if None in groups:
+        sections.append({"poster_id": 0, "title": NO_POSTER, "rows": groups.pop(None)})
+    for s in sections:
+        s["count"] = len(s["rows"])
+    return sections
+
+
 def _next_code() -> str:
     year = date.today().year
     row = get_conn().execute(
@@ -473,7 +516,7 @@ def programs():
         "ended": sum(1 for r in rows if r["status"] == "منتهي"),
     }
     return render_template("programs.html", rows=rows, issues=issues, counts=counts,
-                           active="programs")
+                           sections=_program_sections(), active="programs")
 
 
 @app.route("/programs/new", methods=["GET", "POST"])
@@ -489,31 +532,35 @@ def program_form(pid=None):
         if not f.get("level", "").strip():
             flash("اكتب اسم المستوى (اقتصادي / اقتصادي مميز)", "err")
             return render_template("program_form.html", row=row, statuses=PROGRAM_STATUSES,
-                                   active="programs")
+                                   posters=_posters(), active="programs")
+        poster_id = _int(f.get("poster_id"), 0) or None
         values = (
             f.get("issue", "الإصدار السابع").strip(), f.get("level", "").strip(),
             _int(f.get("days")), f.get("itinerary", "").strip(), f.get("dates_text", "").strip(),
             f.get("makkah_hotel", "").strip(), f.get("madinah_hotel", "").strip(),
             _int(f.get("price_double")), _int(f.get("price_triple")), _int(f.get("price_quad")),
-            _int(f.get("sort_order"), 99), 1 if status == "متاح" else 0, status,
+            _int(f.get("sort_order"), 99), poster_id, 1 if status == "متاح" else 0, status,
         )
         with conn:
             if pid:
                 conn.execute(
                     """UPDATE programs SET issue=?, level=?, days=?, itinerary=?, dates_text=?,
                        makkah_hotel=?, madinah_hotel=?, price_double=?, price_triple=?,
-                       price_quad=?, sort_order=?, active=?, status=? WHERE id=?""", (*values, pid))
+                       price_quad=?, sort_order=?, poster_id=?, active=?, status=? WHERE id=?""",
+                    (*values, pid))
             else:
                 conn.execute(
                     """INSERT INTO programs(issue, level, days, itinerary, dates_text, makkah_hotel,
-                       madinah_hotel, price_double, price_triple, price_quad, sort_order, active, status)
-                       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)""", values)
+                       madinah_hotel, price_double, price_triple, price_quad, sort_order,
+                       poster_id, active, status)
+                       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)""", values)
         if status == "متاح":
             flash("تم حفظ البرنامج — ظاهر للعملاء الآن", "ok")
         else:
             flash("تم حفظ البرنامج — حالته «%s» ومش ظاهر في شاشة العميل" % status, "ok")
         return redirect(url_for("programs"))
-    return render_template("program_form.html", row=row, statuses=PROGRAM_STATUSES, active="programs")
+    return render_template("program_form.html", row=row, statuses=PROGRAM_STATUSES,
+                           posters=_posters(), active="programs")
 
 
 @app.route("/programs/<int:pid>/status", methods=["POST"])
@@ -912,8 +959,14 @@ def client():
     for p in rows:
         if p["issue"] not in issues:
             issues.append(p["issue"])
-    return render_template("client.html", cards=cards, issues=issues, settings=st,
-                           wa=wa, active="client")
+    by_id = {c["p"]["id"]: c for c in cards}
+    sections = []
+    for s in _program_sections(status="متاح"):
+        sections.append({"poster_id": s["poster_id"], "title": s["title"],
+                         "count": s["count"],
+                         "cards": [by_id[r["id"]] for r in s["rows"] if r["id"] in by_id]})
+    return render_template("client.html", cards=cards, sections=sections, issues=issues,
+                           settings=st, wa=wa, active="client")
 
 
 # ------------------------------------------------------------------ تسجيل ودخول العميل
