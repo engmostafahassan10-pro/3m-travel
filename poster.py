@@ -313,6 +313,9 @@ def build_card(settings: dict, opts: dict, out_path: str) -> str:
 
     y = y + 140 + 44
     for phone in [settings.get("phone1", ""), settings.get("phone2", "")]:
+        phone = (phone or "").strip()
+        if not phone:
+            continue
         ph = [120, y, W - 120, y + 140]
         d.rounded_rectangle(ph, radius=70, fill=(255, 255, 255), outline=BLUE, width=3)
         icon = [W - 246, y + 18, W - 140, y + 122]
