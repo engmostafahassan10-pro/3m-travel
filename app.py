@@ -40,6 +40,8 @@ ASSET_VERSION = "20261224-8"   # بيتغير مع كل نشر عشان الكا
 def _inject_asset_version():
     return {"asset_v": ASSET_VERSION}
 app.config["JSON_AS_ASCII"] = False
+# قوالب تتحدث من غير ما نعمل ريلود للسايت (الريلود بيفتح لحظة 502)
+app.config["TEMPLATES_AUTO_RELOAD"] = True
 
 
 def _secret_key() -> str:
