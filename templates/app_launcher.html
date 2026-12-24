@@ -10,13 +10,13 @@
 </head>
 <body class="launch-page">
   <main class="launch">
-    <img class="launch-logo" src="{{ url_for('static', filename='img/app-icon-512.png') }}" alt="3M">
+    <img class="launch-logo" id="launchLogo" src="{{ url_for('static', filename='img/app-icon-512.png') }}" alt="3M">
     <h1>{{ st.company_ar }}</h1>
     <p class="launch-tag">الحج والعمرة | تأشيرات وإقامة وانتقالات ومرشدين</p>
 
     <p class="launch-q">اختار الدخول</p>
 
-    <a class="choice choice-owner" href="{{ url_for('dashboard') }}">
+    <a class="choice choice-owner" id="ownerCard" href="{{ url_for('dashboard') }}" hidden>
       <span class="choice-ic">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M12 3l7 3v5.5c0 4.2-2.9 7.6-7 9.5-4.1-1.9-7-5.3-7-9.5V6l7-3z"/>
@@ -51,6 +51,29 @@
     <p class="launch-foot">{{ st.company_ar }}</p>
   </main>
 
+  <script>
+    (function () {
+      var logo = document.getElementById('launchLogo');
+      var owner = document.getElementById('ownerCard');
+      if (!logo || !owner) return;
+      // على الجهاز اللي اتفتح فيه صاحب الشركة قبل كده، بيفضل ظاهر
+      try { if (localStorage.getItem('m3_owner') === '1') { owner.hidden = false; } } catch (e) {}
+      var taps = 0, timer = null;
+      logo.addEventListener('click', function (e) {
+        e.preventDefault();
+        taps += 1;
+        if (timer) clearTimeout(timer);
+        timer = setTimeout(function () { taps = 0; }, 1800);
+        if (taps >= 5) {
+          owner.hidden = false;
+          taps = 0;
+          if (timer) { clearTimeout(timer); timer = null; }
+          try { localStorage.setItem('m3_owner', '1'); } catch (err) {}
+        }
+      });
+    })();
+  </script>
+
   <style>
     .launch-page {
       margin: 0; min-height: 100vh; min-height: 100dvh;
@@ -64,7 +87,10 @@
     .launch-logo {
       width: 96px; height: 96px; border-radius: 24px; display: block; margin: 0 auto;
       box-shadow: 0 24px 48px -24px rgba(0, 0, 0, .8);
+      -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+      -webkit-user-select: none; user-select: none;
     }
+    [hidden] { display: none !important; }
     .launch h1 { color: #fff; font-size: 23px; margin: 16px 0 6px; letter-spacing: 0; }
     .launch-tag { color: rgba(255, 255, 255, .78); font-size: 13px; margin: 0; line-height: 1.8; }
     .launch-q { color: rgba(255, 255, 255, .62); font-size: 12.5px; margin: 34px 0 12px; }
