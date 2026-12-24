@@ -3,7 +3,7 @@
   "name": "مكتب 3M للسياحة",
   "short_name": "3M Travel",
   "description": "إدارة حجوزات وبرامج العمرة — مكتب 3M للسياحة",
-  "start_url": "/",
+  "start_url": "/client",
   "scope": "/",
   "display": "standalone",
   "display_override": [
@@ -11,7 +11,7 @@
     "minimal-ui"
   ],
   "orientation": "portrait-primary",
-  "background_color": "#F3F7FC",
+  "background_color": "#0B3C6B",
   "theme_color": "#0B3C6B",
   "dir": "rtl",
   "lang": "ar-EG",

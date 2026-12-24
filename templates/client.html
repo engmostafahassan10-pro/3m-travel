@@ -14,6 +14,10 @@
       <svg class="ic"><use href="#i-plus"/></svg> سجّل وشوف حجوزاتك
     </a>
     {% endif %}
+    <button id="installBtn" class="install-btn no-print" type="button" hidden>
+      <svg class="ic"><use href="#i-plus"/></svg> أضف للشاشة الرئيسية
+    </button>
+    <p id="iosInstall" class="ios-install no-print" hidden>على الآيفون: اضغط زر المشاركة ثم «إضافة إلى الشاشة الرئيسية».</p>
     <button class="print no-print" onclick="window.print()">
       <svg class="ic"><use href="#i-print"/></svg> طباعة / حفظ PDF
     </button>
@@ -48,4 +52,31 @@
       </p>
     </div>
   </details>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // زر التثبيت يظهر بس لما المتصفح يسمح بالتثبيت
+  (function () {
+    var btn = document.getElementById('installBtn');
+    var ios = document.getElementById('iosInstall');
+    var deferred = null;
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      deferred = e;
+      if (btn) btn.hidden = false;
+    });
+    if (btn) {
+      btn.addEventListener('click', function () {
+        if (!deferred) return;
+        deferred.prompt();
+        deferred.userChoice.then(function () { deferred = null; btn.hidden = true; });
+      });
+    }
+    window.addEventListener('appinstalled', function () { if (btn) btn.hidden = true; });
+    var standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+    var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    if (ios && isIOS && !standalone) ios.hidden = false;
+  })();
+</script>
 {% endblock %}
