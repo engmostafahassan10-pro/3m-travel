@@ -3,7 +3,7 @@
 
 {% block content %}
   <div class="lead">
-    <h2>برامج العمرة — {{ issues|join(' / ') if issues else 'الإصدار السابع' }}</h2>
+    <h2>برامج العمرة</h2>
     <p>السعر للفرد في الغرفة · اختار البرنامج اللي يناسبك واضغط «احجز الآن»</p>
     {% if account %}
     <a class="lead-cta" href="{{ url_for('client_account') }}">
