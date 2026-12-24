@@ -4,7 +4,7 @@
   "webDir": "www",
   "bundledWebRuntime": false,
   "server": {
-    "url": "https://m3travel.pythonanywhere.com",
+    "url": "https://m3travel.pythonanywhere.com/app",
     "cleartext": false,
     "androidScheme": "https"
   },

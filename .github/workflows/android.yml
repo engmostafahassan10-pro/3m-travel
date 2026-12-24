@@ -68,6 +68,27 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
 
+      - name: فحص الملف اللي اتبنى
+        run: |
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          echo "## فحص APK التطبيق" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "capacitor.config.json اللي جوه الملف:" >> "$GITHUB_STEP_SUMMARY"
+          echo '```json' >> "$GITHUB_STEP_SUMMARY"
+          unzip -p "$APK" assets/capacitor.config.json >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "sha256: $(sha256sum "$APK" | cut -d' ' -f1)" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "size bytes: $(stat -c%s "$APK")" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          AAPT=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 2>/dev/null | tail -1)
+          if [ -n "$AAPT" ]; then
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+            "$AAPT" dump badging "$APK" | grep -E "^package:|^application-label" >> "$GITHUB_STEP_SUMMARY" || true
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+          fi
+
       - name: رفع APK كـ Artifact
         uses: actions/upload-artifact@v4
         with:
