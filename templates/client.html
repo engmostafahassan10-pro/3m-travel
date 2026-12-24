@@ -23,7 +23,7 @@
   {% for s in sections %}
     <a class="plist-card" href="{{ url_for('client_issue', pid=s.poster_id) }}">
       {% if s.poster_id %}
-      <img class="plist-card-thumb" src="{{ url_for('poster_thumb', pid=s.poster_id, w=200) }}" alt="" loading="lazy" decoding="async" width="72" height="72">
+      <img class="plist-card-thumb" src="{{ url_for('poster_thumb', pid=s.poster_id, w=140) }}" alt="" loading="lazy" decoding="async" width="72" height="72">
       {% endif %}
       <span class="plist-card-body">
         <span class="plist-card-title">{{ s.title }}</span>

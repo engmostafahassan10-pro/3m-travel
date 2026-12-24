@@ -17,7 +17,7 @@
   {% for s in sections %}
   <a class="plist-card" href="{{ url_for('programs_poster', pid=s.poster_id) }}">
     {% if s.poster_id %}
-    <img class="plist-card-thumb" src="{{ url_for('poster_thumb', pid=s.poster_id, w=200) }}" alt="" loading="lazy" decoding="async" width="72" height="72">
+    <img class="plist-card-thumb" src="{{ url_for('poster_thumb', pid=s.poster_id, w=140) }}" alt="" loading="lazy" decoding="async" width="72" height="72">
     {% else %}
     <span class="plist-card-thumb plist-card-thumb-empty"><svg class="ic"><use href="#i-doc"/></svg></span>
     {% endif %}
