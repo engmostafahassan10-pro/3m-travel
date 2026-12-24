@@ -76,7 +76,10 @@
     window.addEventListener('appinstalled', function () { if (btn) btn.hidden = true; });
     var standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
     var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
-    if (ios && isIOS && !standalone) ios.hidden = false;
+    if (ios && isIOS && !standalone) {
+      ios.hidden = false;
+      if (btn) btn.hidden = true;   // آيفون: تعليمات بس، مفيش زرار
+    }
   })();
 </script>
 {% endblock %}
