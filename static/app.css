@@ -511,3 +511,14 @@ details.pgroup > .grid, details.pgroup > .cards, details.pgroup > .hint { margin
   .plist-card-thumb { width: 60px; height: 60px; }
   .plist-card-title { font-size: 13.5px; }
 }
+
+/* كود استعادة الرقم السري */
+.code-box { background:#EEF4FB; border:1px dashed #B9CFE6; border-radius:14px; padding:14px; margin:0 0 14px; }
+.code-label { font-size:13px; font-weight:800; color:#0B3C6B; margin-bottom:6px; }
+.code-val { font-family:ui-monospace,Menlo,Consolas,monospace; font-size:22px; font-weight:800;
+  letter-spacing:.08em; color:#062740; background:#fff; border:1px solid #DCE7F3; border-radius:10px;
+  padding:10px 12px; text-align:center; }
+.code-hint { font-size:12.5px; color:#55697D; margin-top:8px; line-height:1.6; }
+
+/* شاشات أوسع على اللاب */
+@media (min-width: 1400px) { .client-shell { max-width: 1240px; } }

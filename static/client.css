@@ -349,3 +349,12 @@ select.fi { appearance: none; background-image: none; }
 .pbanner b { display: block; font-size: 16.5px; font-weight: 800; color: #5A3C00; margin-bottom: 2px; }
 .pbanner span { display: block; font-size: 15px; line-height: 1.5; }
 .pbanner a { color: var(--navy); font-weight: 800; text-decoration: underline; white-space: nowrap; }
+
+/* لاب توب: مساحة أوسع وكروت ٣ في الصف */
+@media (min-width: 1180px) {
+  .wrap { max-width: 1180px; }
+  .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 1560px) {
+  .wrap { max-width: 1320px; }
+}

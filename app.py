@@ -932,6 +932,24 @@ def out_file(name):
 
 
 # ------------------------------------------------------------------ الإعدادات
+RECOVERY_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+
+
+def _make_recovery_code() -> str:
+    """كود استعادة بشكل XXXX-XXXX-XXXX (حروف وأرقام من غير المتشابه)."""
+    raw = "".join(secrets.choice(RECOVERY_ALPHABET) for _ in range(12))
+    return "-".join(raw[i:i + 4] for i in range(0, 12, 4))
+
+
+@app.route("/settings/recovery", methods=["POST"])
+def settings_recovery():
+    code = _make_recovery_code()
+    dbm.save_settings(get_conn(), {"office_recovery_hash": hash_pin(code)})
+    session["new_recovery_code"] = code
+    flash("كود استعادة جديد اتولد — احفظه في مكان آمن، مش هيظهر تاني", "ok")
+    return redirect(url_for("settings_page"))
+
+
 @app.route("/settings", methods=["GET", "POST"])
 def settings_page():
     conn = get_conn()
@@ -951,7 +969,8 @@ def settings_page():
         dbm.save_settings(conn, values)
         flash("تم حفظ الإعدادات", "ok")
         return redirect(url_for("settings_page"))
-    return render_template("settings.html", st=st, active="settings")
+    return render_template("settings.html", st=st, active="settings",
+                           new_code=session.pop("new_recovery_code", None))
 
 
 # ------------------------------------------------------------------ شاشة العميل
@@ -1009,7 +1028,8 @@ def _office_guard():
     if not pin:
         return None
     ep = request.endpoint or ""
-    if ep in ("static", "office_lock") or ep.startswith("client") or session.get("office_ok"):
+    if (ep in ("static", "office_lock", "office_lock_reset")
+            or ep.startswith("client") or session.get("office_ok")):
         return None
     return redirect(url_for("office_lock", next=request.path))
 
@@ -1028,6 +1048,38 @@ def office_lock():
             return redirect(nxt if nxt.startswith("/") else url_for("dashboard"))
         err = "الرقم السري غلط"
     return render_template("office_lock.html", st=st, err=err)
+
+
+@app.route("/office-lock/reset", methods=["GET", "POST"])
+def office_lock_reset():
+    """استعادة الرقم السري بكود الاستعادة اللي بيتولد من الإعدادات."""
+    st = settings()
+    stored = (st.get("office_recovery_hash") or "").strip()
+    err = None
+    if request.method == "POST":
+        code = (request.form.get("code") or "").strip().upper()
+        pin = (request.form.get("pin") or "").strip()
+        pin2 = (request.form.get("pin2") or "").strip()
+        fails = _int(session.get("rec_fails"))
+        if fails >= 5:
+            err = "محاولات كتير غلط — استنى شوية وجرّب تاني"
+        elif not stored:
+            err = "مفيش كود استعادة متسجل — سجّله من الإعدادات وأنت داخل المكتب"
+        elif not verify_pin(code, stored):
+            session["rec_fails"] = fails + 1
+            err = "كود الاستعادة غلط"
+        elif not (pin.isdigit() and 4 <= len(pin) <= 8):
+            err = "الرقم السري الجديد لازم يكون من ٤ لـ ٨ أرقام"
+        elif pin != pin2:
+            err = "الرقمين مش زي بعض"
+        else:
+            dbm.save_settings(get_conn(), {"office_pin": pin})
+            session["rec_fails"] = 0
+            session["office_ok"] = True
+            flash("الرقم السري اتغير — أنت داخل المكتب دلوقتي", "ok")
+            return redirect(url_for("dashboard"))
+    return render_template("office_lock_reset.html", st=st, err=err,
+                           has_code=bool(stored))
 
 
 @app.route("/office-lock-out", methods=["POST"])

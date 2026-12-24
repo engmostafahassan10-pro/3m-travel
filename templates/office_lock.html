@@ -16,6 +16,7 @@
     {% if err %}<div class="lock-err">{{ err }}</div>{% endif %}
     <input type="password" name="pin" inputmode="numeric" autofocus required placeholder="••••">
     <button class="btn btn-primary" type="submit">دخول</button>
+    <a class="lock-back" href="{{ url_for('office_lock_reset') }}">نسيت الرقم السري؟</a>
   </form>
   <style>
     .lock-page { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center;
@@ -28,6 +29,7 @@
     .lock-card input { width:100%; min-height:54px; text-align:center; font-size:24px; letter-spacing:.4em;
       border:1.5px solid #DCE7F3; border-radius:14px; margin-bottom:12px; font-family:inherit; }
     .lock-card .btn { width:100%; }
+    .lock-back { display:inline-block; margin-top:14px; color:#55697D; font-size:13px; text-decoration:none; }
     .lock-err { background:#FDECEA; color:#9C2B22; border-radius:10px; padding:9px; font-size:13px; margin-bottom:12px; }
   </style>
 </body>

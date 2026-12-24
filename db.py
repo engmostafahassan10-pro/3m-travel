@@ -148,7 +148,8 @@ DEFAULT_SETTINGS = {
     "terms_docs": TERMS_DOCS,
     "logo_path": "static/img/logo.png",
     "digits_style": "arabic",
-    "signup_mode": "open",
+    "signup_mode": "approval",
+    "office_recovery_hash": "",
     "office_pin": "",
 }
 

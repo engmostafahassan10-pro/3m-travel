@@ -71,6 +71,7 @@
             كل صفحات المكتب (الحجوزات والعملاء والحسابات) هتتقفل عليه، وشاشة العميل تفضل مفتوحة للناس.
           </span>
         </div>
+
       </div>
     </div>
 
@@ -94,4 +95,34 @@
   </div>
 </div>
 </form>
+
+<div class="grid two" style="margin-top:18px">
+  <div class="card">
+    <div class="card-head"><div class="card-title"><svg class="ic"><use href="#i-lock"/></svg>كود استعادة الرقم السري</div></div>
+    <div class="card-body">
+      {% if new_code %}
+      <div class="code-box">
+        <div class="code-label">كودك الجديد — احفظه دلوقتي، مش هيظهر تاني</div>
+        <div class="code-val" dir="ltr">{{ new_code }}</div>
+        <div class="code-hint">لو نسيت الرقم السري، اضغط «نسيت الرقم السري؟» في شاشة الدخول واكتب الكود ده.</div>
+      </div>
+      {% endif %}
+      <p class="hint" style="margin:0 0 12px">
+        {% if st.office_recovery_hash %}
+        فيه كود استعادة متسجل على التطبيق. لو مش عارفه، ولّد كود جديد — القديم هيتلغي.
+        {% else %}
+        مفيش كود استعادة لسه. ولّد واحد واحفظه، عشان تقدر تغيّر الرقم السري لو نسيتة — من غير ما تحتاج حد.
+        {% endif %}
+      </p>
+      <form method="post" action="{{ url_for('settings_recovery') }}"
+            onsubmit="return confirm('توليد كود استعادة جديد؟ الكود القديم هيتلغي.')">
+        <button class="btn btn-primary" type="submit">
+          <svg class="ic"><use href="#i-lock"/></svg>
+          {{ 'توليد كود جديد' if st.office_recovery_hash else 'توليد كود استعادة' }}
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+
 {% endblock %}
