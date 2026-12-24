@@ -4,7 +4,7 @@
   "webDir": "www",
   "bundledWebRuntime": false,
   "server": {
-    "url": "https://YOUR-APP.onrender.com",
+    "url": "https://threem-travel.onrender.com",
     "cleartext": false,
     "androidScheme": "https"
   },
