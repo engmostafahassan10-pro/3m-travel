@@ -1,6 +1,6 @@
 /* ===== شاشة العميل — مبسطة للموبايل ===== */
-@font-face { font-family: 'NotoAr'; src: url('/static/fonts/NotoSansArabic-Regular.ttf') format('truetype'); font-weight: 400; font-display: swap; }
-@font-face { font-family: 'NotoAr'; src: url('/static/fonts/NotoSansArabic-Bold.ttf') format('truetype'); font-weight: 700; font-display: swap; }
+@font-face { font-family: 'NotoAr'; src: url('/static/fonts/NotoSansArabic-Regular.woff2') format('woff2'), url('/static/fonts/NotoSansArabic-Regular.ttf') format('truetype'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'NotoAr'; src: url('/static/fonts/NotoSansArabic-Bold.woff2') format('woff2'), url('/static/fonts/NotoSansArabic-Bold.ttf') format('truetype'); font-weight: 700; font-display: swap; }
 
 :root {
   --navy: #0B3C6B;

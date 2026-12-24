@@ -1,8 +1,8 @@
 /* ===== مكتب 3M للسياحة — واجهة التطبيق ===== */
-@font-face { font-family: 'NotoAr'; src: url('/static/fonts/NotoSansArabic-Regular.ttf') format('truetype'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'NotoAr'; src: url('/static/fonts/NotoSansArabic-Regular.woff2') format('woff2'), url('/static/fonts/NotoSansArabic-Regular.ttf') format('truetype'); font-weight: 400; font-display: swap; }
 @font-face { font-family: 'NotoAr'; src: url('/static/fonts/NotoSansArabic-Medium.ttf') format('truetype'); font-weight: 500; font-display: swap; }
 @font-face { font-family: 'NotoAr'; src: url('/static/fonts/NotoSansArabic-SemiBold.ttf') format('truetype'); font-weight: 600; font-display: swap; }
-@font-face { font-family: 'NotoAr'; src: url('/static/fonts/NotoSansArabic-Bold.ttf') format('truetype'); font-weight: 700; font-display: swap; }
+@font-face { font-family: 'NotoAr'; src: url('/static/fonts/NotoSansArabic-Bold.woff2') format('woff2'), url('/static/fonts/NotoSansArabic-Bold.ttf') format('truetype'); font-weight: 700; font-display: swap; }
 @font-face { font-family: 'Kufi'; src: url('/static/fonts/NotoKufiArabic-Bold.ttf') format('truetype'); font-weight: 700; font-display: swap; }
 
 :root {
