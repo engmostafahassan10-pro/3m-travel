@@ -1,0 +1,14 @@
+{
+  "appId": "com.m3travel.client",
+  "appName": "3M Travel — العميل",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "server": {
+    "url": "https://m3travel.pythonanywhere.com/client",
+    "cleartext": false,
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}

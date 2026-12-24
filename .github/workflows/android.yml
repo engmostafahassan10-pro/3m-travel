@@ -9,6 +9,10 @@ on:
   push:
     branches: [main]
     tags: ["v*"]
+    # يبني بس لما حاجة في مشروع المكتب تتغير، عشان ملف المكتب
+    # app-debug.apk مايتعادش بناؤه على كل push مالوش علاقة بيه
+    paths:
+      - "android-app/**"
   workflow_dispatch:
 
 permissions:
@@ -78,10 +82,13 @@ jobs:
           tag_name: v1.0.0
           name: "3M Travel"
           body: |
-            نسخة أندرويد من تطبيق مكتب 3M للسياحة.
+            نسخ أندرويد من مكتب 3M للسياحة.
+
+            - app-debug.apk: تطبيق المكتب (بيفتح لوحة المكتب).
+            - app-client.apk: تطبيق العميل (بيفتح شاشة البرامج والأسعار).
 
             طريقة التثبيت:
-            1. نزّل ملف app-debug.apk من تحت.
+            1. نزّل الملف اللي عايزه من تحت.
             2. افتحه على الموبايل، ولو ظهر تحذير اختار «السماح بالتثبيت من المصدر ده».
             3. افتح التطبيق.
           files: android-app/android/app/build/outputs/apk/debug/app-debug.apk
