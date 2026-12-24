@@ -19,7 +19,7 @@ from urllib.parse import quote
 
 from functools import wraps
 
-from flask import (Flask, flash, g, redirect, render_template, request, session,
+from flask import (Flask, abort, flash, g, redirect, render_template, request, session,
                    send_file, send_from_directory, url_for)
 
 import db as dbm
@@ -1293,7 +1293,233 @@ def request_reject(rid):
     return redirect(url_for("requests_page"))
 
 
+# ------------------------------------------------------------------ معرض البوسترات
+POSTER_DIR = os.path.join(dbm.DATA_DIR, "posters")
+POSTER_MAX_BYTES = 12 * 1024 * 1024
+POSTER_TYPES = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png"}
+
+
+def _poster_dir() -> str:
+    os.makedirs(POSTER_DIR, exist_ok=True)
+    return POSTER_DIR
+
+
+def _make_thumb(src: str, dest: str) -> bool:
+    try:
+        from PIL import Image
+        im = Image.open(src)
+        im = im.convert("RGB")
+        im.thumbnail((700, 700))
+        im.save(dest, "JPEG", quality=82)
+        return True
+    except Exception:
+        return False
+
+
+def _poster_row(pid: int):
+    conn = get_conn()
+    return conn.execute("SELECT * FROM posters WHERE id=?", (pid,)).fetchone()
+
+
+@app.route("/posters")
+def posters_page():
+    conn = get_conn()
+    rows = conn.execute("SELECT * FROM posters ORDER BY id DESC").fetchall()
+    return render_template("posters.html", rows=rows, active="posters",
+                           max_mb=POSTER_MAX_BYTES // (1024 * 1024))
+
+
+@app.route("/posters/upload", methods=["POST"])
+def posters_upload():
+    f = request.files.get("image")
+    title = (request.form.get("title") or "").strip()[:120]
+    if not f or not f.filename:
+        flash("اختار صورة الأول وبعدين اضغط رفع", "err")
+        return redirect(url_for("posters_page"))
+    ext = os.path.splitext(f.filename)[1].lower()
+    if ext not in POSTER_TYPES:
+        flash("الملف لازم يكون صورة بصيغة JPG أو PNG", "err")
+        return redirect(url_for("posters_page"))
+    data = f.stream.read(POSTER_MAX_BYTES + 1)
+    if len(data) > POSTER_MAX_BYTES:
+        flash(f"الصورة أكبر من {POSTER_MAX_BYTES // (1024 * 1024)} ميجا — صغّرها وارفعها تاني", "err")
+        return redirect(url_for("posters_page"))
+    try:
+        import io
+        from PIL import Image
+        Image.open(io.BytesIO(data)).verify()
+    except Exception:
+        flash("الملف مش صورة سليمة — جرّب صورة تانية", "err")
+        return redirect(url_for("posters_page"))
+    stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+    name = f"{stamp}-{secrets.token_hex(4)}{ext}"
+    folder = _poster_dir()
+    path = os.path.join(folder, name)
+    with open(path, "wb") as fh:
+        fh.write(data)
+    thumb = name.rsplit(".", 1)[0] + "-thumb.jpg"
+    if not _make_thumb(path, os.path.join(folder, thumb)):
+        thumb = None
+    if not title:
+        title = "بوستر " + date.today().isoformat()
+    conn = get_conn()
+    with conn:
+        conn.execute(
+            "INSERT INTO posters(title, filename, thumb, mime, size_bytes, token, created_at)"
+            " VALUES (?,?,?,?,?,?,?)",
+            (title, name, thumb, POSTER_TYPES[ext], len(data), secrets.token_urlsafe(16),
+             datetime.now().isoformat(timespec="seconds")))
+    flash("تم رفع البوستر", "ok")
+    return redirect(url_for("posters_page"))
+
+
+@app.route("/posters/<int:pid>")
+def poster_view(pid):
+    r = _poster_row(pid)
+    if not r:
+        abort(404)
+    return render_template("poster_view.html", row=r, active="posters")
+
+
+@app.route("/posters/<int:pid>/file")
+def poster_file(pid):
+    r = _poster_row(pid)
+    if not r:
+        abort(404)
+    path = os.path.join(_poster_dir(), r["filename"])
+    if not os.path.exists(path):
+        abort(404)
+    return send_file(path, mimetype=r["mime"] or "image/jpeg", conditional=True)
+
+
+@app.route("/posters/<int:pid>/thumb")
+def poster_thumb(pid):
+    r = _poster_row(pid)
+    if not r:
+        abort(404)
+    name = r["thumb"] or r["filename"]
+    path = os.path.join(_poster_dir(), name)
+    if not os.path.exists(path):
+        path = os.path.join(_poster_dir(), r["filename"])
+    if not os.path.exists(path):
+        abort(404)
+    return send_file(path, conditional=True)
+
+
+@app.route("/posters/<int:pid>/download")
+def poster_download(pid):
+    r = _poster_row(pid)
+    if not r:
+        abort(404)
+    path = os.path.join(_poster_dir(), r["filename"])
+    if not os.path.exists(path):
+        abort(404)
+    ext = os.path.splitext(r["filename"])[1] or ".jpg"
+    return send_file(path, as_attachment=True, download_name=f"{r['title']}{ext}")
+
+
+@app.route("/posters/<int:pid>/delete", methods=["POST"])
+def poster_delete(pid):
+    r = _poster_row(pid)
+    if not r:
+        flash("البوستر مش موجود", "err")
+        return redirect(url_for("posters_page"))
+    conn = get_conn()
+    with conn:
+        conn.execute("DELETE FROM posters WHERE id=?", (pid,))
+    for name in (r["filename"], r["thumb"]):
+        if not name:
+            continue
+        try:
+            os.remove(os.path.join(_poster_dir(), name))
+        except Exception:
+            pass
+    flash("تم حذف البوستر", "ok")
+    return redirect(url_for("posters_page"))
+
+
+@app.route("/client/poster/<token>")
+def client_poster_file(token):
+    """لينك عام للبوستر — يفتح من غير الرقم السري عشان تبعته للعميل."""
+    conn = get_conn()
+    r = conn.execute("SELECT * FROM posters WHERE token=?", (token,)).fetchone()
+    if not r:
+        abort(404)
+    path = os.path.join(_poster_dir(), r["filename"])
+    if not os.path.exists(path):
+        abort(404)
+    return send_file(path, mimetype=r["mime"] or "image/jpeg", conditional=True)
+
+
+@app.route("/customers/<int:cid>/delete", methods=["POST"])
+def customer_delete(cid):
+    """حذف العميل مع حجوزاته ودفعاته وحساب العميل بتاعه."""
+    conn = get_conn()
+    row = conn.execute("SELECT * FROM customers WHERE id=?", (cid,)).fetchone()
+    if not row:
+        flash("العميل مش موجود", "err")
+        return redirect(url_for("customers"))
+    phone = (row["phone"] or "").strip()
+    nb = conn.execute("SELECT COUNT(*) FROM bookings WHERE customer_id=?", (cid,)).fetchone()[0]
+    accs = conn.execute(
+        "SELECT id FROM accounts WHERE customer_id=? OR (phone<>'' AND phone=?)",
+        (cid, phone)).fetchall()
+    with conn:
+        conn.execute("DELETE FROM payments WHERE booking_id IN "
+                     "(SELECT id FROM bookings WHERE customer_id=?)", (cid,))
+        conn.execute("DELETE FROM bookings WHERE customer_id=?", (cid,))
+        for a in accs:
+            conn.execute("DELETE FROM booking_requests WHERE account_id=?", (a["id"],))
+            conn.execute("DELETE FROM accounts WHERE id=?", (a["id"],))
+        conn.execute("DELETE FROM customers WHERE id=?", (cid,))
+    extra = []
+    if nb:
+        extra.append(f"{nb} حجز")
+    if accs:
+        extra.append("حساب العميل")
+    msg = f"تم حذف العميل «{row['name']}»"
+    if extra:
+        msg += " ومعاه " + " و".join(extra)
+    flash(msg, "ok")
+    return redirect(url_for("customers"))
+
+
+@app.route("/requests/<int:rid>/delete", methods=["POST"])
+def request_delete(rid):
+    conn = get_conn()
+    r = conn.execute("SELECT * FROM booking_requests WHERE id=?", (rid,)).fetchone()
+    if not r:
+        flash("الطلب مش موجود", "err")
+        return redirect(url_for("requests_page"))
+    with conn:
+        conn.execute("DELETE FROM booking_requests WHERE id=?", (rid,))
+    flash("تم حذف الطلب", "ok")
+    back = request.form.get("back") or "pending"
+    return redirect(url_for("requests_page", status=back))
+
+
+@app.route("/accounts/<int:aid>/delete", methods=["POST"])
+def account_delete(aid):
+    conn = get_conn()
+    a = conn.execute("SELECT * FROM accounts WHERE id=?", (aid,)).fetchone()
+    if not a:
+        flash("الحساب مش موجود", "err")
+        return redirect(url_for("accounts_page"))
+    nreq = conn.execute("SELECT COUNT(*) FROM booking_requests WHERE account_id=?",
+                        (aid,)).fetchone()[0]
+    with conn:
+        conn.execute("DELETE FROM booking_requests WHERE account_id=?", (aid,))
+        conn.execute("DELETE FROM accounts WHERE id=?", (aid,))
+    msg = f"تم حذف حساب «{a['name']}»"
+    if nreq:
+        msg += f" ومعاه {nreq} طلب"
+    flash(msg, "ok")
+    return redirect(url_for("accounts_page"))
+
+
 # ------------------------------------------------------------------ صفحات الأخطاء
+
+
 @app.errorhandler(404)
 def _not_found(_e):
     return render_template("error.html", code=404, msg="الصفحة مش موجودة",

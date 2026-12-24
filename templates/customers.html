@@ -30,7 +30,13 @@
             <td class="muted small" data-label="المصدر">{{ c.referral or '-' }}</td>
             <td class="num" data-label="الحجوزات">{{ c.bookings }}</td>
             <td class="num" data-label="إجمالي التعامل">{{ money(c.total) }}</td>
-            <td data-label=""><a class="btn btn-ghost btn-sm" href="{{ url_for('customer_edit', cid=c.id) }}"><svg class="ic ic-sm"><use href="#i-edit"/></svg>تعديل</a></td>
+            <td data-label="">
+              <a class="btn btn-ghost btn-sm" href="{{ url_for('customer_edit', cid=c.id) }}"><svg class="ic ic-sm"><use href="#i-edit"/></svg>تعديل</a>
+              <form method="post" action="{{ url_for('customer_delete', cid=c.id) }}" style="display:inline"
+                    onsubmit="return confirm('حذف العميل «{{ c.name }}»؟{% if c.bookings %} هيتحذف معاه {{ c.bookings }} حجز وكل الدفعات اللي عليه.{% endif %} وحساب العميل بتاعه (لو موجود) هيتحذف كمان. مفيش رجوع بعد كده.');">
+                <button class="btn btn-danger btn-sm" type="submit"><svg class="ic ic-sm"><use href="#i-trash"/></svg>حذف</button>
+              </form>
+            </td>
           </tr>
         {% endfor %}
         </tbody>

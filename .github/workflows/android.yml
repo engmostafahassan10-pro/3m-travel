@@ -71,11 +71,12 @@ jobs:
           path: android-app/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
 
-      - name: إنشاء Release وإرفاق APK (على Tag فقط)
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: نشر APK على نفس لينك التحميل الثابت
+        if: success()
         uses: softprops/action-gh-release@v2
         with:
-          name: "3M Travel ${{ github.ref_name }}"
+          tag_name: v1.0.0
+          name: "3M Travel"
           body: |
             نسخة أندرويد من تطبيق مكتب 3M للسياحة.
 

@@ -69,6 +69,10 @@
                 {% if a.customer_id %}
                 <a class="btn btn-ghost btn-sm" href="{{ url_for('customer_view', cid=a.customer_id) }}">ملفه</a>
                 {% endif %}
+                <form method="post" action="{{ url_for('account_delete', aid=a.id) }}"
+                      onsubmit="return confirm('حذف حساب «{{ a.name }}» نهائي؟ هتتحذف معاه طلبات الحجز بتاعته. العميل نفسه وبياناته مش هتتحذف.');">
+                  <button class="btn btn-danger btn-sm" type="submit"><svg class="ic ic-sm"><use href="#i-trash"/></svg>حذف الحساب</button>
+                </form>
                 <details class="pin-reset">
                   <summary>رقم سري جديد</summary>
                   <form method="post" action="{{ url_for('account_reset_pin', aid=a.id) }}">

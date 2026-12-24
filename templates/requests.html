@@ -60,6 +60,11 @@
       {% elif r.status == 'approved' and r.booking_id %}
       <a class="btn btn-ghost" href="{{ url_for('booking_view', bid=r.booking_id) }}">افتح الحجز</a>
       {% endif %}
+      <form method="post" action="{{ url_for('request_delete', rid=r.id) }}"
+            onsubmit="return confirm('حذف طلب «{{ r.acc_name }}» نهائي؟ الطلب مش هيتحول لحجز ومش هيرجع تاني.');">
+        <input type="hidden" name="back" value="{{ status }}">
+        <button class="btn btn-danger" type="submit"><svg class="ic"><use href="#i-trash"/></svg>حذف الطلب</button>
+      </form>
     </div>
   </div>
   {% endfor %}

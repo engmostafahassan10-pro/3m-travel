@@ -1,0 +1,142 @@
+{% extends 'base.html' %}
+{% block title %}معرض البوسترات{% endblock %}
+{% block h1 %}معرض البوسترات{% endblock %}
+{% block sub %}{{ rows|length }} بوستر محفوظ · ارفع بوسترات الإصدارات وابعت لينك أي بوستر للعميل{% endblock %}
+
+{% block content %}
+<div class="card upload-card">
+  <div class="card-head">
+    <div class="card-title"><svg class="ic"><use href="#i-gallery"/></svg> ارفع بوستر جديد</div>
+  </div>
+  <div class="card-body">
+    <form id="poster-form" method="post" action="{{ url_for('posters_upload') }}" enctype="multipart/form-data">
+      <div class="form-grid">
+        <div class="field">
+          <label>الصورة (JPG أو PNG — أقصى {{ max_mb }} ميجا)</label>
+          <input id="poster-file" type="file" name="image" accept="image/jpeg,image/png">
+          <span class="hint">من الموبايل تقدر تختار من الكاميرا أو من الصور.</span>
+        </div>
+        <div class="field">
+          <label>اسم البوستر (اختياري)</label>
+          <input id="poster-title" name="title" maxlength="120" placeholder="مثال: الإصدار الثامن — رحلات شعبان">
+          <span class="hint">لو سيبه فاضي، الاسم هيبقى تاريخ اليوم.</span>
+        </div>
+      </div>
+      <div class="upload-bar" id="upload-bar" hidden><i id="upload-fill"></i></div>
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit" id="upload-btn">
+          <svg class="ic"><use href="#i-plus"/></svg>رفع البوستر
+        </button>
+        <span class="muted small" id="upload-msg"></span>
+      </div>
+    </form>
+  </div>
+</div>
+
+{% if rows %}
+<div class="poster-grid">
+  {% for p in rows %}
+  <article class="poster-card">
+    <a class="poster-thumb" href="{{ url_for('poster_view', pid=p.id) }}">
+      <img src="{{ url_for('poster_thumb', pid=p.id) }}" alt="{{ p.title }}" loading="lazy">
+    </a>
+    <div class="poster-meta">
+      <div class="poster-title">{{ p.title }}</div>
+      <div class="muted small">{{ (p.created_at or '')|replace('T', ' ')|truncate(16, True, '') }}
+        · {{ ((p.size_bytes or 0) / 1024)|round(0)|int }} ك.ب</div>
+    </div>
+    <div class="poster-acts">
+      <a class="btn btn-ghost btn-sm" href="{{ url_for('poster_view', pid=p.id) }}">
+        <svg class="ic ic-sm"><use href="#i-monitor"/></svg>فتح بالحجم الكامل
+      </a>
+      <a class="btn btn-ghost btn-sm" href="{{ url_for('poster_download', pid=p.id) }}">
+        <svg class="ic ic-sm"><use href="#i-download"/></svg>تنزيل
+      </a>
+      <button type="button" class="btn btn-ghost btn-sm copy-link"
+              data-link="{{ url_for('client_poster_file', token=p.token, _external=True) }}">
+        <svg class="ic ic-sm"><use href="#i-doc"/></svg>نسخ اللينك
+      </button>
+      <form method="post" action="{{ url_for('poster_delete', pid=p.id) }}"
+            onsubmit="return confirm('تحذف البوستر «{{ p.title }}» نهائي؟');">
+        <button class="btn btn-danger btn-sm" type="submit">
+          <svg class="ic ic-sm"><use href="#i-trash"/></svg>حذف
+        </button>
+      </form>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card"><div class="card-body empty">
+  <svg class="ic"><use href="#i-gallery"/></svg>
+  <div>لسه مفيش بوسترات. ارفع أول بوستر من فوق.</div>
+</div></div>
+{% endif %}
+
+<script>
+(function () {
+  var form = document.getElementById('poster-form');
+  var file = document.getElementById('poster-file');
+  var title = document.getElementById('poster-title');
+  var bar = document.getElementById('upload-bar');
+  var fill = document.getElementById('upload-fill');
+  var msg = document.getElementById('upload-msg');
+  var btn = document.getElementById('upload-btn');
+  var maxMb = {{ max_mb }};
+
+  function say(text) { msg.textContent = text || ''; }
+
+  form.addEventListener('submit', function (e) {
+    if (form.dataset.xhr === '1') return;
+    e.preventDefault();
+    if (!file.files || !file.files.length) { say('اختار صورة الأول'); return; }
+    var f = file.files[0];
+    var ok = /\.(jpe?g|png)$/i.test(f.name);
+    if (!ok) { say('الملف لازم يكون صورة JPG أو PNG'); return; }
+    if (f.size > maxMb * 1024 * 1024) { say('الصورة أكبر من ' + maxMb + ' ميجا — صغّرها وارفعها تاني'); return; }
+    var fd = new FormData();
+    fd.append('image', f);
+    fd.append('title', title.value || '');
+    var xhr = new XMLHttpRequest();
+    xhr.open('POST', form.action, true);
+    xhr.upload.onprogress = function (ev) {
+      if (!ev.lengthComputable) return;
+      bar.hidden = false;
+      fill.style.width = Math.round(ev.loaded / ev.total * 100) + '%';
+      say('بيترفع… ' + Math.round(ev.loaded / ev.total * 100) + '%');
+    };
+    xhr.onload = function () {
+      if (xhr.status >= 200 && xhr.status < 400) {
+        say('تم الرفع، لحظة…');
+        window.location.href = '{{ url_for("posters_page") }}';
+      } else {
+        say('حصلت مشكلة في الرفع — جرّب تاني');
+        bar.hidden = true; fill.style.width = '0';
+      }
+    };
+    xhr.onerror = function () { say('الرفع اتقطع — اتأكد من النت وجرّب تاني'); bar.hidden = true; };
+    form.dataset.xhr = '1';
+    btn.classList.add('busy');
+    say('بيترفع… 0%');
+    bar.hidden = false;
+    xhr.send(fd);
+  });
+
+  document.querySelectorAll('.copy-link').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var link = b.getAttribute('data-link');
+      var done = function () {
+        var old = b.innerHTML;
+        b.innerHTML = 'اتنسخ ✓';
+        setTimeout(function () { b.innerHTML = old; }, 1600);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(link).then(done, function () { window.prompt('انسخ اللينك:', link); });
+      } else {
+        window.prompt('انسخ اللينك:', link);
+      }
+    });
+  });
+})();
+</script>
+{% endblock %}
