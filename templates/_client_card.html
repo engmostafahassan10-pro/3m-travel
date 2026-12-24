@@ -28,9 +28,9 @@
         <a class="btn wa" href="{{ url_for('client_request') }}?program_id={{ p.id }}">
           <svg class="ic"><use href="#i-plus"/></svg> اطلب الحجز
         </a>
-        {% elif c.wa %}
-        <a class="btn wa" href="{{ c.wa }}" target="_blank" rel="noopener">
-          <svg class="ic"><use href="#i-wa"/></svg> احجز الآن
+        {% else %}
+        <a class="btn wa" href="{{ url_for('client_register') }}">
+          <svg class="ic"><use href="#i-plus"/></svg> احجز الآن
         </a>
         {% endif %}
         <a class="btn call" href="{{ c.tel }}"><svg class="ic"><use href="#i-phone"/></svg> اتصل بينا</a>

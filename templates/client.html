@@ -2,6 +2,17 @@
 {% block title %}برامج العمرة{% endblock %}
 
 {% block content %}
+  {% if account and account.status == 'pending' %}
+  <div class="pbanner">
+    <svg class="ic"><use href="#i-clock"/></svg>
+    <div>
+      <b>حسابك تحت مراجعة المكتب</b>
+      <span>اختار برنامج وابعت طلب حجز من دلوقتي — المكتب هيأكدلك الحجز ويتواصل معاك.
+        <a href="{{ url_for('client_account') }}">تابع طلباتي</a></span>
+    </div>
+  </div>
+  {% endif %}
+
   <div class="lead">
     <h2>برامج العمرة</h2>
     <p>اختار البوستر، وبعدها تشوف برامجه وأسعاره · السعر للفرد في الغرفة</p>

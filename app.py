@@ -329,21 +329,28 @@ def _signin(account_id: int) -> None:
     session["account_id"] = int(account_id)
 
 
-def account_required(view):
-    @wraps(view)
-    def inner(*args, **kwargs):
-        acc = current_account()
-        if not acc:
-            return redirect(url_for("client_login", next=request.path))
-        if acc["status"] == "suspended":
-            session.clear()
-            flash("الحساب موقوف. كلّم المكتب لو في حاجة.", "err")
-            return redirect(url_for("client_login"))
-        if acc["status"] == "pending":
-            return redirect(url_for("client_pending"))
-        g.account = acc
-        return view(*args, **kwargs)
-    return inner
+def account_required(view=None, allow_pending=False):
+    """حساب العميل لازم يكون مسجل وداخل.
+
+    allow_pending=True: الحساب اللي لسه تحت مراجعة المكتب يدخل برضه — بيشوف
+    البرامج وبيبعت طلبات حجز، بس مفيش حجوزات فعلية غير لما المكتب يوافق.
+    """
+    def deco(v):
+        @wraps(v)
+        def inner(*args, **kwargs):
+            acc = current_account()
+            if not acc:
+                return redirect(url_for("client_login", next=request.path))
+            if acc["status"] == "suspended":
+                session.clear()
+                flash("الحساب موقوف. كلّم المكتب لو في حاجة.", "err")
+                return redirect(url_for("client_login"))
+            if acc["status"] == "pending" and not allow_pending:
+                return redirect(url_for("client"))
+            g.account = acc
+            return v(*args, **kwargs)
+        return inner
+    return deco(view) if view is not None else deco
 
 
 def _account_bookings(acc):
@@ -1029,6 +1036,15 @@ def office_lock_out():
     return redirect(url_for("office_lock"))
 
 
+def _welcome_text(name: str, status: str) -> str:
+    """رسالة الترحيب بعد التسجيل — نفس الكلام في التسجيل وفي المعاينة."""
+    first = (name or "").strip().split()[0] if (name or "").strip() else ""
+    if status == "active":
+        return "أهلاً بيك يا " + first + " — حسابك جاهز، اختار البرنامج اللي يناسبك"
+    return ("أهلاً بيك يا " + first + " — حسابك اتسجل، والمكتب بيراجعه دلوقتي. "
+            "تقدر تبعت طلب حجز من أي برنامج، وهنأكدلك عليه.")
+
+
 @app.route("/client/register", methods=["GET", "POST"])
 def client_register():
     st = settings()
@@ -1074,10 +1090,8 @@ def client_register():
             (cust_id, name, phone, pn, hash_pin(pin), status,
              datetime.now().isoformat(timespec="seconds")))
     _signin(cur.lastrowid)
-    if status == "active":
-        flash("أهلاً بيك يا " + name.split()[0] + " — حسابك جاهز", "ok")
-        return redirect(url_for("client_account"))
-    return redirect(url_for("client_pending"))
+    flash(_welcome_text(name, status), "ok")
+    return redirect(url_for("client"))
 
 
 @app.route("/client/login", methods=["GET", "POST"])
@@ -1133,19 +1147,19 @@ def client_logout():
 
 @app.route("/client/pending")
 def client_pending():
+    """الحساب اللي تحت المراجعة مش بيتقفل في صفحة مسدودة — بيروح لصفحة البرامج
+    وفيها شريط بيقول له إن المكتب بيراجع حسابه."""
     acc = current_account()
     if not acc:
         return redirect(url_for("client_login"))
-    if acc["status"] == "active":
-        return redirect(url_for("client_account"))
     if acc["status"] == "suspended":
         session.clear()
         return redirect(url_for("client_login"))
-    return render_template("client_pending.html", st=settings(), acc=acc, active="client")
+    return redirect(url_for("client"))
 
 
 @app.route("/client/account")
-@account_required
+@account_required(allow_pending=True)
 def client_account():
     acc = g.account
     st = settings()
@@ -1204,7 +1218,7 @@ def client_receipt(bid):
 
 
 @app.route("/client/request", methods=["GET", "POST"])
-@account_required
+@account_required(allow_pending=True)
 def client_request():
     acc = g.account
     st = settings()
@@ -1247,6 +1261,8 @@ def client_request():
              datetime.now().isoformat(timespec="seconds")))
     flash("تم إرسال طلبك — المكتب هيراجعه ويتواصل معاك", "ok")
     return redirect(url_for("client_account"))
+
+
 
 
 # ------------------------------------------------------------------ المكتب: الحسابات والطلبات
@@ -1360,6 +1376,9 @@ def request_approve(rid):
         conn.execute(
             "UPDATE booking_requests SET status='approved', booking_id=?, decided_at=? WHERE id=?",
             (booking_id, datetime.now().isoformat(timespec="seconds"), rid))
+        # الموافقة على طلب حجز معناها إن العميل ده عميل حقيقي — الحساب بيتفتح
+        if acc["status"] == "pending":
+            conn.execute("UPDATE accounts SET status='active' WHERE id=?", (acc["id"],))
     flash(f"تمت الموافقة على طلب {acc['name']} — حجز {code}", "ok")
     return redirect(url_for("booking_view", bid=booking_id))
 

@@ -23,6 +23,7 @@
       <div class="name-cell"><span class="avatar">{{ initials(r.acc_name) }}</span>
         <div>
           <b>{{ r.acc_name }}</b>
+          {% if r.acc_status == 'pending' %}<span class="badge dep" style="font-size:11px">عميل جديد</span>{% endif %}
           <div class="muted small" dir="ltr">{{ r.acc_phone }}</div>
         </div>
       </div>

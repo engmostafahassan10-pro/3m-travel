@@ -11,6 +11,15 @@
 {% endblock %}
 
 {% block content %}
+{% if acc.status == 'pending' %}
+<div class="pbanner">
+  <svg class="ic"><use href="#i-clock"/></svg>
+  <div>
+    <b>حسابك تحت مراجعة المكتب</b>
+    <span>طلباتك بتوصل للمكتب وهو بيأكدها. أول ما يوافق على طلب، الحجز بيظهر هنا في حسابك.</span>
+  </div>
+</div>
+{% endif %}
 <div class="lead">
   <h2>أهلاً {{ acc.name.split()[0] }}</h2>
   <p>ده ملخص حجوزاتك وطلباتك مع مكتب {{ settings.company_ar }}.</p>

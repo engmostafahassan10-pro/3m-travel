@@ -4,7 +4,7 @@
 {% block content %}
   <div class="lead">
     <h2>{{ title }}</h2>
-    <p>{{ cards|length|ar }} برنامج · السعر للفرد في الغرفة · اختار البرنامج اللي يناسبك واضغط «احجز الآن»</p>
+    <p>{{ cards|length|ar }} برنامج · السعر للفرد في الغرفة · اختار البرنامج اللي يناسبك{% if account %} واضغط «اطلب الحجز»{% else %} واضغط «احجز الآن»{% endif %}</p>
     <a class="lead-cta" href="{{ url_for('client') }}">
       <svg class="ic"><use href="#i-out"/></svg> كل البوسترات
     </a>
