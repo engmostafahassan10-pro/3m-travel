@@ -23,7 +23,7 @@
   <details class="pgroup" data-key="{{ s.poster_id }}" open>
     <summary class="pgroup-head">
       {% if s.poster_id %}
-      <img class="pgroup-thumb" src="{{ url_for('poster_thumb', pid=s.poster_id) }}" alt="" loading="lazy" decoding="async" width="46" height="46">
+      <img class="pgroup-thumb" src="{{ url_for('poster_thumb', pid=s.poster_id, w=96) }}" alt="" loading="lazy" decoding="async" width="46" height="46">
       {% endif %}
       <span class="pgroup-title">{{ s.title }}</span>
       <span class="pgroup-count">{{ s.count|ar }} برنامج</span>

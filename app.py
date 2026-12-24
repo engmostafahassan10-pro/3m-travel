@@ -1364,13 +1364,13 @@ def _poster_dir() -> str:
     return POSTER_DIR
 
 
-def _make_thumb(src: str, dest: str) -> bool:
+def _make_thumb(src: str, dest: str, size: int = 700) -> bool:
     try:
         from PIL import Image
         im = Image.open(src)
         im = im.convert("RGB")
-        im.thumbnail((700, 700))
-        im.save(dest, "JPEG", quality=82)
+        im.thumbnail((size, size))
+        im.save(dest, "JPEG", quality=82 if size > 300 else 78)
         return True
     except Exception:
         return False
@@ -1463,6 +1463,14 @@ def poster_thumb(pid):
         path = os.path.join(_poster_dir(), r["filename"])
     if not os.path.exists(path):
         abort(404)
+    w = request.args.get("w", type=int) or 0
+    if w:
+        w = max(40, min(w, 400))
+        small = os.path.join(_poster_dir(), "small-%d-%s" % (w, os.path.basename(path)))
+        if not os.path.exists(small) and not _make_thumb(path, small, size=w):
+            return send_file(path, conditional=True)
+        if os.path.exists(small):
+            return send_file(small, conditional=True)
     return send_file(path, conditional=True)
 
 
