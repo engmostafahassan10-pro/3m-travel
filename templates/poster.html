@@ -80,7 +80,20 @@
   <div class="preview-box">
     <div class="card-title" style="margin-bottom:10px"><svg class="ic"><use href="#i-image"/></svg>المعاينة</div>
     {% if image_url %}
-      <img src="{{ image_url }}" alt="البوستر">
+      <div class="zoom-wrap">
+        <div class="zoom-toolbar">
+          <div class="zoom-ctl">
+            <button type="button" class="btn btn-ghost btn-sm" data-zoom="out" aria-label="تصغير">−</button>
+            <span class="zoom-label">100%</span>
+            <button type="button" class="btn btn-ghost btn-sm" data-zoom="in" aria-label="تكبير">+</button>
+            <button type="button" class="btn btn-ghost btn-sm" data-zoom="reset">إعادة الضبط</button>
+          </div>
+          <span class="muted small">زوّم بإصبعين أو بعجلة الماوس</span>
+        </div>
+        <div class="zoom-stage">
+          <img src="{{ image_url }}" alt="البوستر" draggable="false">
+        </div>
+      </div>
       <a class="btn btn-primary btn-block" style="margin-top:12px" href="{{ image_url }}" download>
         <svg class="ic"><use href="#i-download"/></svg>تحميل البوستر PNG
       </a>
@@ -104,4 +117,7 @@
     </div>
   </div>
 </div>
+<script src="{{ url_for('static', filename='viewer.js') }}"></script>
 {% endblock %}
+
+{% block viewport %}width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no{% endblock %}

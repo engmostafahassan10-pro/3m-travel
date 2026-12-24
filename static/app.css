@@ -454,3 +454,14 @@ tbody tr:hover td { background: #F8FBFF; }
   .viewer-acts .btn { padding: 6px 9px; font-size: 11.5px; }
   .viewer-stage { height: calc(100vh - 320px); min-height: 300px; }
 }
+
+/* ===== عارض زووم مشترك ===== */
+.zoom-wrap { position: relative; }
+.zoom-stage { position: relative; overflow: hidden; background: #0B1B2B; border-radius: 14px; height: min(68vh, 640px); min-height: 300px; touch-action: none; -webkit-user-select: none; user-select: none; cursor: grab; overscroll-behavior: contain; }
+.zoom-stage:active { cursor: grabbing; }
+.zoom-stage img { position: absolute; inset: 0; margin: auto; max-width: 100%; max-height: 100%; transform-origin: center center; will-change: transform; -webkit-user-drag: none; user-select: none; }
+.preview-box .zoom-stage { height: min(58vh, 520px); min-height: 260px; }
+.zoom-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.zoom-ctl { display: flex; align-items: center; gap: 6px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 4px 7px; }
+.zoom-ctl .zoom-label { min-width: 50px; text-align: center; font-weight: 700; color: var(--navy); font-size: 13px; }
+@media (max-width: 640px) { .zoom-stage { height: min(58vh, 480px); } }

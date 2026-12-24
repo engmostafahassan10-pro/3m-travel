@@ -6,154 +6,51 @@
   <a class="btn btn-ghost" href="{{ url_for('posters_page') }}"><svg class="ic"><use href="#i-gallery"/></svg>كل البوسترات</a>
 {% endblock %}
 
-{% block content %}
-<div class="viewer-toolbar">
-  <div class="viewer-zoom">
-    <button type="button" class="btn btn-ghost btn-sm" id="zoom-out" aria-label="تصغير">−</button>
-    <span class="zoom-label" id="zoom-label">100%</span>
-    <button type="button" class="btn btn-ghost btn-sm" id="zoom-in" aria-label="تكبير">+</button>
-    <button type="button" class="btn btn-ghost btn-sm" id="zoom-reset">إعادة الضبط</button>
-  </div>
-  <div class="viewer-acts">
-    <a class="btn btn-ghost btn-sm" href="{{ url_for('poster_download', pid=row.id) }}">
-      <svg class="ic ic-sm"><use href="#i-download"/></svg>تنزيل
-    </a>
-    <button type="button" class="btn btn-ghost btn-sm copy-link"
-            data-link="{{ url_for('client_poster_file', token=row.token, _external=True) }}">
-      <svg class="ic ic-sm"><use href="#i-doc"/></svg>نسخ اللينك
-    </button>
-    <form method="post" action="{{ url_for('poster_delete', pid=row.id) }}"
-          onsubmit="return confirm('حذف البوستر «{{ row.title }}» نهائي؟');">
-      <button class="btn btn-danger btn-sm" type="submit">
-        <svg class="ic ic-sm"><use href="#i-trash"/></svg>حذف
-      </button>
-    </form>
-  </div>
-</div>
+{% block viewport %}width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no{% endblock %}
 
-<div class="viewer-stage" id="stage">
-  <img id="viewer-img" src="{{ url_for('poster_file', pid=row.id) }}" alt="{{ row.title }}" draggable="false">
+{% block content %}
+<div class="zoom-wrap">
+  <div class="viewer-toolbar">
+    <div class="zoom-ctl">
+      <button type="button" class="btn btn-ghost btn-sm" data-zoom="out" aria-label="تصغير">−</button>
+      <span class="zoom-label">100%</span>
+      <button type="button" class="btn btn-ghost btn-sm" data-zoom="in" aria-label="تكبير">+</button>
+      <button type="button" class="btn btn-ghost btn-sm" data-zoom="reset">إعادة الضبط</button>
+    </div>
+    <div class="viewer-acts">
+      <a class="btn btn-ghost btn-sm" href="{{ url_for('poster_download', pid=row.id) }}">
+        <svg class="ic ic-sm"><use href="#i-download"/></svg>تنزيل
+      </a>
+      <button type="button" class="btn btn-ghost btn-sm copy-link"
+              data-link="{{ url_for('client_poster_file', token=row.token, _external=True) }}">
+        <svg class="ic ic-sm"><use href="#i-doc"/></svg>نسخ اللينك
+      </button>
+      <form method="post" action="{{ url_for('poster_delete', pid=row.id) }}"
+            onsubmit="return confirm('حذف البوستر «{{ row.title }}» نهائي؟');">
+        <button class="btn btn-danger btn-sm" type="submit">
+          <svg class="ic ic-sm"><use href="#i-trash"/></svg>حذف
+        </button>
+      </form>
+    </div>
+  </div>
+  <div class="zoom-stage">
+    <img src="{{ url_for('poster_file', pid=row.id) }}" alt="{{ row.title }}" draggable="false">
+  </div>
 </div>
 <div class="viewer-hint muted small">
-  زوّم بزرار + و−، أو بإصبعين على الموبايل، أو بعجلة الماوس. اسحب الصورة عشان تتنقل، ودوس مرتين عشان ترجع للحجم الأصلي.
+  زوّم بزرار + و−، أو بإصبعين على الصورة، أو بعجلة الماوس. اسحب الصورة عشان تتنقل، ودوس مرتين عشان ترجع للحجم الأصلي.
 </div>
 
+<script src="{{ url_for('static', filename='viewer.js') }}"></script>
 <script>
-(function () {
-  var stage = document.getElementById('stage');
-  var img = document.getElementById('viewer-img');
-  var label = document.getElementById('zoom-label');
-  var scale = 1, tx = 0, ty = 0, MIN = 1, MAX = 8;
-  var pointers = new Map();
-  var startDist = 0, startScale = 1, startMid = null, lastTap = 0, moved = false;
-
-  function apply() {
-    img.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + scale + ')';
-    label.textContent = Math.round(scale * 100) + '%';
-  }
-  function clampPan() {
-    var r = img.getBoundingClientRect();
-    var maxX = Math.max(0, (r.width - stage.clientWidth) / 2 + 40);
-    var maxY = Math.max(0, (r.height - stage.clientHeight) / 2 + 40);
-    tx = Math.max(-maxX, Math.min(maxX, tx));
-    ty = Math.max(-maxY, Math.min(maxY, ty));
-  }
-  function reset() { scale = 1; tx = 0; ty = 0; apply(); }
-  function zoomAt(factor, cx, cy) {
-    var next = Math.max(MIN, Math.min(MAX, scale * factor));
-    if (next === scale) return;
-    var rect = stage.getBoundingClientRect();
-    var px = cx - rect.left - rect.width / 2;
-    var py = cy - rect.top - rect.height / 2;
-    var k = next / scale;
-    tx = px - (px - tx) * k;
-    ty = py - (py - ty) * k;
-    scale = next;
-    clampPan();
-    apply();
-  }
-  function centerOf(points) {
-    var x = 0, y = 0;
-    points.forEach(function (p) { x += p.x; y += p.y; });
-    return { x: x / points.length, y: y / points.length };
-  }
-  function distOf(points) {
-    var a = points[0], b = points[1];
-    return Math.hypot(a.x - b.x, a.y - b.y);
-  }
-
-  document.getElementById('zoom-in').addEventListener('click', function () {
-    var r = stage.getBoundingClientRect();
-    zoomAt(1.5, r.left + r.width / 2, r.top + r.height / 2);
+document.querySelectorAll('.copy-link').forEach(function (b) {
+  b.addEventListener('click', function () {
+    var link = b.getAttribute('data-link');
+    var done = function () { var o = b.innerHTML; b.innerHTML = 'اتنسخ ✓'; setTimeout(function () { b.innerHTML = o; }, 1600); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(link).then(done, function () { window.prompt('انسخ اللينك:', link); });
+    } else { window.prompt('انسخ اللينك:', link); }
   });
-  document.getElementById('zoom-out').addEventListener('click', function () {
-    var r = stage.getBoundingClientRect();
-    zoomAt(1 / 1.5, r.left + r.width / 2, r.top + r.height / 2);
-  });
-  document.getElementById('zoom-reset').addEventListener('click', reset);
-
-  stage.addEventListener('wheel', function (e) {
-    e.preventDefault();
-    zoomAt(Math.exp(-e.deltaY * 0.0015), e.clientX, e.clientY);
-  }, { passive: false });
-
-  stage.addEventListener('pointerdown', function (e) {
-    stage.setPointerCapture(e.pointerId);
-    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    moved = false;
-    if (pointers.size === 2) {
-      var pts = Array.from(pointers.values());
-      startDist = distOf(pts);
-      startScale = scale;
-      startMid = centerOf(pts);
-    }
-  });
-
-  stage.addEventListener('pointermove', function (e) {
-    if (!pointers.has(e.pointerId)) return;
-    var prev = pointers.get(e.pointerId);
-    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (pointers.size === 1) {
-      tx += e.clientX - prev.x;
-      ty += e.clientY - prev.y;
-      moved = moved || Math.abs(e.clientX - prev.x) + Math.abs(e.clientY - prev.y) > 2;
-      clampPan();
-      apply();
-    } else if (pointers.size === 2) {
-      var pts = Array.from(pointers.values());
-      var d = distOf(pts);
-      var mid = centerOf(pts);
-      if (startDist > 0) {
-        var target = Math.max(MIN, Math.min(MAX, startScale * (d / startDist)));
-        var rect = stage.getBoundingClientRect();
-        var cx = mid.x - rect.left - rect.width / 2;
-        var cy = mid.y - rect.top - rect.height / 2;
-        var k = target / scale;
-        tx = cx - (cx - tx) * k;
-        ty = cy - (cy - ty) * k;
-        scale = target;
-        clampPan();
-        apply();
-      }
-      moved = true;
-    }
-  });
-
-  function endPointer(e) {
-    pointers.delete(e.pointerId);
-    if (pointers.size < 2) { startDist = 0; startMid = null; }
-    if (pointers.size === 0 && !moved) {
-      var now = Date.now();
-      if (now - lastTap < 320) { reset(); lastTap = 0; } else { lastTap = now; }
-    }
-  }
-  stage.addEventListener('pointerup', endPointer);
-  stage.addEventListener('pointercancel', endPointer);
-  stage.addEventListener('pointerleave', function (e) { if (pointers.has(e.pointerId)) endPointer(e); });
-  stage.addEventListener('dblclick', function (e) { e.preventDefault(); reset(); });
-
-  img.addEventListener('load', function () { apply(); });
-  apply();
-})();
+});
 </script>
 {% endblock %}
