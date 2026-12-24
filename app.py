@@ -1498,6 +1498,12 @@ def poster_thumb(pid):
     return send_file(path, conditional=True)
 
 
+@app.route("/client/thumb/<int:pid>")
+def client_thumb(pid):
+    """صورة مصغرة للبوستر على شاشة العميل — مسموحة من غير تسجيل دخول للمكتب."""
+    return poster_thumb(pid)
+
+
 @app.route("/posters/<int:pid>/download")
 def poster_download(pid):
     r = _poster_row(pid)
