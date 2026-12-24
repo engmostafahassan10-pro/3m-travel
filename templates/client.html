@@ -19,17 +19,17 @@
     </button>
   </div>
 
-  <div class="poster-grid">
+  <div class="plist">
   {% for s in sections %}
-    <a class="poster-card" href="{{ url_for('client_issue', pid=s.poster_id) }}">
+    <a class="plist-card" href="{{ url_for('client_issue', pid=s.poster_id) }}">
       {% if s.poster_id %}
-      <img class="poster-card-thumb" src="{{ url_for('poster_thumb', pid=s.poster_id, w=200) }}" alt="" loading="lazy" decoding="async" width="72" height="72">
+      <img class="plist-card-thumb" src="{{ url_for('poster_thumb', pid=s.poster_id, w=200) }}" alt="" loading="lazy" decoding="async" width="72" height="72">
       {% endif %}
-      <span class="poster-card-body">
-        <span class="poster-card-title">{{ s.title }}</span>
-        <span class="poster-card-count">{{ s.count|ar }} برنامج</span>
+      <span class="plist-card-body">
+        <span class="plist-card-title">{{ s.title }}</span>
+        <span class="plist-card-count">{{ s.count|ar }} برنامج</span>
       </span>
-      <span class="poster-card-go" aria-hidden="true">‹</span>
+      <span class="plist-card-go" aria-hidden="true">‹</span>
     </a>
   {% endfor %}
   </div>

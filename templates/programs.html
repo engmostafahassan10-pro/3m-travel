@@ -13,19 +13,19 @@
   <span>اختار البوستر عشان تشوف برامجه. البرنامج اللي حالته <b>متاح</b> بس هو اللي بيظهر في شاشة العميل.</span>
 </div>
 
-<div class="grid poster-grid">
+<div class="grid plist">
   {% for s in sections %}
-  <a class="poster-card" href="{{ url_for('programs_poster', pid=s.poster_id) }}">
+  <a class="plist-card" href="{{ url_for('programs_poster', pid=s.poster_id) }}">
     {% if s.poster_id %}
-    <img class="poster-card-thumb" src="{{ url_for('poster_thumb', pid=s.poster_id, w=200) }}" alt="" loading="lazy" decoding="async" width="72" height="72">
+    <img class="plist-card-thumb" src="{{ url_for('poster_thumb', pid=s.poster_id, w=200) }}" alt="" loading="lazy" decoding="async" width="72" height="72">
     {% else %}
-    <span class="poster-card-thumb poster-card-thumb-empty"><svg class="ic"><use href="#i-doc"/></svg></span>
+    <span class="plist-card-thumb plist-card-thumb-empty"><svg class="ic"><use href="#i-doc"/></svg></span>
     {% endif %}
-    <span class="poster-card-body">
-      <span class="poster-card-title">{{ s.title }}</span>
-      <span class="poster-card-count">{{ s.count }} برنامج</span>
+    <span class="plist-card-body">
+      <span class="plist-card-title">{{ s.title }}</span>
+      <span class="plist-card-count">{{ s.count }} برنامج</span>
     </span>
-    <span class="poster-card-go" aria-hidden="true">‹</span>
+    <span class="plist-card-go" aria-hidden="true">‹</span>
   </a>
   {% endfor %}
 </div>

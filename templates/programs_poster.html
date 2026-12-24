@@ -8,14 +8,14 @@
 {% endblock %}
 
 {% block content %}
-<div class="poster-head">
+<div class="plist-head">
   {% if poster %}
-  <a class="poster-head-thumb" href="{{ url_for('poster_view', pid=poster.id) }}" title="افتح البوستر بالحجم الكامل">
+  <a class="plist-head-thumb" href="{{ url_for('poster_view', pid=poster.id) }}" title="افتح البوستر بالحجم الكامل">
     <img src="{{ url_for('poster_thumb', pid=poster.id, w=200) }}" alt="" loading="lazy" decoding="async" width="64" height="64">
   </a>
   {% endif %}
-  <div class="poster-head-body">
-    <div class="poster-head-title">{{ title }}</div>
+  <div class="plist-head-body">
+    <div class="plist-head-title">{{ title }}</div>
     <div class="muted small">{{ rows|length }} برنامج · {{ available }} متاح للعملاء</div>
   </div>
   <a class="btn btn-ghost btn-sm" href="{{ url_for('programs') }}">رجوع</a>
