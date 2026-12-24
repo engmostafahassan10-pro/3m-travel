@@ -4,7 +4,7 @@
   "webDir": "www",
   "bundledWebRuntime": false,
   "server": {
-    "url": "https://threem-travel.onrender.com",
+    "url": "https://m3travel.pythonanywhere.com",
     "cleartext": false,
     "androidScheme": "https"
   },
