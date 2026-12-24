@@ -75,6 +75,19 @@ jobs:
           path: android-app/android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
 
+      - name: مسح أي ملف زيادة على نفس صفحة التحميل
+        if: success()
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release view v1.0.0 --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' |
+          while read -r n; do
+            [ -z "$n" ] && continue
+            [ "$n" = "app-debug.apk" ] && continue
+            echo "بيتمسح: $n"
+            gh release delete-asset v1.0.0 "$n" --repo "$GITHUB_REPOSITORY" --yes || true
+          done
+
       - name: نشر APK على نفس لينك التحميل الثابت
         if: success()
         uses: softprops/action-gh-release@v2
@@ -82,15 +95,17 @@ jobs:
           tag_name: v1.0.0
           name: "3M Travel"
           body: |
-            نسخ أندرويد من مكتب 3M للسياحة.
+            تطبيق أندرويد لمكتب 3M للسياحة.
 
-            - app-debug.apk: تطبيق المكتب (بيفتح لوحة المكتب).
-            - app-client.apk: تطبيق العميل (بيفتح شاشة البرامج والأسعار).
+            لما تفتحه بتختار:
+            - «صاحب الشركة»: دخول لوحة المكتب بالرقم السري.
+            - «عميل»: تسجيل العميل وبرامج العمرة والأسعار.
 
             طريقة التثبيت:
-            1. نزّل الملف اللي عايزه من تحت.
+            1. نزّل ملف app-debug.apk من تحت.
             2. افتحه على الموبايل، ولو ظهر تحذير اختار «السماح بالتثبيت من المصدر ده».
             3. افتح التطبيق.
           files: android-app/android/app/build/outputs/apk/debug/app-debug.apk
+          overwrite_files: true
           draft: false
           prerelease: false

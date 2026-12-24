@@ -998,6 +998,12 @@ def _client_cards(rows, st, wa):
     return cards
 
 
+@app.route("/app")
+def app_launcher():
+    """شاشة البداية في تطبيق الموبايل: صاحب الشركة ولا عميل."""
+    return render_template("app_launcher.html", st=settings())
+
+
 @app.route("/client")
 def client():
     st = settings()
@@ -1028,7 +1034,7 @@ def _office_guard():
     if not pin:
         return None
     ep = request.endpoint or ""
-    if (ep in ("static", "office_lock", "office_lock_reset")
+    if (ep in ("static", "office_lock", "office_lock_reset", "app_launcher")
             or ep.startswith("client") or session.get("office_ok")):
         return None
     return redirect(url_for("office_lock", next=request.path))

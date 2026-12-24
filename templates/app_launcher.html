@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{{ st.company_ar }} — اختار الدخول</title>
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/app-icon-512.png') }}">
+  <meta name="theme-color" content="#0B3C6B">
+  <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+</head>
+<body class="launch-page">
+  <main class="launch">
+    <img class="launch-logo" src="{{ url_for('static', filename='img/app-icon-512.png') }}" alt="3M">
+    <h1>{{ st.company_ar }}</h1>
+    <p class="launch-tag">الحج والعمرة | تأشيرات وإقامة وانتقالات ومرشدين</p>
+
+    <p class="launch-q">اختار الدخول</p>
+
+    <a class="choice choice-owner" href="{{ url_for('dashboard') }}">
+      <span class="choice-ic">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 3l7 3v5.5c0 4.2-2.9 7.6-7 9.5-4.1-1.9-7-5.3-7-9.5V6l7-3z"/>
+          <path d="M9.5 12.2l1.8 1.8 3.4-3.6"/>
+        </svg>
+      </span>
+      <span class="choice-txt">
+        <strong>صاحب الشركة</strong>
+        <small>دخول لوحة المكتب بالرقم السري</small>
+      </span>
+      <span class="choice-arrow">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+      </span>
+    </a>
+
+    <a class="choice choice-client" href="{{ url_for('client') }}">
+      <span class="choice-ic">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="8.2" r="3.6"/>
+          <path d="M4.8 20c.7-3.6 3.6-5.6 7.2-5.6s6.5 2 7.2 5.6"/>
+        </svg>
+      </span>
+      <span class="choice-txt">
+        <strong>عميل</strong>
+        <small>سجّل وشوف البرامج والأسعار</small>
+      </span>
+      <span class="choice-arrow">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>
+      </span>
+    </a>
+
+    <p class="launch-foot">{{ st.company_ar }}</p>
+  </main>
+
+  <style>
+    .launch-page {
+      margin: 0; min-height: 100vh; min-height: 100dvh;
+      display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(160deg, #15518C 0%, #0B3C6B 55%, #05243C 100%);
+      font-family: 'NotoAr', system-ui, -apple-system, 'Segoe UI', sans-serif;
+      padding: 28px 20px calc(24px + env(safe-area-inset-bottom));
+      -webkit-font-smoothing: antialiased;
+    }
+    .launch { width: 100%; max-width: 430px; text-align: center; }
+    .launch-logo {
+      width: 96px; height: 96px; border-radius: 24px; display: block; margin: 0 auto;
+      box-shadow: 0 24px 48px -24px rgba(0, 0, 0, .8);
+    }
+    .launch h1 { color: #fff; font-size: 23px; margin: 16px 0 6px; letter-spacing: 0; }
+    .launch-tag { color: rgba(255, 255, 255, .78); font-size: 13px; margin: 0; line-height: 1.8; }
+    .launch-q { color: rgba(255, 255, 255, .62); font-size: 12.5px; margin: 34px 0 12px; }
+
+    .choice {
+      display: flex; align-items: center; gap: 14px; text-align: right;
+      border-radius: 20px; padding: 16px 16px; margin-bottom: 12px;
+      transition: transform .15s ease, box-shadow .15s ease;
+    }
+    .choice:active { transform: scale(.985); }
+    .choice-ic {
+      width: 46px; height: 46px; border-radius: 14px; flex: 0 0 auto;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .choice-ic svg { width: 24px; height: 24px; fill: none; stroke: currentColor;
+      stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    .choice-txt { flex: 1 1 auto; display: flex; flex-direction: column; gap: 2px; }
+    .choice-txt strong { font-size: 17px; font-weight: 700; }
+    .choice-txt small { font-size: 12.5px; line-height: 1.6; }
+    .choice-arrow { flex: 0 0 auto; opacity: .55; }
+    .choice-arrow svg { width: 20px; height: 20px; fill: none; stroke: currentColor;
+      stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+    .choice-owner { background: rgba(255, 255, 255, .1); border: 1px solid rgba(255, 255, 255, .22); color: #fff; }
+    .choice-owner .choice-ic { background: rgba(255, 255, 255, .14); color: #fff; }
+    .choice-owner small { color: rgba(255, 255, 255, .72); }
+
+    .choice-client { background: #fff; color: var(--navy); box-shadow: 0 24px 45px -26px rgba(0, 0, 0, .8); }
+    .choice-client .choice-ic { background: var(--blue-soft); color: var(--blue); }
+    .choice-client small { color: var(--muted); }
+
+    .launch-foot { color: rgba(255, 255, 255, .45); font-size: 11.5px; margin: 26px 0 0; }
+
+    @media (min-height: 760px) {
+      .launch-logo { width: 104px; height: 104px; }
+      .launch-q { margin-top: 38px; }
+      .choice { padding: 19px 17px; margin-bottom: 14px; }
+    }
+  </style>
+</body>
+</html>
