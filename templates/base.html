@@ -190,13 +190,7 @@
   });
 })();
 </script>
-<script>
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', function () {
-      navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(function () {});
-    });
-  }
-</script>
+{# مكتب الإدارة من غير service worker — عشان تطبيق الأندرويد (WebView) يفضل شغال زي ما هو #}
 {% block scripts %}{% endblock %}
 </body>
 </html>
