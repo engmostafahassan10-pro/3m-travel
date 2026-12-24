@@ -49,7 +49,7 @@
     {% endif %}
   </div>
 </div>
-<script src="{{ url_for('static', filename='viewer.js') }}"></script>
+<script src="{{ url_for('static', filename='viewer.js') }}?v={{ asset_v }}"></script>
 {% endblock %}
 
 {% block viewport %}width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no{% endblock %}

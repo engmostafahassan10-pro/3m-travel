@@ -41,7 +41,7 @@
   زوّم بزرار + و−، أو بإصبعين على الصورة، أو بعجلة الماوس. اسحب الصورة عشان تتنقل، ودوس مرتين عشان ترجع للحجم الأصلي.
 </div>
 
-<script src="{{ url_for('static', filename='viewer.js') }}"></script>
+<script src="{{ url_for('static', filename='viewer.js') }}?v={{ asset_v }}"></script>
 <script>
 document.querySelectorAll('.copy-link').forEach(function (b) {
   b.addEventListener('click', function () {

@@ -32,6 +32,13 @@ OUT_DIR = os.path.join(BASE_DIR, "out")
 os.makedirs(OUT_DIR, exist_ok=True)
 
 app = Flask(__name__)
+
+ASSET_VERSION = "20261224-2"   # بيتغير مع كل نشر عشان الكاش يتبطل
+
+
+@app.context_processor
+def _inject_asset_version():
+    return {"asset_v": ASSET_VERSION}
 app.config["JSON_AS_ASCII"] = False
 
 
