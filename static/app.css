@@ -491,3 +491,23 @@ details.pgroup > .grid, details.pgroup > .cards, details.pgroup > .hint { margin
 @media print {
   details.pgroup > summary.pgroup-head::after { content: ""; }
 }
+
+/* ===== قايمة البوسترات + صفحة بوستر ===== */
+.poster-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.poster-card { display: flex; align-items: center; gap: 12px; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 12px; text-decoration: none; color: inherit; box-shadow: 0 1px 2px rgba(11,27,43,.04); }
+.poster-card:hover { border-color: var(--navy, #0B1B2B); }
+.poster-card-thumb { width: 72px; height: 72px; border-radius: 12px; object-fit: cover; flex: 0 0 auto; background: #eef2f7; }
+.poster-card-thumb-empty { display: flex; align-items: center; justify-content: center; color: #9aa7b6; }
+.poster-card-body { display: flex; flex-direction: column; gap: 6px; min-width: 0; flex: 1; }
+.poster-card-title { font-weight: 800; color: var(--navy, #0B1B2B); font-size: 14.5px; line-height: 1.4; }
+.poster-card-count { font-size: 11.5px; font-weight: 700; color: #fff; background: var(--navy, #0B1B2B); border-radius: 999px; padding: 3px 9px; align-self: flex-start; }
+.poster-card-go { color: #9aa7b6; font-size: 22px; line-height: 1; flex: 0 0 auto; }
+.poster-head { display: flex; align-items: center; gap: 12px; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 12px; margin-bottom: 16px; }
+.poster-head-thumb img { width: 64px; height: 64px; border-radius: 12px; object-fit: cover; display: block; }
+.poster-head-body { flex: 1; min-width: 0; }
+.poster-head-title { font-weight: 800; color: var(--navy, #0B1B2B); font-size: 15px; }
+@media (max-width: 640px) {
+  .poster-grid { grid-template-columns: 1fr; }
+  .poster-card-thumb { width: 60px; height: 60px; }
+  .poster-card-title { font-size: 13.5px; }
+}

@@ -4,7 +4,7 @@
 {% block content %}
   <div class="lead">
     <h2>برامج العمرة</h2>
-    <p>السعر للفرد في الغرفة · اختار البرنامج اللي يناسبك واضغط «احجز الآن»</p>
+    <p>اختار البوستر، وبعدها تشوف برامجه وأسعاره · السعر للفرد في الغرفة</p>
     {% if account %}
     <a class="lead-cta" href="{{ url_for('client_account') }}">
       <svg class="ic"><use href="#i-user"/></svg> حسابي وحجوزاتي
@@ -19,59 +19,20 @@
     </button>
   </div>
 
+  <div class="poster-grid">
   {% for s in sections %}
-  <details class="pgroup" data-key="{{ s.poster_id }}" open>
-    <summary class="pgroup-head">
+    <a class="poster-card" href="{{ url_for('client_issue', pid=s.poster_id) }}">
       {% if s.poster_id %}
-      <img class="pgroup-thumb" src="{{ url_for('poster_thumb', pid=s.poster_id, w=96) }}" alt="" loading="lazy" decoding="async" width="46" height="46">
+      <img class="poster-card-thumb" src="{{ url_for('poster_thumb', pid=s.poster_id, w=200) }}" alt="" loading="lazy" decoding="async" width="72" height="72">
       {% endif %}
-      <span class="pgroup-title">{{ s.title }}</span>
-      <span class="pgroup-count">{{ s.count|ar }} برنامج</span>
-    </summary>
-  <div class="cards">
-  {% for c in s.cards %}
-    {% set p = c.p %}
-    <article class="pcard">
-      <div class="phead">
-        <h3>{{ p.level }}</h3>
-        <span class="days">{{ p.days|ar }} يوم</span>
-      </div>
-
-      <div class="facts">
-        <div class="fact"><svg class="ic"><use href="#i-plane"/></svg><span><b>خط السير:</b> {{ p.itinerary }}</span></div>
-        <div class="fact"><svg class="ic"><use href="#i-calendar"/></svg><span><b>التواريخ:</b> {{ p.dates_text|ard }}</span></div>
-        <div class="fact"><svg class="ic"><use href="#i-pin"/></svg><span><b>مكة:</b> {{ p.makkah_hotel }}</span></div>
-        <div class="fact"><svg class="ic"><use href="#i-bed"/></svg><span><b>المدينة:</b> {{ p.madinah_hotel }}</span></div>
-      </div>
-
-      <div class="prices">
-        <div class="prices-title">سعر الفرد حسب الغرفة</div>
-        {% for pr in c.prices %}
-        <div class="prow {{ 'best' if pr.best }}">
-          <span class="occ">{{ pr.label }}<em>{{ pr.people }}</em></span>
-          <span class="val">{{ pr.value|ar }} <small>ج.م</small></span>
-          {% if pr.best %}<span class="tag">الأوفر</span>{% endif %}
-        </div>
-        {% endfor %}
-      </div>
-
-      <div class="acts">
-        {% if account %}
-        <a class="btn wa" href="{{ url_for('client_request') }}?program_id={{ p.id }}">
-          <svg class="ic"><use href="#i-plus"/></svg> اطلب الحجز
-        </a>
-        {% elif c.wa %}
-        <a class="btn wa" href="{{ c.wa }}" target="_blank" rel="noopener">
-          <svg class="ic"><use href="#i-wa"/></svg> احجز الآن
-        </a>
-        {% endif %}
-        <a class="btn call" href="{{ c.tel }}"><svg class="ic"><use href="#i-phone"/></svg> اتصل بينا</a>
-      </div>
-    </article>
+      <span class="poster-card-body">
+        <span class="poster-card-title">{{ s.title }}</span>
+        <span class="poster-card-count">{{ s.count|ar }} برنامج</span>
+      </span>
+      <span class="poster-card-go" aria-hidden="true">‹</span>
+    </a>
   {% endfor %}
   </div>
-  </details>
-  {% endfor %}
 
   <details class="terms">
     <summary>الشروط والمستندات المطلوبة</summary>
@@ -87,27 +48,4 @@
       </p>
     </div>
   </details>
-{% endblock %}
-
-{% block scripts %}
-<script>
-  // فتح الأقسام المفتوحة تلقائياً عند الطباعة
-  (function () {
-    var KEY = 'pgroup-open:';
-    document.querySelectorAll('details.pgroup').forEach(function (d) {
-      var k = KEY + (d.dataset.key || '');
-      try {
-        var v = localStorage.getItem(k);
-        if (v === '0') d.open = false;
-        if (v === '1') d.open = true;
-      } catch (e) {}
-      d.addEventListener('toggle', function () {
-        try { localStorage.setItem(k, d.open ? '1' : '0'); } catch (e) {}
-      });
-    });
-  })();
-  window.addEventListener('beforeprint', function () {
-    document.querySelectorAll('details').forEach(function (d) { d.open = true; });
-  });
-</script>
 {% endblock %}

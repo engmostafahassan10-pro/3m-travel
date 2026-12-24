@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }} — البرامج{% endblock %}
+{% block h1 %}{{ title }}{% endblock %}
+{% block sub %}{{ rows|length }} برنامج في البوستر ده{% endblock %}
+{% block actions %}
+  <a class="btn btn-ghost" href="{{ url_for('programs') }}"><svg class="ic"><use href="#i-layers"/></svg>كل البوسترات</a>
+  <a class="btn btn-primary" href="{{ url_for('program_form') }}"><svg class="ic"><use href="#i-plus"/></svg>إضافة برنامج</a>
+{% endblock %}
+
+{% block content %}
+<div class="poster-head">
+  {% if poster %}
+  <a class="poster-head-thumb" href="{{ url_for('poster_view', pid=poster.id) }}" title="افتح البوستر بالحجم الكامل">
+    <img src="{{ url_for('poster_thumb', pid=poster.id, w=200) }}" alt="" loading="lazy" decoding="async" width="64" height="64">
+  </a>
+  {% endif %}
+  <div class="poster-head-body">
+    <div class="poster-head-title">{{ title }}</div>
+    <div class="muted small">{{ rows|length }} برنامج · {{ available }} متاح للعملاء</div>
+  </div>
+  <a class="btn btn-ghost btn-sm" href="{{ url_for('programs') }}">رجوع</a>
+</div>
+
+{% if rows %}
+<div class="grid cards">
+  {% for p in rows %}
+  {% include '_program_card.html' %}
+  {% endfor %}
+</div>
+{% else %}
+<div class="hint"><span>مفيش برامج خاصة بالبوستر ده لوحده — برامجه موجودة في الأقسام التانية.</span></div>
+{% endif %}
+{% endblock %}

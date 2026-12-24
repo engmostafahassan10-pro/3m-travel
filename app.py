@@ -33,7 +33,7 @@ os.makedirs(OUT_DIR, exist_ok=True)
 
 app = Flask(__name__)
 
-ASSET_VERSION = "20261224-4"   # بيتغير مع كل نشر عشان الكاش يتبطل
+ASSET_VERSION = "20261224-5"   # بيتغير مع كل نشر عشان الكاش يتبطل
 
 
 @app.context_processor
@@ -169,14 +169,6 @@ def _programs(status=None):
     return get_conn().execute(q, params).fetchall()
 
 
-SECTION_ORDER = [
-    "الإصدار السابع — رحلات رمضان",
-    "تحديث الإصدار السابع — رمضان المعظم",
-    "الإصدار السادس — شعبان / رمضان",
-    "تحديث الإصدار السادس — شعبان / رمضان",
-    "الإصدار السادس — يناير",
-    "الإصدار الثامن — مارس / شوال",
-]
 NO_POSTER = "برامج من غير بوستر"
 
 
@@ -187,24 +179,16 @@ def _posters():
 def _program_sections(status=None):
     """البرامج مقسومة على البوسترات: كل برنامج في قسم واحد بس."""
     rows = _programs(status)
-    posters = _posters()
-    titles = {p["id"]: (p["title"] or "").strip() for p in posters}
+    posters = _posters()          # بترتيب معرض البوسترات
+    known = {p["id"] for p in posters}
     groups = {}
     for r in rows:
-        pid = r["poster_id"] if r["poster_id"] in titles else None
+        pid = r["poster_id"] if r["poster_id"] in known else None
         groups.setdefault(pid, []).append(r)
     sections = []
-    used = set()
-    for title in SECTION_ORDER:
-        for pid, t in titles.items():
-            if pid not in used and t == title:
-                used.add(pid)
-                sections.append({"poster_id": pid, "title": t,
-                                 "rows": groups.pop(pid, [])})
-    for pid in sorted([p for p in titles if p not in used]):
-        used.add(pid)
-        sections.append({"poster_id": pid, "title": titles[pid],
-                         "rows": groups.pop(pid, [])})
+    for p in posters:
+        sections.append({"poster_id": p["id"], "title": (p["title"] or "").strip(),
+                         "rows": groups.pop(p["id"], [])})
     if None in groups:
         sections.append({"poster_id": 0, "title": NO_POSTER, "rows": groups.pop(None)})
     for s in sections:
@@ -517,6 +501,18 @@ def programs():
     }
     return render_template("programs.html", rows=rows, issues=issues, counts=counts,
                            sections=_program_sections(), active="programs")
+
+
+@app.route("/programs/poster/<int:pid>")
+def programs_poster(pid):
+    poster = _poster_row(pid) if pid else None
+    if pid and not poster:
+        abort(404)
+    rows = [r for r in _programs() if (r["poster_id"] or 0) == pid]
+    available = sum(1 for r in rows if r["status"] == "متاح")
+    return render_template("programs_poster.html", poster=poster,
+                           title=(poster["title"] if poster else NO_POSTER),
+                           rows=rows, available=available, active="programs")
 
 
 @app.route("/programs/new", methods=["GET", "POST"])
@@ -930,11 +926,7 @@ def settings_page():
 
 
 # ------------------------------------------------------------------ شاشة العميل
-@app.route("/client")
-def client():
-    st = settings()
-    rows = _programs(status="متاح")
-    wa = wa_number(st.get("phone1"))
+def _client_cards(rows, st, wa):
     cards = []
     for p in rows:
         prices = [
@@ -955,17 +947,27 @@ def client():
             "wa": ("https://wa.me/" + wa + "?text=" + quote(msg)) if wa else "",
             "tel": ("tel:+" + wa) if wa else "tel:" + str(st.get("phone1") or ""),
         })
-    issues = []
-    for p in rows:
-        if p["issue"] not in issues:
-            issues.append(p["issue"])
-    by_id = {c["p"]["id"]: c for c in cards}
-    sections = []
-    for s in _program_sections(status="متاح"):
-        sections.append({"poster_id": s["poster_id"], "title": s["title"],
-                         "count": s["count"],
-                         "cards": [by_id[r["id"]] for r in s["rows"] if r["id"] in by_id]})
-    return render_template("client.html", cards=cards, sections=sections, issues=issues,
+    return cards
+
+
+@app.route("/client")
+def client():
+    st = settings()
+    wa = wa_number(st.get("phone1"))
+    sections = [s for s in _program_sections(status="متاح") if s["count"]]
+    return render_template("client.html", sections=sections, settings=st, wa=wa, active="client")
+
+
+@app.route("/client/issue/<int:pid>")
+def client_issue(pid):
+    st = settings()
+    wa = wa_number(st.get("phone1"))
+    poster = _poster_row(pid) if pid else None
+    if pid and not poster:
+        abort(404)
+    rows = [r for r in _programs(status="متاح") if (r["poster_id"] or 0) == pid]
+    return render_template("client_poster.html", cards=_client_cards(rows, st, wa),
+                           poster=poster, title=(poster["title"] if poster else NO_POSTER),
                            settings=st, wa=wa, active="client")
 
 
@@ -1493,6 +1495,11 @@ def poster_delete(pid):
         flash("البوستر مش موجود", "err")
         return redirect(url_for("posters_page"))
     conn = get_conn()
+    used = conn.execute("SELECT COUNT(*) c FROM programs WHERE poster_id=?",
+                        (pid,)).fetchone()["c"]
+    if used:
+        flash("مش هينفع نحذف البوستر ده — عليه %d برنامج. انقلهم لبوستر تاني من «تعديل البرنامج» وبعدين احذفه." % used, "err")
+        return redirect(url_for("posters_page"))
     with conn:
         conn.execute("DELETE FROM posters WHERE id=?", (pid,))
     for name in (r["filename"], r["thumb"]):

@@ -1,8 +1,7 @@
 {% extends 'base.html' %}
-{% from '_macros.html' import money %}
 {% block title %}البرامج والأسعار{% endblock %}
 {% block h1 %}البرامج والأسعار{% endblock %}
-{% block sub %}{{ rows|length }} برنامج · {{ counts.available }} متاح للعملاء · {{ counts.full }} اكتمل العدد · {{ counts.ended }} منتهي{% endblock %}
+{% block sub %}{{ rows|length }} برنامج في {{ sections|length }} بوستر · {{ counts.available }} متاح للعملاء · {{ counts.full }} اكتمل العدد · {{ counts.ended }} منتهي{% endblock %}
 {% block actions %}
   <a class="btn btn-ghost" href="{{ url_for('client') }}" target="_blank"><svg class="ic"><use href="#i-monitor"/></svg>شاشة العميل</a>
   <a class="btn btn-primary" href="{{ url_for('program_form') }}"><svg class="ic"><use href="#i-plus"/></svg>إضافة برنامج</a>
@@ -11,83 +10,23 @@
 {% block content %}
 <div class="hint">
   <svg class="ic"><use href="#i-doc"/></svg>
-  <span>البرنامج اللي حالته <b>متاح</b> بس هو اللي بيظهر في شاشة العميل. لو حطيته <b>اكتمل العدد</b> أو <b>منتهي</b> بيختفي من شاشة العميل ويفضل عندك في القايمة والتقارير والحجوزات القديمة.</span>
+  <span>اختار البوستر عشان تشوف برامجه. البرنامج اللي حالته <b>متاح</b> بس هو اللي بيظهر في شاشة العميل.</span>
 </div>
 
-{% for s in sections %}
-<details class="pgroup" data-key="{{ s.poster_id }}" open>
-  <summary class="pgroup-head">
+<div class="grid poster-grid">
+  {% for s in sections %}
+  <a class="poster-card" href="{{ url_for('programs_poster', pid=s.poster_id) }}">
     {% if s.poster_id %}
-    <img class="pgroup-thumb" src="{{ url_for('poster_thumb', pid=s.poster_id, w=96) }}" alt="" loading="lazy" decoding="async" width="46" height="46">
+    <img class="poster-card-thumb" src="{{ url_for('poster_thumb', pid=s.poster_id, w=200) }}" alt="" loading="lazy" decoding="async" width="72" height="72">
+    {% else %}
+    <span class="poster-card-thumb poster-card-thumb-empty"><svg class="ic"><use href="#i-doc"/></svg></span>
     {% endif %}
-    <span class="pgroup-title">{{ s.title }}</span>
-    <span class="pgroup-count">{{ s.count }} برنامج</span>
-  </summary>
-  {% if s.rows %}
-<div class="grid cards">
-  {% for p in s.rows %}
-  {% set st = p.status or 'متاح' %}
-  <div class="program-card {{ 'is-off' if st != 'متاح' }}">
-    <div class="pc-head">
-      <div>
-        <div class="pc-level">{{ p.level }}</div>
-        <div class="muted small">{{ p.issue }}</div>
-      </div>
-      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:6px">
-        <span class="pc-days">{{ p.days }} يوم</span>
-        <span class="pill {{ 'pill-ok' if st == 'متاح' else ('pill-full' if st == 'اكتمل العدد' else 'pill-off') }}">{{ st }}</span>
-      </div>
-    </div>
-    <div class="pc-body">
-      <div class="pc-line"><svg class="ic"><use href="#i-plane"/></svg><span>{{ p.itinerary }}</span></div>
-      <div class="pc-line"><svg class="ic"><use href="#i-calendar"/></svg><span>{{ p.dates_text }}</span></div>
-      <div class="pc-line"><svg class="ic"><use href="#i-pin"/></svg><span>مكة: {{ p.makkah_hotel }}</span></div>
-      <div class="pc-line"><svg class="ic"><use href="#i-bed"/></svg><span>المدينة: {{ p.madinah_hotel }}</span></div>
-      <div class="pc-prices">
-        <div class="pc-price"><div class="t">ثنائي</div><div class="p">{{ money(p.price_double) }}</div></div>
-        <div class="pc-price"><div class="t">ثلاثي</div><div class="p">{{ money(p.price_triple) }}</div></div>
-        <div class="pc-price"><div class="t">رباعي</div><div class="p">{{ money(p.price_quad) }}</div></div>
-      </div>
-
-      <form method="post" action="{{ url_for('program_status', pid=p.id) }}" class="seg" title="غيّر حالة البرنامج">
-        {% for s in ['متاح', 'اكتمل العدد', 'منتهي'] %}
-        <button type="submit" name="status" value="{{ s }}" class="{{ 'on' if st == s }}">{{ s }}</button>
-        {% endfor %}
-      </form>
-
-      <div style="display:flex;gap:8px;margin-top:8px">
-        <a class="btn btn-ghost btn-sm" style="flex:1" href="{{ url_for('program_form', pid=p.id) }}"><svg class="ic ic-sm"><use href="#i-edit"/></svg>تعديل البرنامج</a>
-        <form method="post" action="{{ url_for('program_delete', pid=p.id) }}"
-              onsubmit="return confirm('حذف البرنامج نهائيًا؟\nلو عليه حجوزات مش هيتحذف، هيتحول لـ«منتهي» وبياناته تفضل محفوظة.')">
-          <button class="btn btn-danger btn-sm" type="submit" title="حذف"><svg class="ic ic-sm"><use href="#i-trash"/></svg></button>
-        </form>
-      </div>
-    </div>
-  </div>
+    <span class="poster-card-body">
+      <span class="poster-card-title">{{ s.title }}</span>
+      <span class="poster-card-count">{{ s.count }} برنامج</span>
+    </span>
+    <span class="poster-card-go" aria-hidden="true">‹</span>
+  </a>
   {% endfor %}
 </div>
-  {% else %}
-  <div class="hint"><span>مفيش برامج خاصة بالبوستر ده لوحده — برامجه موجودة في الأقسام التانية.</span></div>
-  {% endif %}
-</details>
-{% endfor %}
-{% endblock %}
-
-{% block scripts %}
-<script>
-(function () {
-  var KEY = 'pgroup-open:';
-  document.querySelectorAll('details.pgroup').forEach(function (d) {
-    var k = KEY + (d.dataset.key || '');
-    try {
-      var v = localStorage.getItem(k);
-      if (v === '0') d.open = false;
-      if (v === '1') d.open = true;
-    } catch (e) {}
-    d.addEventListener('toggle', function () {
-      try { localStorage.setItem(k, d.open ? '1' : '0'); } catch (e) {}
-    });
-  });
-})();
-</script>
 {% endblock %}

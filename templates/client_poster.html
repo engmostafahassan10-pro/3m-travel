@@ -1,0 +1,44 @@
+{% extends 'client_base.html' %}
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+  <div class="lead">
+    <h2>{{ title }}</h2>
+    <p>{{ cards|length|ar }} برنامج · السعر للفرد في الغرفة · اختار البرنامج اللي يناسبك واضغط «احجز الآن»</p>
+    <a class="lead-cta" href="{{ url_for('client') }}">
+      <svg class="ic"><use href="#i-out"/></svg> كل البوسترات
+    </a>
+    <button class="print no-print" onclick="window.print()">
+      <svg class="ic"><use href="#i-print"/></svg> طباعة / حفظ PDF
+    </button>
+  </div>
+
+  <div class="cards">
+  {% for c in cards %}
+  {% include '_client_card.html' %}
+  {% endfor %}
+  </div>
+
+  <details class="terms">
+    <summary>الشروط والمستندات المطلوبة</summary>
+    <div class="terms-body">
+      <ul>
+        <li>مقدم الحجز <b>٦٠٪</b> من قيمة البرنامج، والباقي قبل السفر.</li>
+        <li>جواز سفر صالح لمدة سنة على الأقل.</li>
+        <li>عدد <b>٢</b> صورة بخلفية بيضاء.</li>
+        <li>تصريح سفر لمن في سن التجنيد أو من يُطلب منه ذلك.</li>
+      </ul>
+      <p class="note">
+        الطفل بدون سرير (من ٢ إلى ١٢ سنة) ٤٤٬٠٠٠ ج.م · الرضيع أقل من سنتين ٢٥٬٠٠٠ ج.م · تذكرة الطيران ٢٥٬٠٠٠ ج.م
+      </p>
+    </div>
+  </details>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  window.addEventListener('beforeprint', function () {
+    document.querySelectorAll('details').forEach(function (d) { d.open = true; });
+  });
+</script>
+{% endblock %}

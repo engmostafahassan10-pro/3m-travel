@@ -1,0 +1,38 @@
+    {% set p = c.p %}
+    <article class="pcard">
+      <div class="phead">
+        <h3>{{ p.level }}</h3>
+        <span class="days">{{ p.days|ar }} يوم</span>
+      </div>
+
+      <div class="facts">
+        <div class="fact"><svg class="ic"><use href="#i-plane"/></svg><span><b>خط السير:</b> {{ p.itinerary }}</span></div>
+        <div class="fact"><svg class="ic"><use href="#i-calendar"/></svg><span><b>التواريخ:</b> {{ p.dates_text|ard }}</span></div>
+        <div class="fact"><svg class="ic"><use href="#i-pin"/></svg><span><b>مكة:</b> {{ p.makkah_hotel }}</span></div>
+        <div class="fact"><svg class="ic"><use href="#i-bed"/></svg><span><b>المدينة:</b> {{ p.madinah_hotel }}</span></div>
+      </div>
+
+      <div class="prices">
+        <div class="prices-title">سعر الفرد حسب الغرفة</div>
+        {% for pr in c.prices %}
+        <div class="prow {{ 'best' if pr.best }}">
+          <span class="occ">{{ pr.label }}<em>{{ pr.people }}</em></span>
+          <span class="val">{{ pr.value|ar }} <small>ج.م</small></span>
+          {% if pr.best %}<span class="tag">الأوفر</span>{% endif %}
+        </div>
+        {% endfor %}
+      </div>
+
+      <div class="acts">
+        {% if account %}
+        <a class="btn wa" href="{{ url_for('client_request') }}?program_id={{ p.id }}">
+          <svg class="ic"><use href="#i-plus"/></svg> اطلب الحجز
+        </a>
+        {% elif c.wa %}
+        <a class="btn wa" href="{{ c.wa }}" target="_blank" rel="noopener">
+          <svg class="ic"><use href="#i-wa"/></svg> احجز الآن
+        </a>
+        {% endif %}
+        <a class="btn call" href="{{ c.tel }}"><svg class="ic"><use href="#i-phone"/></svg> اتصل بينا</a>
+      </div>
+    </article>
