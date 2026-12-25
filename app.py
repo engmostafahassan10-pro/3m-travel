@@ -7,12 +7,18 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import io
+import json
 import os
 import glob
 import secrets
+import shutil
+import sqlite3
+import tempfile
 import threading
 import time
 import webbrowser
+import zipfile
 from contextlib import closing
 from datetime import date, datetime, timedelta
 from urllib.parse import quote
@@ -33,7 +39,7 @@ os.makedirs(OUT_DIR, exist_ok=True)
 
 app = Flask(__name__)
 
-ASSET_VERSION = "20261224-10"   # بيتغير مع كل نشر عشان الكاش يتبطل
+ASSET_VERSION = "20261225-1"   # بيتغير مع كل نشر عشان الكاش يتبطل
 
 
 @app.context_processor
@@ -432,8 +438,16 @@ def dashboard():
         "requests": conn.execute(
             "SELECT COUNT(*) FROM booking_requests WHERE status='pending'").fetchone()[0],
     }
+    empty_marks = {
+        "accounts": conn.execute("SELECT COUNT(*) FROM accounts").fetchone()[0],
+        "payments": conn.execute("SELECT COUNT(*) FROM payments").fetchone()[0],
+    }
+    # قاعدة البيانات بتبان فاضية في حالتين: مفيش عملاء ولا برامج، أو مفيش أي بيانات حقيقية خالص
+    db_empty = (stats["customers"] == 0 and stats["programs"] == 0) or (
+        stats["customers"] == 0 and stats["bookings"] == 0
+        and empty_marks["accounts"] == 0 and empty_marks["payments"] == 0)
     return render_template("dashboard.html", stats=stats, recent=recent, due=due, pending=pending,
-                           lan=lan_url(),
+                           db_empty=db_empty, lan=lan_url(),
                            qr_ready=os.path.exists(os.path.join(BASE_DIR, "static", "img", "lan-qr.png")),
                            active="home")
 
@@ -987,6 +1001,95 @@ def settings_page():
         return redirect(url_for("settings_page"))
     return render_template("settings.html", st=st, active="settings",
                            new_code=session.pop("new_recovery_code", None))
+
+
+# ------------------------------------------------------- النسخة الاحتياطية
+BACKUP_TABLES = ("settings", "customers", "programs", "bookings", "payments",
+                 "accounts", "booking_requests", "posters")
+
+BACKUP_RESTORE_AR = """نسخة 3M للسياحة الاحتياطية: إزاي ترجّعها
+==================================================
+
+الملف ده فيه كل بيانات المكتب في يوم {day}:
+  - 3m.db              قاعدة البيانات كاملة (نفس ملف التطبيق بالظبط)
+  - 3m-data.json       نفس البيانات بصيغة مقروءة (نسخة احتياطية تانية)
+  - posters/           صور البوسترات اللي اترفعت
+  - logo/              شعار المكتب لو كان مرفوع
+  - restore-steps-AR.txt  الملف ده
+
+الخطوات (على PythonAnywhere):
+  1. نزّل الملف المضغوط ده واحفظه على جهازك أو على درايف.
+  2. فك الضغط عنه.
+  3. ادخل pythonanywhere.com بحسابك، وافتح تبويب Files.
+  4. روح لمجلد المشروع ثم مجلد data: المسار /home/m3travel/3m-travel/data — هتلاقي جواه ملف اسمه 3m.db.
+  5. ارفع ملف 3m.db اللي في النسخة فوق القديم بنفس الاسم (Upload / Overwrite).
+  6. لو كنت رفعت بوسترات جديدة، ارفع صور مجلد posters جوه مجلد data/posters بنفس الأسماء.
+  7. ارجع لتبويب Web واضغط Reload.
+  8. افتح التطبيق: لازم تلاقي العملاء والحجوزات والمدفوعات رجعوا زي يوم النسخة.
+
+ملاحظات مهمة:
+  - خد نسخة من ملف 3m.db الحالي قبل ما تستبدله، لو حبيت ترجع للوضع الحالي.
+  - النسخة فيها أرقام سرية وكلمات سر مشفّرة — متبعتهاش لأي حد وخليها في مكان أمين.
+  - 3m-data.json مش بيتقرأ في التطبيق لوحده، هو للقراءة والتأكد بس (تقدر تفتحه بأي محرر نصوص).
+"""
+
+
+def _backup_rows(conn, table: str) -> list:
+    try:
+        return [dict(r) for r in conn.execute(f"SELECT * FROM {table}").fetchall()]
+    except Exception:
+        return []
+
+
+@app.route("/settings/backup")
+def settings_backup():
+    """تنزيل نسخة احتياطية كاملة من بيانات المكتب في ملف واحد."""
+    conn = get_conn()
+    day = date.today().isoformat()
+    st = settings()
+    tmpdir = tempfile.mkdtemp(prefix="3m-backup-")
+    try:
+        snap = os.path.join(tmpdir, "3m.db")
+        dest = sqlite3.connect(snap)
+        with dest:
+            conn.backup(dest)
+        dest.close()
+
+        tables = {t: _backup_rows(conn, t) for t in BACKUP_TABLES}
+        payload = {
+            "app": "3M Travel",
+            "office": st.get("company_ar"),
+            "format": 1,
+            "created_at": datetime.now().isoformat(timespec="seconds"),
+            "counts": {t: len(rows) for t, rows in tables.items()},
+            "tables": tables,
+        }
+
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
+            z.write(snap, "3m.db")
+            z.writestr("3m-data.json", json.dumps(payload, ensure_ascii=False, indent=1))
+            z.writestr("restore-steps-AR.txt", BACKUP_RESTORE_AR.format(day=day))
+            folder = _poster_dir()
+            for row in tables.get("posters", []):
+                for name in (row.get("filename"), row.get("thumb")):
+                    if not name:
+                        continue
+                    path = os.path.join(folder, name)
+                    if os.path.exists(path):
+                        z.write(path, f"posters/{name}", compress_type=zipfile.ZIP_STORED)
+            logo = (st.get("logo_path") or "").strip()
+            if logo:
+                logo_path = os.path.join(BASE_DIR, logo)
+                if os.path.exists(logo_path):
+                    z.write(logo_path, "logo/" + os.path.basename(logo_path),
+                            compress_type=zipfile.ZIP_STORED)
+        buf.seek(0)
+        name = f"3m-backup-{day}.zip"
+        return send_file(buf, mimetype="application/zip", as_attachment=True,
+                         download_name=name, max_age=0)
+    finally:
+        shutil.rmtree(tmpdir, ignore_errors=True)
 
 
 # ------------------------------------------------------------------ شاشة العميل

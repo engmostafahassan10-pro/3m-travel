@@ -153,6 +153,30 @@
       </form>
     </div>
   </div>
+
+</div>
+
+<div class="card" style="margin-top:18px">
+  <div class="card-head"><div class="card-title"><svg class="ic"><use href="#i-download"/></svg>نسخة احتياطية من البيانات</div></div>
+  <div class="card-body">
+    <p style="margin:0 0 14px;font-size:13.5px;line-height:1.8;color:#3C5266">
+      زرار واحد ينزّل ملف مضغوط فيه كل حاجة: العملاء، الحجوزات، المدفوعات، البرامج،
+      البوسترات، والإعدادات. نزّله كل فترة واحفظه بره الاستضافة — لو الملف ضاع، البيانات بترجع فاضية.
+    </p>
+    <a class="btn btn-primary" href="{{ url_for('settings_backup') }}">
+      <svg class="ic"><use href="#i-download"/></svg>نزّل نسخة احتياطية
+    </a>
+    <div class="hint-box" style="margin-top:14px">
+      <b>الملف اللي هينزل (مثال: <span dir="ltr">3m-backup-2026-12-25.zip</span>) جواه:</b>
+      <div style="margin:8px 0 10px">
+        <div><b dir="ltr">3m.db</b>: قاعدة البيانات كاملة، وهي اللي بترجّع كل حاجة</div>
+        <div><b dir="ltr">3m-data.json</b>: نفس البيانات بصيغة مقروءة تتفتح بأي محرر نصوص</div>
+        <div><b dir="ltr">posters/</b>: صور البوسترات اللي اترفعت</div>
+        <div><b dir="ltr">restore-steps-AR.txt</b>: خطوات الاستعادة كاملة مكتوبة</div>
+      </div>
+      <b>للرجوع:</b> فك الضغط، وارفع <b dir="ltr">3m.db</b> مكان ملف قاعدة البيانات على الاستضافة، واضغط Reload من تبويب Web.
+    </div>
+  </div>
 </div>
 
 {% endblock %}

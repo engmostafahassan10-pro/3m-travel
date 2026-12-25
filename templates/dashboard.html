@@ -9,6 +9,24 @@
 {% endblock %}
 
 {% block content %}
+{% if db_empty %}
+<div class="db-warn" role="alert">
+  <div class="db-warn-head">
+    <svg class="ic" viewBox="0 0 24 24"><path d="M12 3.2 2.6 19.4h18.8L12 3.2z"/><path d="M12 9.6v4.6"/><path d="M12 17.1h.01"/></svg>
+    قاعدة البيانات فاضية: مفيش بيانات خالص
+  </div>
+  <p>
+    مفيش ولا عميل ولا حجز ولا دفعة مسجّلة في التطبيق. لو ده مش أول يوم ليك هنا،
+    يبقى البيانات ضاعت ومحتاج ترجّع آخر نسخة احتياطية من الإعدادات.
+  </p>
+  <div class="db-warn-actions">
+    <a class="btn btn-primary" href="{{ url_for('settings_page') }}">
+      <svg class="ic"><use href="#i-download"/></svg>افتح الإعدادات
+    </a>
+  </div>
+</div>
+{% endif %}
+
 {% if pending.accounts or pending.requests %}
 <div class="need-action">
   <div class="na-title"><svg class="ic"><use href="#i-clock"/></svg>محتاج مراجعتك</div>

@@ -522,3 +522,17 @@ details.pgroup > .grid, details.pgroup > .cards, details.pgroup > .hint { margin
 
 /* شاشات أوسع على اللاب */
 @media (min-width: 1400px) { .client-shell { max-width: 1240px; } }
+
+/* ---------- تنبيه قاعدة البيانات الفاضية ---------- */
+.db-warn {
+  background: #FDECEA; border: 1.5px solid #F1B4AB; border-radius: 16px;
+  padding: 16px 18px; margin-bottom: 18px; box-shadow: 0 1px 2px rgba(150, 50, 42, .08);
+}
+.db-warn-head {
+  display: flex; align-items: center; gap: 9px; font-weight: 800; font-size: 15.5px;
+  color: #8A2318; margin-bottom: 7px;
+}
+.db-warn-head .ic { width: 21px; height: 21px; }
+.db-warn p { margin: 0 0 13px; font-size: 13.5px; line-height: 1.75; color: #8A3128; }
+.db-warn-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.db-warn .btn-primary { background: linear-gradient(150deg, #D9422F, #A7291B); box-shadow: 0 12px 24px -14px rgba(169, 41, 27, .9); }
