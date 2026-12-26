@@ -29,6 +29,11 @@
        target="_blank" rel="noopener">
       <svg class="ic"><use href="#i-wa"/></svg> تابعنا على واتساب
     </a>
+    {% if settings.facebook_url %}
+    <a class="lead-cta fb-channel" href="{{ settings.facebook_url }}" target="_blank" rel="noopener">
+      <svg class="ic"><use href="#i-fb"/></svg> تابعنا على فيسبوك
+    </a>
+    {% endif %}
     <button id="installBtn" class="install-btn no-print" type="button" hidden>
       <svg class="ic"><use href="#i-plus"/></svg> أضف للشاشة الرئيسية
     </button>
@@ -74,6 +79,7 @@
     <div class="wa-qr-line">
       <strong>امسح الكود وتابع قناة المكتب</strong>
       <a href="https://whatsapp.com/channel/0029VbEcKN4KQuJOuPrqMh3t" target="_blank" rel="noopener">أو اضغط هنا</a>
+      {% if settings.facebook_url %}<a class="fb-line" href="{{ settings.facebook_url }}" target="_blank" rel="noopener"><svg class="ic"><use href="#i-fb"/></svg> أو تابعنا على فيسبوك</a>{% endif %}
     </div>
   </div>
 {% endblock %}

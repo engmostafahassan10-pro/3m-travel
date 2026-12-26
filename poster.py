@@ -307,25 +307,45 @@ def build_card(settings: dict, opts: dict, out_path: str) -> str:
     d.polygon([(W / 2 - 9, y + 7), (W / 2 + 11, y - 9), (W / 2 + 2, y + 2)], fill=BLUE)
 
     y += 56
-    box = [120, y, W - 120, y + 140]
-    d.rounded_rectangle(box, radius=26, fill=(255, 255, 255), outline=BLUE, width=3)
-    rtl.center(d, W / 2, y + 36, settings.get("contact_name", ""), "kufi_bold", 60, NAVY)
-
-    y = y + 140 + 44
-    for phone in [settings.get("phone1", ""), settings.get("phone2", "")]:
-        phone = (phone or "").strip()
-        if not phone:
-            continue
-        ph = [120, y, W - 120, y + 140]
-        d.rounded_rectangle(ph, radius=70, fill=(255, 255, 255), outline=BLUE, width=3)
-        icon = [W - 246, y + 18, W - 140, y + 122]
-        d.rounded_rectangle(icon, radius=18, fill=(27, 111, 204))
+    # كل اسم جنب رقمه: البطاقة بقت سطر لكل شخص بدل اسم واحد فوق الرقمين
+    people = [(settings.get("contact_name", ""), settings.get("phone1", "")),
+              (settings.get("contact_name2", ""), settings.get("phone2", ""))]
+    people = [(str(n or "").strip(), str(p or "").strip()) for n, p in people]
+    people = [(n, p) for n, p in people if p]
+    pill_h, gap = 190, 76
+    y = y + 38
+    for name, phone in people:
+        ph = [120, y, W - 120, y + pill_h]
+        d.rounded_rectangle(ph, radius=pill_h // 2, fill=(255, 255, 255), outline=BLUE, width=3)
+        icon_sz = 104
+        icon = [W - 120 - 40 - icon_sz, y + (pill_h - icon_sz) // 2,
+                W - 120 - 40, y + (pill_h - icon_sz) // 2 + icon_sz]
+        d.rounded_rectangle(icon, radius=18, fill=BLUE)
         d.text(((icon[0] + icon[2]) / 2, (icon[1] + icon[3]) / 2 - 2), "\u260E",
-               font=rtl.font("latin", 58), fill=WHITE, anchor="mm")
-        fnum = rtl.font("latin_bold", 70)
-        wn = d.textlength(phone, font=fnum)
-        d.text((W / 2 - 40 - wn / 2, y + 34), phone, font=fnum, fill=NAVY)
-        y += 172
+               font=rtl.font("latin", 50), fill=WHITE, anchor="mm")
+        fnum = rtl.font("latin_bold", 54)
+        num_w = d.textlength(phone, font=fnum)
+        name_w = rtl.width(name, "kufi_bold", 40) if name else 0
+        sep = 30 if name else 0
+        total = name_w + sep + num_w
+        left_in, right_in = 150, icon[0] - 26
+        room = right_in - left_in
+        if total > room:                      # أسماء طويلة: نصغّر لحد ما تدخل
+            k = room / total
+            fnum = rtl.font("latin_bold", max(34, int(54 * k)))
+            num_w = d.textlength(phone, font=fnum)
+            name_sz = max(28, int(40 * k))
+            name_w = rtl.width(name, "kufi_bold", name_sz) if name else 0
+            total = name_w + sep + num_w
+        else:
+            name_sz = 40
+        group_right = left_in + room / 2 + total / 2
+        if name:
+            rtl.line(d, group_right, y + (pill_h - name_sz - 14) / 2, name, "kufi_bold",
+                     name_sz, NAVY)
+        d.text((group_right - name_w - sep - num_w, y + (pill_h - 66) / 2), phone,
+               font=fnum, fill=NAVY)
+        y += pill_h + gap
 
     yb = H - 120
     d.line([(W / 2 - 250, yb), (W / 2 - 30, yb)], fill=BLUE, width=2)

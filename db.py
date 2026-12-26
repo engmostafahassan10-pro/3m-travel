@@ -135,6 +135,8 @@ DEFAULT_SETTINGS = {
     "company_en": "3M TRAVEL",
     "tagline": "الحج والعمرة | تأشيرات وإقامة وانتقالات ومرشدين",
     "contact_name": "حسن أبو الحسن",
+    "contact_name2": "م/مصطفى حسن",
+    "facebook_url": "https://www.facebook.com/share/1H7e8U5Vnn/",
     "phone1": "01008781918",
     "phone2": "01118052685",
     "address": "القاهرة - مصر",
