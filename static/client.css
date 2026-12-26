@@ -358,3 +358,18 @@ select.fi { appearance: none; background-image: none; }
 @media (min-width: 1560px) {
   .wrap { max-width: 1320px; }
 }
+
+/* ---------- زرار الرجوع ---------- */
+.top { position: relative; }
+.back-pill {
+  position: absolute; top: 12px; inset-inline-start: 12px;
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 15px; border-radius: 999px; font-size: 14px; font-weight: 700;
+  background: rgba(255, 255, 255, .17); border: 1px solid rgba(255, 255, 255, .32);
+  color: #fff; text-decoration: none; backdrop-filter: blur(4px); transition: .16s;
+}
+.back-pill:hover { background: rgba(255, 255, 255, .28); }
+.back-pill .ic { width: 17px; height: 17px; stroke-width: 2.3; }
+@media (max-width: 480px) {
+  .back-pill { padding: 7px 12px; font-size: 13px; }
+}

@@ -136,7 +136,7 @@ DEFAULT_SETTINGS = {
     "tagline": "الحج والعمرة | تأشيرات وإقامة وانتقالات ومرشدين",
     "contact_name": "حسن أبو الحسن",
     "phone1": "01008781918",
-    "phone2": "01110031959",
+    "phone2": "01118052685",
     "address": "القاهرة - مصر",
     "deposit_percent": "60",
     "price_child_no_bed": "44000",

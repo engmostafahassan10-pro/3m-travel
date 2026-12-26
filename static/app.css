@@ -536,3 +536,14 @@ details.pgroup > .grid, details.pgroup > .cards, details.pgroup > .hint { margin
 .db-warn p { margin: 0 0 13px; font-size: 13.5px; line-height: 1.75; color: #8A3128; }
 .db-warn-actions { display: flex; gap: 10px; flex-wrap: wrap; }
 .db-warn .btn-primary { background: linear-gradient(150deg, #D9422F, #A7291B); box-shadow: 0 12px 24px -14px rgba(169, 41, 27, .9); }
+
+/* ---------- زرار الرجوع في رأس الصفحة ---------- */
+.topbar-main { display: flex; align-items: flex-start; gap: 12px; min-width: 0; }
+.back-btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 42px; height: 42px; flex: 0 0 auto; border-radius: 13px;
+  background: #fff; border: 1px solid var(--line); color: var(--navy);
+  box-shadow: var(--shadow); transition: .16s;
+}
+.back-btn:hover { border-color: #C6D9EE; background: #F8FBFF; transform: translateY(-1px); }
+.back-btn .ic { width: 21px; height: 21px; stroke-width: 2.1; }

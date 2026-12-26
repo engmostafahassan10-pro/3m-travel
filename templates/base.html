@@ -90,9 +90,16 @@
 
   <main>
     <div class="topbar">
-      <div>
-        <h1>{% block h1 %}{% endblock %}</h1>
-        <p class="sub">{% block sub %}{% endblock %}</p>
+      <div class="topbar-main">
+        {% if request.endpoint != 'dashboard' %}
+        <a class="back-btn" href="{{ url_for('dashboard') }}" data-back aria-label="رجوع" title="رجوع">
+          <svg class="ic" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
+        </a>
+        {% endif %}
+        <div>
+          <h1>{% block h1 %}{% endblock %}</h1>
+          <p class="sub">{% block sub %}{% endblock %}</p>
+        </div>
       </div>
       <div class="topbar-actions">{% block actions %}{% endblock %}</div>
     </div>
@@ -187,6 +194,32 @@
       setTimeout(function () { form.dataset.busy = '0'; }, 12000);
     });
   });
+})();
+</script>
+
+<script>
+(function () {
+  var fallback = "{{ url_for('dashboard') }}";
+  var isHome = {{ 'true' if request.endpoint == 'dashboard' else 'false' }};
+  function goBack() {
+    if (history.length > 1) { history.back(); }
+    else { location.href = fallback; }
+  }
+  document.querySelectorAll('[data-back]').forEach(function (el) {
+    el.addEventListener('click', function (ev) { ev.preventDefault(); goBack(); });
+  });
+  // زرار الرجوع بتاع الأندرويد: بيوصل للصفحة من تطبيق الموبايل لو البلكن متسطّب
+  document.addEventListener('backbutton', function (ev) {
+    if (isHome) { return; }
+    if (ev && ev.preventDefault) { ev.preventDefault(); }
+    goBack();
+  }, false);
+  if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
+    window.Capacitor.Plugins.App.addListener('backButton', function () {
+      if (isHome) { window.Capacitor.Plugins.App.exitApp(); return; }
+      goBack();
+    });
+  }
 })();
 </script>
 {# مكتب الإدارة من غير service worker — عشان تطبيق الأندرويد (WebView) يفضل شغال زي ما هو #}

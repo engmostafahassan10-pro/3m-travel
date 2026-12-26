@@ -34,6 +34,11 @@
 </svg>
 
 <header class="top">
+  {% if request.endpoint != 'client' %}
+  <a class="back-pill" href="{{ url_for('client') }}" data-back aria-label="رجوع" title="رجوع">
+    <svg class="ic" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg><span>رجوع</span>
+  </a>
+  {% endif %}
   <img class="logo" src="{{ url_for('static', filename='img/app-icon-144.png') }}" alt="3M Travel" width="72" height="72">
   <h1>{{ settings.company_ar }}</h1>
   <p>{{ settings.tagline }}</p>
@@ -68,6 +73,7 @@
     <div>{{ settings.company_ar }}</div>
     <div class="foot-acts">
       <a href="tel:{{ settings.phone1 }}"><svg class="ic"><use href="#i-phone"/></svg>{{ settings.phone1 }}</a>
+      {% if settings.phone2 %}<a href="tel:{{ settings.phone2 }}"><svg class="ic"><use href="#i-phone"/></svg>{{ settings.phone2 }}</a>{% endif %}
       {% if wa %}<a class="wa" href="https://wa.me/{{ wa }}" target="_blank" rel="noopener"><svg class="ic"><use href="#i-wa"/></svg>واتساب</a>{% endif %}
     </div>
   </div>
@@ -79,5 +85,29 @@
   }
 </script>
 {% block scripts %}{% endblock %}
+<script>
+(function () {
+  var fallback = "{{ url_for('client') }}";
+  var isHome = {{ 'true' if request.endpoint == 'client' else 'false' }};
+  function goBack() {
+    if (history.length > 1) { history.back(); }
+    else { location.href = fallback; }
+  }
+  document.querySelectorAll('[data-back]').forEach(function (el) {
+    el.addEventListener('click', function (ev) { ev.preventDefault(); goBack(); });
+  });
+  document.addEventListener('backbutton', function (ev) {
+    if (isHome) { return; }
+    if (ev && ev.preventDefault) { ev.preventDefault(); }
+    goBack();
+  }, false);
+  if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App) {
+    window.Capacitor.Plugins.App.addListener('backButton', function () {
+      if (isHome) { window.Capacitor.Plugins.App.exitApp(); return; }
+      goBack();
+    });
+  }
+})();
+</script>
 </body>
 </html>
