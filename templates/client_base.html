@@ -74,7 +74,8 @@
     <div class="foot-acts">
       <a class="person" href="tel:{{ settings.phone1 }}"><svg class="ic"><use href="#i-phone"/></svg><span class="who">{{ settings.contact_name }}</span><span class="sep">·</span><span class="num">{{ settings.phone1 }}</span></a>
       {% if settings.phone2 %}<a class="person" href="tel:{{ settings.phone2 }}"><svg class="ic"><use href="#i-phone"/></svg><span class="who">{{ settings.contact_name2 }}</span><span class="sep">·</span><span class="num">{{ settings.phone2 }}</span></a>{% endif %}
-      {% if wa %}<a class="wa" href="https://wa.me/{{ wa }}" target="_blank" rel="noopener"><svg class="ic"><use href="#i-wa"/></svg>واتساب</a>{% endif %}
+      {% set chat_wa = wa2 or wa %}
+      {% if chat_wa %}<a class="wa" href="https://wa.me/{{ chat_wa }}" target="_blank" rel="noopener"><svg class="ic"><use href="#i-wa"/></svg>واتساب</a>{% endif %}
       {% if settings.facebook_url %}<a class="fb" href="{{ settings.facebook_url }}" target="_blank" rel="noopener"><svg class="ic"><use href="#i-fb"/></svg>فيسبوك</a>{% endif %}
     </div>
   </div>

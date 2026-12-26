@@ -39,7 +39,7 @@ os.makedirs(OUT_DIR, exist_ok=True)
 
 app = Flask(__name__)
 
-ASSET_VERSION = "20261226-3"   # بيتغير مع كل نشر عشان الكاش يتبطل
+ASSET_VERSION = "20261226-4"   # بيتغير مع كل نشر عشان الكاش يتبطل
 
 
 @app.context_processor
@@ -167,6 +167,7 @@ def inject_globals():
     return {
         "settings": st,
         "wa": wa_number(st.get("phone1")),
+        "wa2": wa_number(st.get("phone2")),
         "today": date.today().isoformat(),
         "money": pricing.money,
         "account": current_account(),

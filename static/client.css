@@ -336,6 +336,9 @@ select.fi { appearance: none; background-image: none; }
 /* قناة واتساب المكتب */
 .wa-channel { background:#25D366 !important; color:#fff !important; margin-top:8px; }
 .fb-channel { background:#1877F2 !important; color:#fff !important; margin-top:8px; }
+.qr-channel { text-align:center; margin-top:14px; }
+.qr-channel .lead-cta { margin-top:0; }
+@media print { .qr-channel { display:none; } }
 .wa-qr-line a .ic { width:16px; height:16px; vertical-align:-3px; }
 .wa-qr-line a.fb-line { color:#1877F2; }
 .wa-qr { display:flex; align-items:center; gap:12px; justify-content:center; flex-wrap:wrap;
