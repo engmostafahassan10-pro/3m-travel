@@ -111,7 +111,14 @@
           <p class="sub">{% block sub %}{% endblock %}</p>
         </div>
       </div>
-      <div class="topbar-actions">{% block actions %}{% endblock %}</div>
+      <div class="topbar-actions">
+        <form method="post" action="{{ url_for('office_exit') }}" style="margin:0">
+          <button class="btn lock-btn" type="submit" title="قفل المكتب والخروج لشاشة البداية">
+            <svg class="ic"><use href="#i-lock"/></svg><span>قفل المكتب</span>
+          </button>
+        </form>
+        {% block actions %}{% endblock %}
+      </div>
     </div>
 
     {% with messages = get_flashed_messages(with_categories=true) %}

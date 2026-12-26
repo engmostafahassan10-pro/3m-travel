@@ -161,14 +161,27 @@
 
 <div class="card" style="margin-top:18px">
   <div class="card-head"><div class="card-title"><svg class="ic"><use href="#i-download"/></svg>نسخة احتياطية من البيانات</div></div>
-  <div class="card-body">
+  <div class="card-body" id="backups">
     <p style="margin:0 0 14px;font-size:13.5px;line-height:1.8;color:#3C5266">
       زرار واحد ينزّل ملف مضغوط فيه كل حاجة: العملاء، الحجوزات، المدفوعات، البرامج،
-      البوسترات، والإعدادات. نزّله كل فترة واحفظه بره الاستضافة — لو الملف ضاع، البيانات بترجع فاضية.
+      البوسترات، والإعدادات. والتطبيق كمان بيحفظ نسخة لوحده على السيرفر كل يوم،
+      فمش محتاج تفتكر تعملها.
     </p>
-    <a class="btn btn-primary" href="{{ url_for('settings_backup') }}">
-      <svg class="ic"><use href="#i-download"/></svg>نزّل نسخة احتياطية
-    </a>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+      <a class="btn btn-primary" href="{{ url_for('settings_backup') }}">
+        <svg class="ic"><use href="#i-download"/></svg>نزّل نسخة احتياطية
+      </a>
+      <form method="post" action="{{ url_for('settings_backup_now') }}" style="margin:0">
+        <button class="btn btn-soft" type="submit">
+          <svg class="ic"><use href="#i-check"/></svg>احفظ نسخة على السيرفر دلوقتي
+        </button>
+      </form>
+    </div>
+    {% if data_empty %}
+    <p class="muted" style="margin:12px 0 0;font-size:12.5px">
+      لسه مفيش عملاء ولا حجوزات مسجّلة — النسخة هتكون فاضية لحد ما تبدأ تسجّل بيانات.
+    </p>
+    {% endif %}
     <div class="hint-box" style="margin-top:14px">
       <b>الملف اللي هينزل (مثال: <span dir="ltr">3m-backup-2026-12-25.zip</span>) جواه:</b>
       <div style="margin:8px 0 10px">
@@ -178,6 +191,38 @@
         <div><b dir="ltr">restore-steps-AR.txt</b>: خطوات الاستعادة كاملة مكتوبة</div>
       </div>
       <b>للرجوع:</b> فك الضغط، وارفع <b dir="ltr">3m.db</b> مكان ملف قاعدة البيانات على الاستضافة، واضغط Reload من تبويب Web.
+    </div>
+
+    <div style="margin-top:20px">
+      <b style="font-size:14px">نسخ محفوظة على السيرفر (تلقائية)</b>
+      <div class="muted" style="font-size:12.5px;line-height:1.8;margin:4px 0 10px">
+        التطبيق بيعمل نسخة لوحده كل يوم في مجلد <span dir="ltr">data/backups</span>
+        على الاستضافة، وآخر ١٤ نسخة بتتحفظ والأقدم بيتشال. تقدر تنزّل أي واحدة منهم من هنا.
+      </div>
+      {% if backups %}
+      <table>
+        <thead><tr><th>النسخة</th><th>التاريخ</th><th>الحجم</th><th></th></tr></thead>
+        <tbody>
+        {% for b in backups %}
+          <tr>
+            <td data-label="النسخة" dir="ltr" style="font-size:12.5px">{{ b.name }}</td>
+            <td class="muted" data-label="التاريخ">{{ b.when }}</td>
+            <td class="num" data-label="الحجم">{{ b.size_mb }} MB</td>
+            <td data-label="">
+              <a class="btn btn-ghost btn-sm" href="{{ url_for('settings_backup_file', name=b.name) }}">
+                <svg class="ic ic-sm"><use href="#i-download"/></svg>تنزيل
+              </a>
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div class="empty" style="padding:26px 10px">
+        <svg class="ic"><use href="#i-clock"/></svg>
+        <div>لسه مفيش نسخ محفوظة على السيرفر — أول نسخة بتتعمل تلقائي أول ما تفتح المكتب.</div>
+      </div>
+      {% endif %}
     </div>
   </div>
 </div>

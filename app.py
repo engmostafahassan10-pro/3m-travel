@@ -28,6 +28,7 @@ from functools import wraps
 from flask import (Flask, abort, flash, g, redirect, render_template, request, session,
                    send_file, send_from_directory, url_for)
 
+import backup as backupmod
 import db as dbm
 import pdf_docs
 import poster as postermod
@@ -39,7 +40,7 @@ os.makedirs(OUT_DIR, exist_ok=True)
 
 app = Flask(__name__)
 
-ASSET_VERSION = "20261226-8"   # بيتغير مع كل نشر عشان الكاش يتبطل
+ASSET_VERSION = "20261226-10"   # بيتغير مع كل نشر عشان الكاش يتبطل
 
 
 @app.context_processor
@@ -1003,97 +1004,47 @@ def settings_page():
         dbm.save_settings(conn, values)
         flash("تم حفظ الإعدادات", "ok")
         return redirect(url_for("settings_page"))
+    try:
+        empty = (conn.execute("SELECT COUNT(*) FROM customers").fetchone()[0] == 0
+                 and conn.execute("SELECT COUNT(*) FROM bookings").fetchone()[0] == 0)
+    except Exception:
+        empty = False
     return render_template("settings.html", st=st, active="settings",
+                           backups=backupmod.list_backups(dbm.DATA_DIR),
+                           data_empty=empty,
                            new_code=session.pop("new_recovery_code", None))
 
 
 # ------------------------------------------------------- النسخة الاحتياطية
-BACKUP_TABLES = ("settings", "customers", "programs", "bookings", "payments",
-                 "accounts", "booking_requests", "posters")
-
-BACKUP_RESTORE_AR = """نسخة 3M للسياحة الاحتياطية: إزاي ترجّعها
-==================================================
-
-الملف ده فيه كل بيانات المكتب في يوم {day}:
-  - 3m.db              قاعدة البيانات كاملة (نفس ملف التطبيق بالظبط)
-  - 3m-data.json       نفس البيانات بصيغة مقروءة (نسخة احتياطية تانية)
-  - posters/           صور البوسترات اللي اترفعت
-  - logo/              شعار المكتب لو كان مرفوع
-  - restore-steps-AR.txt  الملف ده
-
-الخطوات (على PythonAnywhere):
-  1. نزّل الملف المضغوط ده واحفظه على جهازك أو على درايف.
-  2. فك الضغط عنه.
-  3. ادخل pythonanywhere.com بحسابك، وافتح تبويب Files.
-  4. روح لمجلد المشروع ثم مجلد data: المسار /home/m3travel/3m-travel/data — هتلاقي جواه ملف اسمه 3m.db.
-  5. ارفع ملف 3m.db اللي في النسخة فوق القديم بنفس الاسم (Upload / Overwrite).
-  6. لو كنت رفعت بوسترات جديدة، ارفع صور مجلد posters جوه مجلد data/posters بنفس الأسماء.
-  7. ارجع لتبويب Web واضغط Reload.
-  8. افتح التطبيق: لازم تلاقي العملاء والحجوزات والمدفوعات رجعوا زي يوم النسخة.
-
-ملاحظات مهمة:
-  - خد نسخة من ملف 3m.db الحالي قبل ما تستبدله، لو حبيت ترجع للوضع الحالي.
-  - النسخة فيها أرقام سرية وكلمات سر مشفّرة — متبعتهاش لأي حد وخليها في مكان أمين.
-  - 3m-data.json مش بيتقرأ في التطبيق لوحده، هو للقراءة والتأكد بس (تقدر تفتحه بأي محرر نصوص).
-"""
-
-
-def _backup_rows(conn, table: str) -> list:
-    try:
-        return [dict(r) for r in conn.execute(f"SELECT * FROM {table}").fetchall()]
-    except Exception:
-        return []
-
-
 @app.route("/settings/backup")
 def settings_backup():
     """تنزيل نسخة احتياطية كاملة من بيانات المكتب في ملف واحد."""
-    conn = get_conn()
-    day = date.today().isoformat()
-    st = settings()
-    tmpdir = tempfile.mkdtemp(prefix="3m-backup-")
-    try:
-        snap = os.path.join(tmpdir, "3m.db")
-        dest = sqlite3.connect(snap)
-        with dest:
-            conn.backup(dest)
-        dest.close()
+    data = backupmod.build_zip(get_conn(), settings(), _poster_dir(), BASE_DIR)
+    name = f"3m-backup-{date.today().isoformat()}.zip"
+    return send_file(io.BytesIO(data), mimetype="application/zip", as_attachment=True,
+                     download_name=name, max_age=0)
 
-        tables = {t: _backup_rows(conn, t) for t in BACKUP_TABLES}
-        payload = {
-            "app": "3M Travel",
-            "office": st.get("company_ar"),
-            "format": 1,
-            "created_at": datetime.now().isoformat(timespec="seconds"),
-            "counts": {t: len(rows) for t, rows in tables.items()},
-            "tables": tables,
-        }
 
-        buf = io.BytesIO()
-        with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as z:
-            z.write(snap, "3m.db")
-            z.writestr("3m-data.json", json.dumps(payload, ensure_ascii=False, indent=1))
-            z.writestr("restore-steps-AR.txt", BACKUP_RESTORE_AR.format(day=day))
-            folder = _poster_dir()
-            for row in tables.get("posters", []):
-                for name in (row.get("filename"), row.get("thumb")):
-                    if not name:
-                        continue
-                    path = os.path.join(folder, name)
-                    if os.path.exists(path):
-                        z.write(path, f"posters/{name}", compress_type=zipfile.ZIP_STORED)
-            logo = (st.get("logo_path") or "").strip()
-            if logo:
-                logo_path = os.path.join(BASE_DIR, logo)
-                if os.path.exists(logo_path):
-                    z.write(logo_path, "logo/" + os.path.basename(logo_path),
-                            compress_type=zipfile.ZIP_STORED)
-        buf.seek(0)
-        name = f"3m-backup-{day}.zip"
-        return send_file(buf, mimetype="application/zip", as_attachment=True,
-                         download_name=name, max_age=0)
-    finally:
-        shutil.rmtree(tmpdir, ignore_errors=True)
+@app.route("/settings/backup-now", methods=["POST"])
+def settings_backup_now():
+    """نسخة محفوظة على السيرفر بضغطة، من غير تنزيل."""
+    name = backupmod.write_backup(get_conn(), settings(), _poster_dir(), BASE_DIR,
+                                  dbm.DATA_DIR)
+    flash(f"اتعملت نسخة احتياطية على السيرفر: {name}", "ok")
+    return redirect(url_for("settings_page") + "#backups")
+
+
+@app.route("/settings/backups/<path:name>")
+def settings_backup_file(name):
+    """تنزيل نسخة من النسخ المحفوظة على السيرفر."""
+    safe = os.path.basename(name)
+    if not safe.endswith(".zip"):
+        abort(404)
+    path = os.path.join(backupmod.backups_dir(dbm.DATA_DIR), safe)
+    if not os.path.isfile(path):
+        abort(404)
+    return send_file(path, mimetype="application/zip", as_attachment=True,
+                     download_name=safe, max_age=0)
 
 
 # ------------------------------------------------------------------ شاشة العميل
@@ -1209,6 +1160,49 @@ def _office_guard():
     return redirect(url_for("office_lock", next=request.path))
 
 
+# ------------------------------------------------- النسخة التلقائية في الخلفية
+# PythonAnywhere المجاني مبيعملش scheduled tasks، فالتطبيق نفسه بيشغّل نسخة
+# كل ~٢٠ ساعة من غير أي تدخل، ولو مفيش زوار خالص.
+_BACKUP_THREAD = {"started": False}
+
+
+def _backup_loop():
+    while True:
+        try:
+            with app.app_context():
+                backupmod.auto_backup_if_due(get_conn, settings, _poster_dir, BASE_DIR,
+                                             dbm.DATA_DIR)
+        except Exception:
+            pass
+        time.sleep(6 * 3600)
+
+
+def _start_backup_thread():
+    if _BACKUP_THREAD["started"]:
+        return
+    _BACKUP_THREAD["started"] = True
+    try:
+        threading.Thread(target=_backup_loop, name="3m-auto-backup", daemon=True).start()
+    except Exception:
+        _BACKUP_THREAD["started"] = False
+
+
+@app.before_request
+def _auto_backup_guard():
+    """نسخة احتياطية تلقائية على السيرفر كل ~٢٠ ساعة، من غير ما يفتح حد الإعدادات."""
+    ep = request.endpoint or ""
+    if (ep in ("static", "office_lock", "office_lock_reset", "app_launcher",
+               "admin_login", "wa_channel")
+            or ep.startswith("client")):
+        return None
+    try:
+        backupmod.auto_backup_if_due(get_conn, settings, _poster_dir, BASE_DIR,
+                                     dbm.DATA_DIR)
+    except Exception:
+        pass
+    return None
+
+
 @app.route("/office-lock", methods=["GET", "POST"])
 def office_lock():
     st = settings()
@@ -1261,6 +1255,16 @@ def office_lock_reset():
 def office_lock_out():
     session.pop("office_ok", None)
     return redirect(url_for("office_lock"))
+
+
+@app.route("/office-exit", methods=["POST"])
+def office_exit():
+    """قفل المكتب والخروج لشاشة البداية (عميل / صاحب الشركة)."""
+    session.pop("office_ok", None)
+    session.pop("admin_fails", None)
+    session.pop("new_recovery_code", None)
+    session.pop("rec_fails", None)
+    return redirect(url_for("app_launcher"))
 
 
 def _welcome_text(name: str, status: str) -> str:
@@ -1955,6 +1959,9 @@ def main():
     print("=" * 58)
     print_qr_terminal(url)
     app.run(host="0.0.0.0", port=port, debug=False, use_reloader=False)
+
+
+_start_backup_thread()
 
 
 if __name__ == "__main__":
