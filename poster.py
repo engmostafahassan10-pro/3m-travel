@@ -309,11 +309,12 @@ def build_card(settings: dict, opts: dict, out_path: str) -> str:
     y += 56
     # كل اسم جنب رقمه: البطاقة بقت سطر لكل شخص بدل اسم واحد فوق الرقمين
     people = [(settings.get("contact_name", ""), settings.get("phone1", "")),
+              (settings.get("contact_name", ""), settings.get("phone3", "")),
               (settings.get("contact_name2", ""), settings.get("phone2", ""))]
     people = [(str(n or "").strip(), str(p or "").strip()) for n, p in people]
     people = [(n, p) for n, p in people if p]
-    pill_h, gap = 190, 76
-    y = y + 38
+    pill_h, gap = 168, 56
+    y = y + 26
     for name, phone in people:
         ph = [120, y, W - 120, y + pill_h]
         d.rounded_rectangle(ph, radius=pill_h // 2, fill=(255, 255, 255), outline=BLUE, width=3)

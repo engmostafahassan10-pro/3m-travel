@@ -139,6 +139,7 @@ DEFAULT_SETTINGS = {
     "facebook_url": "https://www.facebook.com/share/1H7e8U5Vnn/",
     "phone1": "01008781918",
     "phone2": "01118052685",
+    "phone3": "01110031959",
     "address": "القاهرة - مصر",
     "deposit_percent": "60",
     "price_child_no_bed": "44000",

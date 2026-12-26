@@ -82,6 +82,7 @@
       <strong>{{ settings.company_ar }}</strong>
       <div class="sf-people">
         <a href="tel:{{ settings.phone1 }}"><svg class="ic"><use href="#i-phone"/></svg>{{ settings.contact_name }} · {{ settings.phone1 }}</a>
+        {% if settings.phone3 %}<a href="tel:{{ settings.phone3 }}"><svg class="ic"><use href="#i-phone"/></svg>{{ settings.contact_name }} · {{ settings.phone3 }}</a>{% endif %}
         {% if settings.phone2 %}<a href="tel:{{ settings.phone2 }}"><svg class="ic"><use href="#i-phone"/></svg>{{ settings.contact_name2 }} · {{ settings.phone2 }}</a>{% endif %}
       </div>
       {% if settings.facebook_url %}

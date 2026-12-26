@@ -39,7 +39,7 @@ os.makedirs(OUT_DIR, exist_ok=True)
 
 app = Flask(__name__)
 
-ASSET_VERSION = "20261226-4"   # بيتغير مع كل نشر عشان الكاش يتبطل
+ASSET_VERSION = "20261226-6"   # بيتغير مع كل نشر عشان الكاش يتبطل
 
 
 @app.context_processor
@@ -923,6 +923,7 @@ def card():
             "contact_name2": request.form.get("contact_name2", st.get("contact_name2")),
             "phone1": request.form.get("phone1", st.get("phone1")),
             "phone2": request.form.get("phone2", st.get("phone2")),
+            "phone3": request.form.get("phone3", st.get("phone3")),
         }
         temp = dict(st)
         temp.update(values)
@@ -972,7 +973,7 @@ def settings_page():
     st = settings()
     if request.method == "POST":
         keys = ["company_ar", "company_en", "tagline", "contact_name", "contact_name2",
-                "facebook_url", "phone1", "phone2",
+                "facebook_url", "phone1", "phone2", "phone3",
                 "address", "deposit_percent", "price_child_no_bed", "price_infant",
                 "visit_discount", "price_ticket", "sar_rate", "terms_include", "terms_docs",
                 "digits_style", "signup_mode", "office_pin"]
