@@ -936,6 +936,16 @@ def card():
     return render_template("card.html", image_url=image_url, active="poster")
 
 
+@app.route("/i18n.js")
+def i18n_js():
+    """قاموس الترجمة للواجهة (عربي -> إنجليزي) بيتقرأ من i18n.py."""
+    from i18n import EN as _EN
+    body = "window.M3_EN=" + json.dumps(_EN, ensure_ascii=False) + ";"
+    resp = app.response_class(body, mimetype="application/javascript")
+    resp.headers["Cache-Control"] = "no-cache"
+    return resp
+
+
 @app.route("/sw.js")
 def service_worker():
     resp = send_from_directory(os.path.join(BASE_DIR, "static"), "sw.js", mimetype="application/javascript")
@@ -1147,14 +1157,22 @@ def client_issue(pid):
 # ------------------------------------------------------------------ تسجيل ودخول العميل
 # ------------------------------------------------------------------ قفل المكتب (اختياري)
 @app.before_request
+def _lang_guard():
+    """لغة الواجهة: من ?lang= أو من الكوكي اللي بيحفظها زرار اللغة."""
+    import i18n as _i18n
+    _i18n.set_lang(request.args.get("lang") or request.cookies.get("m3_lang") or "ar")
+    return None
+
+
+@app.before_request
 def _office_guard():
     """لو فيه PIN للمكتب متظبط في الإعدادات، صفحات المكتب بتتقفل عليه."""
     pin = (settings().get("office_pin") or "").strip()
     if not pin:
         return None
     ep = request.endpoint or ""
-    if (ep in ("static", "office_lock", "office_lock_reset", "app_launcher", "admin_login",
-               "wa_channel")
+    if (ep in ("static", "i18n_js", "office_lock", "office_lock_reset", "app_launcher",
+               "admin_login", "wa_channel")
             or ep.startswith("client") or session.get("office_ok")):
         return None
     return redirect(url_for("office_lock", next=request.path))

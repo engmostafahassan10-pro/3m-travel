@@ -384,7 +384,7 @@ select.fi { appearance: none; background-image: none; }
 /* ---------- زرار الرجوع ---------- */
 .top { position: relative; }
 .back-pill {
-  position: absolute; top: 12px; inset-inline-start: 12px;
+  position: absolute; top: 12px; right: 12px;
   display: inline-flex; align-items: center; gap: 6px;
   padding: 8px 15px; border-radius: 999px; font-size: 14px; font-weight: 700;
   background: rgba(255, 255, 255, .17); border: 1px solid rgba(255, 255, 255, .32);
@@ -424,7 +424,7 @@ html[data-theme="dark"] .prow.best { background: #1B3A57; border-color: #2A6FB5;
 
 /* ===== أيقونات أعلى الشاشة (وضع + لغة) ===== */
 .client-tools {
-  position: absolute; top: 12px; inset-inline-end: 12px; display: flex; gap: 8px; z-index: 5;
+  position: absolute; top: 12px; left: 12px; display: flex; gap: 8px; z-index: 5;
 }
 .client-tools .icon-btn {
   width: 44px; height: 44px; border-radius: 13px; display: inline-flex; align-items: center;
@@ -447,3 +447,8 @@ html[data-theme="dark"] .btn.ghost { background: rgba(255,255,255,.10); color: #
 .lang-btn .lbl-ar { display: none; }
 html[lang="en"] .lang-btn .lbl-en { display: none; }
 html[lang="en"] .lang-btn .lbl-ar { display: inline; }
+
+/* اسم الشركة: عربي أو إنجليزي حسب اللغة */
+.only-en { display: none; }
+html[lang="en"] .only-ar { display: none !important; }
+html[lang="en"] .only-en { display: inline; }

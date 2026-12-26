@@ -1,113 +1,172 @@
 /* الوضع الليلي + اللغة (عربي/إنجليزي) — بيشتغل على واجهة المكتب وشاشة العميل */
 (function () {
   var root = document.documentElement;
-
-  var DICT = {
-    "nav.home": ["الرئيسية", "Home"],
-    "nav.bookings": ["الحجوزات", "Bookings"],
-    "nav.customers": ["العملاء", "Customers"],
-    "nav.accounts": ["حسابات العملاء", "Client accounts"],
-    "nav.requests": ["طلبات الحجز", "Booking requests"],
-    "nav.programs": ["البرامج والأسعار", "Programs"],
-    "nav.reports": ["التقارير", "Reports"],
-    "nav.posters": ["معرض البوسترات", "Posters"],
-    "nav.poster": ["بوستر الرحلات", "Trip poster"],
-    "nav.client": ["شاشة العميل", "Client screen"],
-    "nav.settings": ["الإعدادات", "Settings"],
-    "office.greeting": ["أهلاً يا ", "Welcome, "],
-    "office.sub": ["نظرة سريعة على شغل المكتب النهارده", "A quick look at the office today"],
-    "office.newBooking": ["حجز جديد", "New booking"],
-    "office.newPoster": ["بوستر جديد", "New poster"],
-    "office.lock": ["قفل المكتب", "Lock office"],
-    "office.report": ["التقرير", "Report"],
-    "office.stat.month": ["حجوزات الشهر", "This month"],
-    "office.stat.collected": ["إجمالي المقدمات المحصلة", "Collected"],
-    "office.stat.due": ["مستحقات عند العملاء", "Outstanding"],
-    "office.stat.customers": ["العملاء المسجلين", "Clients"],
-    "office.recent": ["آخر الحجوزات", "Recent bookings"],
-    "office.allBookings": ["كل الحجوزات", "All bookings"],
-    "office.unit.booking": ["حجز", "bookings"],
-    "office.unit.client": ["عميل", "clients"],
-    "office.dueSoon": ["مستحقات قربت تستحق", "Payments due soon"],
-    "office.noBookings": ["لسه مفيش حجوزات. ابدأ بأول حجز من زرار «حجز جديد».", "No bookings yet. Start with «New booking»."],
-    "office.noDue": ["مفيش مستحقات. تمام!", "Nothing due. All good!"],
-    "client.account": ["حسابي وحجوزاتي", "My account & bookings"],
-    "client.title": ["برامج العمرة", "Umrah programs"],
-    "client.lead": ["اختار البوستر، وبعدها تشوف برامجه وأسعاره · السعر للفرد في الغرفة", "Pick a poster, then see its programs and prices · price per person per room"],
-    "client.login": ["دخول", "Sign in"],
-    "client.register": ["تسجيل", "Sign up"],
-    "client.myBookings": ["سجل وشوف حجوزاتك", "Track your bookings"],
-    "client.waFollow": ["تابعنا على واتساب", "Follow us on WhatsApp"],
-    "client.fbFollow": ["تابعنا على فيسبوك", "Follow us on Facebook"],
-    "client.install": ["أضف للشاشة الرئيسية", "Add to home screen"],
-    "client.print": ["طباعة / حفظ PDF", "Print / save PDF"],
-    "client.terms": ["الشروط والمستندات المطلوبة", "Terms & required documents"],
-    "client.qrScan": ["امسح الكود وتابع قناة المكتب", "Scan the code to follow the office channel"],
-    "client.qrClick": ["أو اضغط هنا", "or tap here"],
-    "client.channel": ["قناة الواتس", "WhatsApp channel"],
-    "client.footerWa": ["واتساب", "WhatsApp"],
-    "client.footerFb": ["فيسبوك", "Facebook"],
-    "client.back": ["رجوع", "Back"],
-    "client.count": ["برنامج", "programs"]
+  var EN = window.M3_EN || {};
+  var ATTRS = ["placeholder", "title", "aria-label", "alt", "data-msg", "data-label"];
+  var MONTHS = {
+    "يناير": "January", "فبراير": "February", "مارس": "March", "أبريل": "April",
+    "مايو": "May", "يونيو": "June", "يوليو": "July", "أغسطس": "August",
+    "سبتمبر": "September", "أكتوبر": "October", "نوفمبر": "November", "ديسمبر": "December"
   };
+  var RULES = [
+    [/^أهلاً يا\s*(.*)$/, function (m) { return "Welcome, " + m[1]; }],
+    [/^أهلاً\s+(.+)$/, function (m) { return "Welcome, " + m[1]; }],
+    [/^([\u0660-\u0669]+)\s*برنامج$/, function (m) { return arDigits(m[1]) + " programs"; }],
+    [/^([\u0660-\u0669]+)\s*حجز$/, function (m) { return arDigits(m[1]) + " bookings"; }],
+    [/^(\d+)\s*برنامج$/, function (m) { return m[1] + (m[1] === "1" ? " program" : " programs"); }],
+    [/^(\d+)\s*حجز$/, function (m) { return m[1] + (m[1] === "1" ? " booking" : " bookings"); }],
+    [/^(\d+)\s*عميل$/, function (m) { return m[1] + (m[1] === "1" ? " client" : " clients"); }],
+    [/^اختار البرنامج والغرفة وعدد الأفراد — المكتب هيراجع الطلب ويتواصل معاك على (.+)\.$/,
+      function (m) { return "Choose the program, the room and the number of travellers — the office reviews the request and contacts you on " + m[1] + "."; }],
+    [/^لو في أي استفسار عن الحجز، كلّم المكتب على (\S+) وقول لهم كود الحجز (\S+)\.$/,
+      function (m) { return "If you have any question about the booking, call the office on " + m[1] + " and give them the booking code " + m[2] + "."; }],
+    [/^(\d+)\s*عميل مسجل$/, function (m) { return m[1] + " clients registered"; }],
+    [/^(\d+)\s*ك\.ب$/, function (m) { return m[1] + " KB"; }],
+    [/^(\d+)\s*يوم$/, function (m) { return m[1] + " days"; }],
+    [/^(\d+)\s*حجز — إجمالي ([\d,]+) ج\.م$/, function (m) { return m[1] + " bookings — total " + m[2] + " EGP"; }],
+    [/^حجوزات شهر (.+)$/, function (m) { return "Bookings · " + m[1].replace(/[ء-ي]+/g, function (w) { return MONTHS[w] || w; }); }],
+    [/^([\d,]+)\s*ج\.م$/, function (m) { return m[1] + " EGP"; }],
+    [/^([\u0660-\u0669\u066c,]+)\s*ج\.م$/, function (m) { return m[1] + " EGP"; }],
+    [/^(.*) · جواز (.+)$/, function (m) { return m[1] + " · Passport " + m[2]; }],
+    [/^حجز\s+(BK-\d+)$/, function (m) { return "Booking " + m[1]; }],
+    [/^طلب رقم (\d+) · (.*)$/, function (m) { return "Request no. " + m[1] + " · " + m[2]; }],
+    [/^·\s*جواز\s+(.*)$/, function (m) { return "· Passport " + m[1]; }],
+    [/^الطفل بدون سرير \(من ٢ إلى ١٢ سنة\) (.*) · الرضيع أقل من سنتين (.*) · تذكرة الطيران (.*)$/,
+      function (m) { return "Child without bed (2 to 12 years) " + m[1] + " · Infant under 2 " + m[2] + " · Flight ticket " + m[3]; }],
+    [/^(\d+)\s*برنامج في (\d+) بوستر · (\d+) متاح للعملاء · (\d+) اكتمل العدد · (\d+) منتهي$/,
+      function (m) { return m[1] + " programs across " + m[2] + " posters · " + m[3] + " available to clients · " + m[4] + " full · " + m[5] + " expired"; }],
+    [/^(\d+)\s*بوستر محفوظ · (.+)$/, function (m) { return m[1] + " posters saved · " + lookup(m[2]); }]
+  ];
+
+  var NORM = {};
+  for (var k0 in EN) { NORM[k0.replace(/\s+/g, " ").trim()] = EN[k0]; }
+
+  function arDigits(s) {
+    return String(s).replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); });
+  }
+
+  function lookup(key) {
+    if (EN[key]) return EN[key];
+    var nk = key.replace(/\s+/g, " ").trim();
+    if (NORM[nk]) return NORM[nk];
+    for (var i = 0; i < RULES.length; i++) {
+      var m = key.match(RULES[i][0]);
+      if (m) return RULES[i][1](m);
+    }
+    return key;
+  }
+
+  var UNITS = { "حجز": ["booking", "bookings"], "عميل": ["client", "clients"], "برنامج": ["program", "programs"] };
+
+  function unitText(node, key) {
+    var p = node.parentNode;
+    var holder = (p && p.parentElement) ? p.parentElement : p;
+    var txt = holder ? holder.textContent : "";
+    var m = txt.match(/\d+/);
+    var n = m ? parseInt(m[0], 10) : 0;
+    return UNITS[key][n === 1 ? 0 : 1];
+  }
+
+  var textOrig = new Map();   // عقد النص: النص العربي الأصلي
+  var attrOrig = new Map();   // العنصر: {attr: original}
+
+  function walk(node, apply) {
+    // النصوص
+    var tw = document.createTreeWalker(node, NodeFilter.SHOW_TEXT, null, false);
+    var n;
+    while ((n = tw.nextNode())) {
+      var p = n.parentNode;
+      if (!p || /^(SCRIPT|STYLE|NOSCRIPT)$/.test(p.nodeName)) continue;
+      if (!textOrig.has(n)) textOrig.set(n, n.nodeValue);
+      var orig = textOrig.get(n);
+      var key = orig.trim();
+      if (!key) continue;
+      var out = apply ? (UNITS[key] ? unitText(n, key) : lookup(key)) : key;
+      if (out !== key) n.nodeValue = orig.replace(key, out);
+      else if (!apply) n.nodeValue = orig;
+    }
+    // الخصائص
+    var els = node.querySelectorAll ? node.querySelectorAll("*") : [];
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      var store = attrOrig.get(el) || {};
+      for (var a = 0; a < ATTRS.length; a++) {
+        var at = ATTRS[a];
+        var v = el.getAttribute(at);
+        if (v === null) continue;
+        if (!(at in store)) { store[at] = v; attrOrig.set(el, store); }
+        var src = store[at];
+        var k = src.trim();
+        if (!k) continue;
+        var o = apply ? lookup(k) : k;
+        el.setAttribute(at, o === k ? src : o);
+      }
+      // أزرار فيها أيقونة + نص: بنترجم النص بس (اتعمل فوق)
+    }
+    if (node.title) {
+      if (!attrOrig.has(node)) attrOrig.set(node, {});
+    }
+  }
+
+  function applyTheme(theme) {
+    root.setAttribute("data-theme", theme);
+    try { localStorage.setItem("m3_theme", theme); } catch (e) {}
+    var btns = document.querySelectorAll("[data-theme-toggle]");
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].classList.toggle("is-dark", theme === "dark");
+      btns[i].setAttribute("aria-label", theme === "dark" ? "الوضع النهاري" : "الوضع الليلي");
+    }
+  }
 
   function applyLang(lang) {
     var en = lang === "en";
     root.lang = en ? "en" : "ar";
     root.dir = en ? "ltr" : "rtl";
-    var nodes = document.querySelectorAll("[data-i18n]");
-    for (var i = 0; i < nodes.length; i++) {
-      var pair = DICT[nodes[i].getAttribute("data-i18n")];
-      if (!pair) continue;
-      nodes[i].textContent = en ? pair[1] : pair[0];
+    try { localStorage.setItem("m3_lang", lang); } catch (e) {}
+    try { document.cookie = "m3_lang=" + lang + ";path=/;max-age=31536000;samesite=lax"; } catch (e) {}
+    walk(document.body, en);
+    if (en) {
+      document.title = lookup(document.title.trim());
     }
     var btns = document.querySelectorAll("[data-lang-toggle]");
-    for (var j = 0; j < btns.length; j++) btns[j].setAttribute("aria-label", en ? "التبديل للعربية" : "Switch to English");
-    var titles = document.querySelectorAll("[data-i18n-title]");
-    for (var k = 0; k < titles.length; k++) {
-      var p2 = DICT[titles[k].getAttribute("data-i18n-title")];
-      if (p2) titles[k].setAttribute("title", en ? p2[1] : p2[0]);
-    }
-  }
-
-  function applyTheme(theme) {
-    root.setAttribute("data-theme", theme === "dark" ? "dark" : "light");
-    var btns = document.querySelectorAll("[data-theme-toggle]");
     for (var i = 0; i < btns.length; i++) {
-      btns[i].setAttribute("aria-label", theme === "dark" ? "الوضع النهاري" : "الوضع الليلي");
-      btns[i].classList.toggle("is-dark", theme === "dark");
+      btns[i].setAttribute("aria-label", en ? "Switch to Arabic" : "Switch to English");
     }
   }
 
-  function get(k, dflt) {
-    try { return localStorage.getItem(k) || dflt; } catch (e) { return dflt; }
+  function param(name) {
+    var m = location.search.match(new RegExp("[?&]" + name + "=([^&]+)"));
+    return m ? decodeURIComponent(m[1]) : null;
   }
-  function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
 
-  // معاينة: يمكن تثبيت الحالة من الرابط ?theme=dark&lang=en
-  var qs = new URLSearchParams(location.search);
-  var theme = qs.get("theme") || get("m3_theme", "light");
-  var lang = qs.get("lang") || get("m3_lang", "ar");
+  function stored(key, fallback) {
+    try { return localStorage.getItem(key) || fallback; } catch (e) { return fallback; }
+  }
 
-  applyTheme(theme);
+  var theme = param("theme") || stored("m3_theme", "light");
+  var lang = param("lang") || stored("m3_lang", "ar");
+  applyTheme(theme);            // الوضع بيتطبق على طول قبل الرسم
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", function () { applyLang(lang); });
   } else {
     applyLang(lang);
   }
 
-  document.addEventListener("click", function (e) {
-    var t = e.target.closest("[data-theme-toggle]");
+  document.addEventListener("click", function (ev) {
+    var t = ev.target.closest ? ev.target.closest("[data-theme-toggle]") : null;
     if (t) {
-      e.preventDefault();
+      ev.preventDefault();
       var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
-      applyTheme(next); set("m3_theme", next); return;
+      applyTheme(next);
+      return;
     }
-    var l = e.target.closest("[data-lang-toggle]");
+    var l = ev.target.closest ? ev.target.closest("[data-lang-toggle]") : null;
     if (l) {
-      e.preventDefault();
-      var nl = root.lang === "en" ? "ar" : "en";
-      applyLang(nl); set("m3_lang", nl); return;
+      ev.preventDefault();
+      applyLang(root.lang === "en" ? "ar" : "en");
     }
-  });
+  }, false);
+
+  // نصوص جاهزة للاستخدام من السكربتات التانية
+  window.M3T = function (s) { return root.lang === "en" ? lookup(String(s)) : String(s); };
 })();

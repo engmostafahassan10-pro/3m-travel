@@ -628,3 +628,8 @@ html[lang="en"] .stat .label { padding-inline-start: 44px; min-height: 36px; dis
 .lang-btn .lbl-ar { display: none; }
 html[lang="en"] .lang-btn .lbl-en { display: none; }
 html[lang="en"] .lang-btn .lbl-ar { display: inline; }
+
+/* اسم الشركة: عربي أو إنجليزي حسب اللغة */
+.only-en { display: none; }
+html[lang="en"] .only-ar { display: none !important; }
+html[lang="en"] .only-en { display: inline; }

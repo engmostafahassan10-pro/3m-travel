@@ -7,11 +7,13 @@
   <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/app-icon-512.png') }}">
   <meta name="theme-color" content="#0B3C6B">
   <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+  <script src="{{ url_for('i18n_js') }}"></script>
+  <script src="{{ url_for('static', filename='theme.js') }}"></script>
 </head>
 <body class="launch-page">
   <main class="launch">
     <img class="launch-logo" id="launchLogo" src="{{ url_for('static', filename='img/app-icon-512.png') }}" alt="3M">
-    <h1>{{ st.company_ar }}</h1>
+    <h1><span class="only-ar">{{ st.company_ar }}</span><span class="only-en">{{ st.company_en }}</span></h1>
     <p class="launch-tag">الحج والعمرة | تأشيرات وإقامة وانتقالات ومرشدين</p>
 
     <p class="launch-q">اختار الدخول</p>

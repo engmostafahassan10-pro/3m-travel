@@ -12,6 +12,12 @@ from reportlab.pdfgen import canvas
 
 from arabic_text import FONT_FILE, RTL, fmt_money, tokenize
 
+import i18n as _i18n
+
+
+def T(txt):
+    return _i18n.t(txt)
+
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 FONT_DIR = os.path.join(BASE_DIR, "static", "fonts")
 
@@ -67,7 +73,7 @@ class Doc:
         register_fonts()
         self.settings = settings
         self.c = canvas.Canvas(path, pagesize=A4)
-        self.c.setTitle(f"{settings.get('company_ar', '3M')} - مستند")
+        self.c.setTitle(f"{settings.get('company_ar', '3M')} - {T('مستند')}")
         self.rtl = RTL(self.c)
         self.page = 1
         self.logo = self._logo_path()
@@ -79,6 +85,7 @@ class Doc:
 
     # ---------- أدوات ----------
     def text(self, x_right, y, txt, font, size, color=TEXT, align="right", width=0):
+        txt = T(txt)
         self.rtl.text(x_right, PAGE_H - y, txt, font, size, color, align, width)
 
     def center(self, cx, y, txt, font, size, color=TEXT):
@@ -101,6 +108,7 @@ class Doc:
 
     def paragraph(self, x_right, y, width, txt, size=8.2, leading=12.5, color=TEXT,
                   font=None, align="right"):
+        txt = T(txt)
         y2 = self.rtl.paragraph(x_right, PAGE_H - y, width, txt, font or F["ar"],
                                 size, leading, color, align)
         return PAGE_H - y2
@@ -152,7 +160,7 @@ class Doc:
                                       f"{s.get('phone1', '')} - {s.get('phone2', '')}",
                   F["ar_bold"], 8.4, NAVY)
         self.text(RIGHT, PAGE_H - 38, "شكراً لثقتكم في مكتب 3M للسياحة", F["ar"], 7.6, MUTED)
-        self.text_left(M, PAGE_H - 28, f"صفحة {self.page}", F["ar"], 7.6, MUTED)
+        self.text_left(M, PAGE_H - 28, f"{T('صفحة')} {self.page}", F["ar"], 7.6, MUTED)
 
     def new_page(self, title, subtitle=""):
         self.footer()
@@ -170,7 +178,7 @@ class Doc:
 def build_receipt(path: str, customer, program, booking, breakdown, settings) -> str:
     doc = Doc(path, settings)
     s, b, p = settings, booking, breakdown
-    y = doc.header("إيصال حجز", f"رقم: {b['code']}   |   {_d(b['booking_date'])}")
+    y = doc.header("إيصال حجز", f"{T('رقم:')} {b['code']}   |   {_d(b['booking_date'])}")
 
     # بيانات العميل
     doc.box(M, y, WIDTH, 64)
@@ -185,7 +193,7 @@ def build_receipt(path: str, customer, program, booking, breakdown, settings) ->
     doc.box(M, y, WIDTH, 88, fill=white)
     doc.text(RIGHT - 14, y + 18, "بيانات البرنامج", F["ar_bold"], 9.4, NAVY)
     doc.label_value(RIGHT - 14, y + 38,
-                    "البرنامج:", f"{program['issue']} - {program['level']} {program['days']} يوم", 10)
+                    "البرنامج:", f"{program['issue']} - {program['level']} {program['days']} {T('يوم')}", 10)
     doc.label_value(M + 300, y + 38, "نوع الغرفة:", p["occupancy_label"], 10)
     doc.label_value(RIGHT - 14, y + 54, "خط السير:", program["itinerary"] or "-", 9.2)
     doc.label_value(RIGHT - 14, y + 70, "التواريخ:", program["dates_text"] or "-", 9.2)
@@ -253,7 +261,7 @@ def build_receipt(path: str, customer, program, booking, breakdown, settings) ->
 
     doc.box(M, y, WIDTH - 184, box_h)
     x2 = M + WIDTH - 196
-    doc.label_value(x2, y + 20, f"المقدم المطلوب ({p['deposit_percent']}٪):",
+    doc.label_value(x2, y + 20, T("المقدم المطلوب") + f" {p['deposit_percent']}%:",
                     fmt_money(p["deposit_amount"]) + " ج.م", 8.8, MUTED, NAVY)
     doc.label_value(x2, y + 40, "المدفوع:", fmt_money(b["paid_amount"]) + " ج.م",
                     8.8, MUTED, GREEN)
@@ -303,7 +311,7 @@ CLAUSES = [
 def build_contract(path: str, customer, program, booking, breakdown, settings) -> str:
     doc = Doc(path, settings)
     s, b, p = settings, booking, breakdown
-    y = doc.header("عقد حجز عمرة", f"رقم: {b['code']}   |   {_d(b['booking_date'])}")
+    y = doc.header("عقد حجز عمرة", f"{T('رقم:')} {b['code']}   |   {_d(b['booking_date'])}")
 
     # الأطراف
     doc.box(M, y, WIDTH, 78, fill=SOFT)
@@ -328,14 +336,14 @@ def build_contract(path: str, customer, program, booking, breakdown, settings) -
     doc.text(RIGHT - 12, y + 15, "بيانات البرنامج والحساب", F["ar_bold"], 9.4, white)
     y += 22
     pairs = [
-        ("البرنامج", f"{program['issue']} - {program['level']} {program['days']} يوم"),
+        ("البرنامج", f"{program['issue']} - {program['level']} {program['days']} {T('يوم')}"),
         ("خط السير", program["itinerary"] or "-"),
         ("التواريخ", program["dates_text"] or "-"),
         ("فندق مكة", program["makkah_hotel"] or "-"),
         ("فندق المدينة", program["madinah_hotel"] or "-"),
-        ("الغرفة / الأفراد", f"{p['occupancy_label']} / {p['travelers']} فرد"),
+        ("الغرفة / الأفراد", f"{p['occupancy_label']} / {p['travelers']} {T('فرد')}"),
         ("الإجمالي", fmt_money(p["total"]) + " ج.م"),
-        (f"المقدم ({p['deposit_percent']}٪)", fmt_money(p["deposit_amount"]) + " ج.م"),
+        (T("المقدم") + f" {p['deposit_percent']}%", fmt_money(p["deposit_amount"]) + " ج.م"),
         ("المدفوع", fmt_money(b["paid_amount"]) + " ج.م"),
         ("المتبقي / الاستحقاق", f"{fmt_money(b['remaining'])} ج.م - {_d(b['due_date'])}"),
     ]
@@ -356,7 +364,7 @@ def build_contract(path: str, customer, program, booking, breakdown, settings) -
     for num, clause in enumerate(CLAUSES, start=1):
         need = 15 * len(doc.rtl.wrap(clause, F["ar"], 8.6, WIDTH - 26))
         if y + need > PAGE_H - 90:
-            y = doc.new_page("عقد حجز عمرة (تكملة)", f"رقم: {b['code']}")
+            y = doc.new_page("عقد حجز عمرة (تكملة)", f"{T('رقم:')} {b['code']}")
         doc.text(RIGHT, y, f"{num}-", F["ar_bold"], 8.6, NAVY)
         y = doc.paragraph(RIGHT - 22, y, WIDTH - 22, clause, 8.6, 13.5, TEXT)
         y += 4

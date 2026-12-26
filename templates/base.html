@@ -8,6 +8,7 @@
   <link rel="apple-touch-icon" href="{{ url_for('static', filename='img/app-icon-512.png') }}">
   <meta name="theme-color" content="#0B3C6B">
   <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}?v={{ asset_v }}">
+  <script src="{{ url_for('i18n_js') }}?v={{ asset_v }}"></script>
   <script src="{{ url_for('static', filename='theme.js') }}?v={{ asset_v }}"></script>
 </head>
 <body>
@@ -50,7 +51,7 @@
       <img src="{{ url_for('static', filename='img/app-icon-144.png') }}" alt="3M Travel" width="44" height="44">
       <div>
         <div class="brand-name">3M Travel</div>
-        <div class="brand-sub">{{ settings.company_ar }}</div>
+        <div class="brand-sub"><span class="only-ar">{{ settings.company_ar }}</span><span class="only-en">{{ settings.company_en }}</span></div>
       </div>
     </a>
 
@@ -82,7 +83,7 @@
     </nav>
 
     <div class="sidebar-foot">
-      <strong>{{ settings.company_ar }}</strong>
+      <strong><span class="only-ar">{{ settings.company_ar }}</span><span class="only-en">{{ settings.company_en }}</span></strong>
       <div class="sf-people">
         <a href="tel:{{ settings.phone1 }}"><svg class="ic"><use href="#i-phone"/></svg>{{ settings.contact_name }} · {{ settings.phone1 }}</a>
         {% if settings.phone3 %}<a href="tel:{{ settings.phone3 }}"><svg class="ic"><use href="#i-phone"/></svg>{{ settings.contact_name }} · {{ settings.phone3 }}</a>{% endif %}
@@ -182,12 +183,12 @@
   }
   function check(el) {
     var v = (el.value || '').trim();
-    if (el.required && !v) return el.dataset.msg || 'الحقل ده مطلوب';
+    if (el.required && !v) return el.dataset.msg || window.M3T('الحقل ده مطلوب');
     if (v && el.type === 'number') {
-      if (el.min !== '' && Number(v) < Number(el.min)) return 'أقل قيمة مسموحة ' + el.min;
-      if (el.max !== '' && Number(v) > Number(el.max)) return 'أكبر قيمة مسموحة ' + el.max;
+      if (el.min !== '' && Number(v) < Number(el.min)) return window.M3T('أقل قيمة مسموحة ') + el.min;
+      if (el.max !== '' && Number(v) > Number(el.max)) return window.M3T('أكبر قيمة مسموحة ') + el.max;
     }
-    if (v && el.dataset.kind === 'phone' && !/^[0-9+\s-]{7,}$/.test(v)) return 'اكتب رقم موبايل صحيح';
+    if (v && el.dataset.kind === 'phone' && !/^[0-9+\s-]{7,}$/.test(v)) return window.M3T('اكتب رقم موبايل صحيح');
     return '';
   }
   document.querySelectorAll('form').forEach(function (form) {
@@ -215,7 +216,7 @@
       if (btn && !btn.classList.contains('no-busy')) {
         btn.classList.add('busy');
         btn.dataset.label = btn.innerHTML;
-        btn.innerHTML = 'جارٍ الحفظ…';
+        btn.innerHTML = window.M3T('جارٍ الحفظ…');
       }
       setTimeout(function () { form.dataset.busy = '0'; }, 12000);
     });
