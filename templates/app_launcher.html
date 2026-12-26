@@ -57,8 +57,7 @@
       var logo = document.getElementById('launchLogo');
       var owner = document.getElementById('ownerCard');
       if (!logo || !owner) return;
-      // على الجهاز اللي اتفتح فيه صاحب الشركة قبل كده، بيفضل ظاهر
-      try { if (localStorage.getItem('m3_owner') === '1') { owner.hidden = false; } } catch (e) {}
+      // مفيش حفظ على الجهاز: زر «صاحب الشركة» بيفضل مخفي لحد ما يتعمل عليه ٥ ضغطات على اللوجو
       var taps = 0, timer = null;
       logo.addEventListener('click', function (e) {
         e.preventDefault();
@@ -69,7 +68,6 @@
           owner.hidden = false;
           taps = 0;
           if (timer) { clearTimeout(timer); timer = null; }
-          try { localStorage.setItem('m3_owner', '1'); } catch (err) {}
         }
       });
     })();

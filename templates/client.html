@@ -25,8 +25,8 @@
       <svg class="ic"><use href="#i-plus"/></svg> سجّل وشوف حجوزاتك
     </a>
     {% endif %}
-    <a class="lead-cta wa-channel" href="https://whatsapp.com/channel/0029VbEcKN4KQuJOuPrqMh3t"
-       target="_blank" rel="noopener">
+    <a class="lead-cta wa-channel js-channel" href="https://whatsapp.com/channel/0029VbEcKN4KQuJOuPrqMh3t"
+       data-desktop="{{ url_for('wa_channel') }}" target="_blank" rel="noopener">
       <svg class="ic"><use href="#i-wa"/></svg> تابعنا على واتساب
     </a>
     {% if settings.facebook_url %}
@@ -84,8 +84,8 @@
   </div>
 
   <div class="qr-channel no-print">
-    <a class="lead-cta wa-channel" href="https://whatsapp.com/channel/0029VbEcKN4KQuJOuPrqMh3t"
-       target="_blank" rel="noopener">
+    <a class="lead-cta wa-channel js-channel" href="https://whatsapp.com/channel/0029VbEcKN4KQuJOuPrqMh3t"
+       data-desktop="{{ url_for('wa_channel') }}" target="_blank" rel="noopener">
       <svg class="ic"><use href="#i-wa"/></svg> قناة الواتس
     </a>
   </div>

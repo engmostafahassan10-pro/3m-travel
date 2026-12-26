@@ -35,7 +35,11 @@
 </svg>
 
 <header class="top">
-  {% if request.endpoint != 'client' %}
+  {% if request.endpoint == 'client' %}
+  <a class="back-pill" href="{{ url_for('app_launcher') }}" aria-label="رجوع" title="رجوع">
+    <svg class="ic" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg><span>رجوع</span>
+  </a>
+  {% else %}
   <a class="back-pill" href="{{ url_for('client') }}" data-back aria-label="رجوع" title="رجوع">
     <svg class="ic" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg><span>رجوع</span>
   </a>
@@ -91,6 +95,17 @@
 </script>
 {% block scripts %}{% endblock %}
 <script>
+(function () {
+  // روابط قناة الواتس: على الموبايل تفتح واتساب مباشرة، وعلى اللاب توب تفتح صفحة القناة بالكود
+  var isMobile = /android|iphone|ipad|ipod|mobile|whatsapp/i.test(navigator.userAgent || '');
+  if (!isMobile) {
+    var links = document.querySelectorAll('a.js-channel[data-desktop]');
+    for (var i = 0; i < links.length; i++) {
+      links[i].href = links[i].getAttribute('data-desktop');
+      links[i].removeAttribute('target');
+    }
+  }
+})();
 (function () {
   var fallback = "{{ url_for('client') }}";
   var isHome = {{ 'true' if request.endpoint == 'client' else 'false' }};

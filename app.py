@@ -39,7 +39,7 @@ os.makedirs(OUT_DIR, exist_ok=True)
 
 app = Flask(__name__)
 
-ASSET_VERSION = "20261226-6"   # بيتغير مع كل نشر عشان الكاش يتبطل
+ASSET_VERSION = "20261226-8"   # بيتغير مع كل نشر عشان الكاش يتبطل
 
 
 @app.context_processor
@@ -1128,6 +1128,12 @@ def _admin_account(st):
     return email, pwd
 
 
+@app.route("/channel")
+def wa_channel():
+    """صفحة قناة الواتس: تفتح من المتصفح على اللاب توب بكود القناة، ومن الموبايل بزرار مباشر."""
+    return render_template("channel.html")
+
+
 @app.route("/app")
 def app_launcher():
     """شاشة البداية في تطبيق الموبايل: صاحب الشركة ولا عميل."""
@@ -1196,7 +1202,8 @@ def _office_guard():
     if not pin:
         return None
     ep = request.endpoint or ""
-    if (ep in ("static", "office_lock", "office_lock_reset", "app_launcher", "admin_login")
+    if (ep in ("static", "office_lock", "office_lock_reset", "app_launcher", "admin_login",
+               "wa_channel")
             or ep.startswith("client") or session.get("office_ok")):
         return None
     return redirect(url_for("office_lock", next=request.path))

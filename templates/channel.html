@@ -1,0 +1,20 @@
+{% extends 'client_base.html' %}
+{% block title %}قناة الواتس{% endblock %}
+
+{% block content %}
+  <div class="lead">
+    <h2>قناة الواتس</h2>
+    <p>تابع قناة المكتب على واتساب — البرامج والعروض الجديدة بتنزل عليها أول بأول</p>
+  </div>
+
+  <div class="chan">
+    <img src="{{ url_for('static', filename='img/whatsapp-channel-qr.png') }}?v={{ asset_v }}"
+         alt="كود قناة واتساب مكتب 3M" width="220" height="220" loading="eager" decoding="async">
+    <p class="chan-hint">لو بتفتح من الموبايل: اضغط الزر تحت.<br>ولو على اللاب توب: امسح الكود بكاميرا موبايلك.</p>
+    <a class="lead-cta wa-channel chan-btn" href="https://whatsapp.com/channel/0029VbEcKN4KQuJOuPrqMh3t"
+       target="_blank" rel="noopener">
+      <svg class="ic"><use href="#i-wa"/></svg> افتح القناة في واتساب
+    </a>
+    <p class="chan-note">واتساب بيفتح صفحة القناة في المتصفح، ومنها تتابعها بضغطة واحدة.</p>
+  </div>
+{% endblock %}
