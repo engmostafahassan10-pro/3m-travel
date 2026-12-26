@@ -14,32 +14,32 @@
   {% endif %}
 
   <div class="lead">
-    <h2>برامج العمرة</h2>
-    <p>اختار البوستر، وبعدها تشوف برامجه وأسعاره · السعر للفرد في الغرفة</p>
+    <h2 data-i18n="client.title">برامج العمرة</h2>
+    <p data-i18n="client.lead">اختار البوستر، وبعدها تشوف برامجه وأسعاره · السعر للفرد في الغرفة</p>
     {% if account %}
     <a class="lead-cta" href="{{ url_for('client_account') }}">
-      <svg class="ic"><use href="#i-user"/></svg> حسابي وحجوزاتي
+      <svg class="ic"><use href="#i-user"/></svg><span data-i18n="client.account">حسابي وحجوزاتي</span>
     </a>
     {% else %}
     <a class="lead-cta" href="{{ url_for('client_register') }}">
-      <svg class="ic"><use href="#i-plus"/></svg> سجّل وشوف حجوزاتك
+      <svg class="ic"><use href="#i-plus"/></svg><span data-i18n="client.myBookings">سجّل وشوف حجوزاتك</span>
     </a>
     {% endif %}
     <a class="lead-cta wa-channel js-channel" href="https://whatsapp.com/channel/0029VbEcKN4KQuJOuPrqMh3t"
        data-desktop="{{ url_for('wa_channel') }}" target="_blank" rel="noopener">
-      <svg class="ic"><use href="#i-wa"/></svg> تابعنا على واتساب
+      <svg class="ic"><use href="#i-wa"/></svg><span data-i18n="client.waFollow">تابعنا على واتساب</span>
     </a>
     {% if settings.facebook_url %}
     <a class="lead-cta fb-channel" href="{{ settings.facebook_url }}" target="_blank" rel="noopener">
-      <svg class="ic"><use href="#i-fb"/></svg> تابعنا على فيسبوك
+      <svg class="ic"><use href="#i-fb"/></svg><span data-i18n="client.fbFollow">تابعنا على فيسبوك</span>
     </a>
     {% endif %}
     <button id="installBtn" class="install-btn no-print" type="button" hidden>
-      <svg class="ic"><use href="#i-plus"/></svg> أضف للشاشة الرئيسية
+      <svg class="ic"><use href="#i-plus"/></svg><span data-i18n="client.install">أضف للشاشة الرئيسية</span>
     </button>
     <p id="iosInstall" class="ios-install no-print" hidden>على الآيفون: اضغط زر المشاركة ثم «إضافة إلى الشاشة الرئيسية».</p>
     <button class="print no-print" onclick="window.print()">
-      <svg class="ic"><use href="#i-print"/></svg> طباعة / حفظ PDF
+      <svg class="ic"><use href="#i-print"/></svg><span data-i18n="client.print">طباعة / حفظ PDF</span>
     </button>
   </div>
 
@@ -59,7 +59,7 @@
   </div>
 
   <details class="terms">
-    <summary>الشروط والمستندات المطلوبة</summary>
+    <summary data-i18n="client.terms">الشروط والمستندات المطلوبة</summary>
     <div class="terms-body">
       <ul>
         <li>مقدم الحجز <b>٦٠٪</b> من قيمة البرنامج، والباقي قبل السفر.</li>
@@ -86,7 +86,7 @@
   <div class="qr-channel no-print">
     <a class="lead-cta wa-channel js-channel" href="https://whatsapp.com/channel/0029VbEcKN4KQuJOuPrqMh3t"
        data-desktop="{{ url_for('wa_channel') }}" target="_blank" rel="noopener">
-      <svg class="ic"><use href="#i-wa"/></svg> قناة الواتس
+      <svg class="ic"><use href="#i-wa"/></svg><span data-i18n="client.channel">قناة الواتس</span>
     </a>
   </div>
 {# زر قناة الواتس بيتعرض تحت كود القناة #}

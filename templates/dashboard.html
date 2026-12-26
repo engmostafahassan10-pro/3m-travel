@@ -1,11 +1,11 @@
 {% extends 'base.html' %}
 {% from '_macros.html' import status_badge, money, initials %}
 {% block title %}الرئيسية{% endblock %}
-{% block h1 %}أهلاً يا {{ settings.contact_name }}{% endblock %}
-{% block sub %}نظرة سريعة على شغل المكتب النهارده{% endblock %}
+{% block h1 %}<span data-i18n="office.greeting">أهلاً يا </span>{{ settings.contact_name }}{% endblock %}
+{% block sub %}<span data-i18n="office.sub">نظرة سريعة على شغل المكتب النهارده</span>{% endblock %}
 {% block actions %}
-  <a class="btn btn-ghost" href="{{ url_for('poster') }}"><svg class="ic"><use href="#i-image"/></svg>بوستر جديد</a>
-  <a class="btn btn-primary" href="{{ url_for('booking_new') }}"><svg class="ic"><use href="#i-plus"/></svg>حجز جديد</a>
+  <a class="btn btn-ghost" href="{{ url_for('poster') }}"><svg class="ic"><use href="#i-image"/></svg><span data-i18n="office.newPoster">بوستر جديد</span></a>
+  <a class="btn btn-primary" href="{{ url_for('booking_new') }}"><svg class="ic"><use href="#i-plus"/></svg><span data-i18n="office.newBooking">حجز جديد</span></a>
 {% endblock %}
 
 {% block content %}
@@ -29,23 +29,23 @@
 
 <div class="grid stats">
   <div class="stat accent">
-    <div class="label">حجوزات الشهر</div>
-    <div class="value">{{ stats.month_count }} <small>حجز</small></div>
+    <div class="label"><span data-i18n="office.stat.month">حجوزات الشهر</span></div>
+    <div class="value">{{ stats.month_count }} <small data-i18n="office.unit.booking">حجز</small></div>
     <div class="chip"><svg class="ic"><use href="#i-calendar"/></svg></div>
   </div>
   <div class="stat">
-    <div class="label">إجمالي المقدمات المحصلة</div>
+    <div class="label"><span data-i18n="office.stat.collected">إجمالي المقدمات المحصلة</span></div>
     <div class="value">{{ money(stats.collected) }} <small>ج.م</small></div>
     <div class="chip"><svg class="ic"><use href="#i-wallet"/></svg></div>
   </div>
   <div class="stat red">
-    <div class="label">مستحقات عند العملاء</div>
+    <div class="label"><span data-i18n="office.stat.due">مستحقات عند العملاء</span></div>
     <div class="value">{{ money(stats.outstanding) }} <small>ج.م</small></div>
     <div class="chip"><svg class="ic"><use href="#i-receipt"/></svg></div>
   </div>
   <div class="stat">
-    <div class="label">العملاء المسجلين</div>
-    <div class="value">{{ stats.customers }} <small>عميل</small></div>
+    <div class="label"><span data-i18n="office.stat.customers">العملاء المسجلين</span></div>
+    <div class="value">{{ stats.customers }} <small data-i18n="office.unit.client">عميل</small></div>
     <div class="chip"><svg class="ic"><use href="#i-users"/></svg></div>
   </div>
 </div>
@@ -53,8 +53,8 @@
 <div class="grid two" style="margin-top:18px">
   <div class="card">
     <div class="card-head">
-      <div class="card-title"><svg class="ic"><use href="#i-calendar"/></svg>آخر الحجوزات</div>
-      <a class="btn btn-soft btn-sm" href="{{ url_for('bookings') }}">كل الحجوزات</a>
+      <div class="card-title"><svg class="ic"><use href="#i-calendar"/></svg><span data-i18n="office.recent">آخر الحجوزات</span></div>
+      <a class="btn btn-soft btn-sm" href="{{ url_for('bookings') }}"><span data-i18n="office.allBookings">كل الحجوزات</span></a>
     </div>
     <div class="card-body tight">
       {% if recent %}
@@ -80,7 +80,7 @@
       {% else %}
       <div class="empty">
         <svg class="ic"><use href="#i-calendar"/></svg>
-        <div>لسه مفيش حجوزات. ابدأ بأول حجز من زرار «حجز جديد».</div>
+        <div><span data-i18n="office.noBookings">لسه مفيش حجوزات. ابدأ بأول حجز من زرار «حجز جديد».</span></div>
       </div>
       {% endif %}
     </div>
@@ -88,8 +88,8 @@
 
   <div class="card">
     <div class="card-head">
-      <div class="card-title"><svg class="ic"><use href="#i-receipt"/></svg>مستحقات قربت تستحق</div>
-      <a class="btn btn-soft btn-sm" href="{{ url_for('reports') }}">التقرير</a>
+      <div class="card-title"><svg class="ic"><use href="#i-receipt"/></svg><span data-i18n="office.dueSoon">مستحقات قربت تستحق</span></div>
+      <a class="btn btn-soft btn-sm" href="{{ url_for('reports') }}"><span data-i18n="office.report">التقرير</span></a>
     </div>
     <div class="card-body tight">
       {% if due %}
@@ -108,7 +108,7 @@
         </table>
       </div>
       {% else %}
-      <div class="empty"><svg class="ic"><use href="#i-check"/></svg><div>مفيش مستحقات. تمام!</div></div>
+      <div class="empty"><svg class="ic"><use href="#i-check"/></svg><div><span data-i18n="office.noDue">مفيش مستحقات. تمام!</span></div></div>
       {% endif %}
     </div>
   </div>

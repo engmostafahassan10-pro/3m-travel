@@ -260,6 +260,9 @@ tbody tr:hover td { background: #F8FBFF; }
     border-top: 1px solid var(--line); padding: 7px 2px 9px;
   }
   .bottomnav a { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 10px; letter-spacing: -.1px; color: var(--muted); font-weight: 600; white-space: nowrap; }
+  .bottomnav a span { white-space: normal; text-align: center; line-height: 1.1; word-break: break-word; }
+  html[lang="en"] .bottomnav a { font-size: 8.5px; letter-spacing: 0; }
+  html[lang="en"] .bottomnav a span { font-size: 8.5px; }
   .bottomnav a.on { color: var(--blue); }
   .bottomnav a.on .ic { stroke: var(--blue); }
   .grid.stats { grid-template-columns: 1fr 1fr; }
@@ -568,3 +571,60 @@ details.pgroup > .grid, details.pgroup > .cards, details.pgroup > .hint { margin
 }
 .back-btn:hover { border-color: #C6D9EE; background: #F8FBFF; transform: translateY(-1px); }
 .back-btn .ic { width: 21px; height: 21px; stroke-width: 2.1; }
+
+/* ===== الوضع الليلي ===== */
+html[data-theme="dark"] {
+  --navy: #8FC0EE;
+  --navy-2: #0A1A26;
+  --blue: #5AA0F0;
+  --blue-soft: #1B2E3F;
+  --bg: #0C1620;
+  --card: #152430;
+  --text: #E7EFF7;
+  --muted: #9DB1C4;
+  --line: #25384A;
+  --green: #46C48D;
+  --amber: #E0A94A;
+  --red: #F08A7E;
+  --shadow: 0 1px 2px rgba(0,0,0,.4), 0 14px 34px -24px rgba(0,0,0,.95);
+}
+html[data-theme="dark"] body { background: var(--bg); color: var(--text); }
+html[data-theme="dark"] .stat { background: var(--card); }
+html[data-theme="dark"] .stat.accent { background: linear-gradient(150deg, #1C4E7E, #123F66 70%); }
+html[data-theme="dark"] .btn { background: #1B2E3F; border-color: #2A3F52; color: var(--text); }
+html[data-theme="dark"] .btn-ghost { background: transparent; color: var(--text); }
+html[data-theme="dark"] .btn-soft { background: #1B2E3F; color: var(--text); }
+html[data-theme="dark"] .btn-primary { background: #2A6FB5; border-color: #2A6FB5; color: #fff; }
+html[data-theme="dark"] input, html[data-theme="dark"] textarea, html[data-theme="dark"] select {
+  background: #0F1D28; border-color: #2A3F52; color: var(--text);
+}
+html[data-theme="dark"] table thead th { background: #12202B; color: var(--muted); }
+html[data-theme="dark"] tbody tr:hover { background: #16283A; }
+html[data-theme="dark"] .topbar-actions .lock-btn { background: #3A2020; border-color: #5C3030; color: #F2AEA7; }
+html[data-theme="dark"] .topbar-actions .lock-btn .ic { stroke: #F2AEA7; }
+html[data-theme="dark"] .sidebar { background: linear-gradient(180deg, #0B2A44, #061E31); }
+html[data-theme="dark"] .flash.ok { background: #12312A; border-color: #1E5245; color: #9FE6C6; }
+
+/* ===== أيقونات الشريط العلوي (الوضع + اللغة) ===== */
+.tool-icons { display: flex; align-items: center; gap: 8px; }
+.tool-icons .icon-btn {
+  width: 42px; height: 42px; border-radius: 12px; display: inline-flex;
+  align-items: center; justify-content: center; cursor: pointer;
+  background: #fff; border: 1px solid var(--line); color: var(--navy);
+  font: inherit; font-size: 13.5px; font-weight: 700; padding: 0;
+}
+.tool-icons .icon-btn .ic { width: 20px; height: 20px; stroke: currentColor; }
+.tool-icons .icon-btn:hover { background: var(--blue-soft); }
+html[data-theme="dark"] .tool-icons .icon-btn { background: #16283A; border-color: #2A3F52; color: #8FC0EE; }
+.tool-icons .icon-btn .moon { display: inline; }
+.tool-icons .icon-btn .sun { display: none; }
+.tool-icons .icon-btn.is-dark .moon { display: none; }
+.tool-icons .icon-btn.is-dark .sun { display: inline; }
+
+/* English mode: keep stat labels clear of the absolutely positioned icon chip */
+html[lang="en"] .stat .label { padding-inline-start: 44px; min-height: 36px; display: flex; align-items: center; line-height: 1.2; }
+
+/* زرار اللغة: بيورّي اللغة التانية من غير ما النص يتغيّر بالجافاسكريبت */
+.lang-btn .lbl-ar { display: none; }
+html[lang="en"] .lang-btn .lbl-en { display: none; }
+html[lang="en"] .lang-btn .lbl-ar { display: inline; }
