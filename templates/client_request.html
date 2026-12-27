@@ -22,7 +22,8 @@
       data-digits="{{ settings.digits_style or 'arabic' }}">
 
   <label class="fl">البرنامج</label>
-  <select class="fi" name="program_id" id="prog" required>
+  <div class="prog-pick">
+  <select class="prog-native" name="program_id" id="prog" tabindex="-1" aria-hidden="true">
     <option value="">اختار البرنامج</option>
     {% for p in progs %}
     {% set ex = (extras or {}).get(p.id) %}
@@ -37,6 +38,13 @@
     </option>
     {% endfor %}
   </select>
+  <button type="button" class="prog-box empty" id="prog-box" aria-haspopup="listbox" aria-expanded="false">
+    <span class="prog-name" id="prog-name">اختار البرنامج</span>
+    <span class="prog-caret" aria-hidden="true"></span>
+  </button>
+  <div class="prog-list" id="prog-list" role="listbox" aria-label="البرامج" hidden></div>
+  </div>
+  <div class="err-msg" id="prog-err" hidden>اختار برنامج من القايمة</div>
   {% if errors.program %}<div class="err-msg">{{ errors.program }}</div>{% endif %}
 
   <label class="fl">نوع الغرفة</label>
@@ -201,6 +209,59 @@
     el.addEventListener('change', refresh);
   });
   refresh();
+})();
+</script>
+<script>
+(function () {
+  // اختيار البرنامج: خانة بتعرض الاسم كامل (بيلتف) وقايمة منسدلة — نفس الـselect اللي بيتبعت
+  var prog = document.getElementById('prog');
+  var box = document.getElementById('prog-box');
+  var list = document.getElementById('prog-list');
+  var nameEl = document.getElementById('prog-name');
+  var err = document.getElementById('prog-err');
+  if (!prog || !box || !list || !nameEl) return;
+  function clean(t) { return String(t || '').replace(/\s+/g, ' ').trim(); }
+  for (var i = 1; i < prog.options.length; i++) {
+    var o = prog.options[i];
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'prog-opt';
+    b.setAttribute('role', 'option');
+    b.dataset.id = o.value;
+    b.textContent = clean(o.textContent);
+    list.appendChild(b);
+  }
+  function sync() {
+    var on = prog.value !== '';
+    nameEl.textContent = on ? clean(prog.options[prog.selectedIndex].textContent) : 'اختار البرنامج';
+    box.classList.toggle('empty', !on);
+    Array.prototype.forEach.call(list.children, function (b) {
+      b.classList.toggle('on', b.dataset.id === prog.value);
+    });
+    if (on && err) err.hidden = true;
+  }
+  function open(v) {
+    list.hidden = !v;
+    box.setAttribute('aria-expanded', v ? 'true' : 'false');
+  }
+  box.addEventListener('click', function () { open(list.hidden); });
+  list.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('.prog-opt') : null;
+    if (!b) return;
+    prog.value = b.dataset.id;
+    open(false); sync();
+    prog.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+  document.addEventListener('click', function (e) {
+    if (!e.target.closest || !e.target.closest('.prog-pick')) open(false);
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') open(false); });
+  prog.addEventListener('change', sync);
+  var form = prog.closest('form');
+  if (form) form.addEventListener('submit', function (e) {
+    if (!prog.value) { e.preventDefault(); if (err) err.hidden = false; open(true); box.focus(); }
+  });
+  sync();
 })();
 </script>
 {% endblock %}
