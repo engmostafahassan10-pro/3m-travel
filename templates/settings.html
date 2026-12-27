@@ -76,7 +76,14 @@
         </div>
         <div class="field" style="margin-top:14px">
           <label>رقم سري للمكتب (اختياري)</label>
-          <input name="office_pin" value="{{ st.office_pin or '' }}" inputmode="numeric" placeholder="سيبه فاضي لو مش محتاجه">
+          <input name="office_pin" type="password" value="" inputmode="numeric" autocomplete="new-password"
+                 placeholder="{{ 'الرقم محدد — اكتب رقم جديد لو عايز تغيّره' if st.office_pin else 'سيبه فاضي لو مش محتاجه' }}">
+          {% if st.office_pin %}
+          <label style="display:flex;align-items:center;gap:8px;margin-top:8px;font-size:14px">
+            <input type="checkbox" name="office_pin_clear" value="1" style="width:auto">
+            امسح الرقم السري (صفحات المكتب تبقى مفتوحة)
+          </label>
+          {% endif %}
           <span class="hint">
             لو التطبيق على جهازك بس، سيبه فاضي. لو هتنشره على لينك على النت، حدد رقم سري هنا —
             كل صفحات المكتب (الحجوزات والعملاء والحسابات) هتتقفل عليه، وشاشة العميل تفضل مفتوحة للناس.

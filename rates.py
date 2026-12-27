@@ -12,6 +12,8 @@ import threading
 import urllib.request
 from datetime import datetime, timedelta
 
+import tzutil as tz
+
 REFRESH_HOURS = 12
 MIN_RATE = 5.0      # أوسع مدى معقول: ١ ريال بين ٥ و٤٠ جنيه
 MAX_RATE = 40.0
@@ -51,13 +53,13 @@ def _stale(last_at: str) -> bool:
     if not last_at:
         return True
     try:
-        return datetime.now() - datetime.fromisoformat(str(last_at)) > timedelta(hours=REFRESH_HOURS)
+        return tz.now() - datetime.fromisoformat(str(last_at)) > timedelta(hours=REFRESH_HOURS)
     except Exception:
         return True
 
 
 def _save(conn, rate: float, source: str) -> None:
-    now = datetime.now().isoformat(timespec="seconds")
+    now = tz.now().isoformat(timespec="seconds")
     with conn:
         for key, value in (("sar_rate", rate), ("sar_rate_at", now), ("sar_rate_src", source)):
             conn.execute(

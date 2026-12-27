@@ -17,6 +17,8 @@ import os
 import secrets
 from datetime import datetime
 
+import tzutil as tz
+
 import db as dbm
 
 DOC_DIR = os.path.join(dbm.DATA_DIR, "docs")
@@ -72,7 +74,7 @@ def ensure_set(conn, booking_id: int, account_id: int):
         conn.execute(
             "INSERT OR IGNORE INTO document_sets(booking_id, account_id, egyptian, created_at)"
             " VALUES (?,?,1,?)",
-            (booking_id, account_id, datetime.now().isoformat(timespec="seconds")))
+            (booking_id, account_id, tz.now().isoformat(timespec="seconds")))
     return conn.execute("SELECT * FROM document_sets WHERE booking_id=?", (booking_id,)).fetchone()
 
 
@@ -101,7 +103,7 @@ def _refresh_completed(conn, booking_id: int) -> None:
     if not missing and not s["completed_at"]:
         with conn:
             conn.execute("UPDATE document_sets SET completed_at=? WHERE booking_id=?",
-                         (datetime.now().isoformat(timespec="seconds"), booking_id))
+                         (tz.now().isoformat(timespec="seconds"), booking_id))
 
 
 def state(conn, booking_id: int, account_id: int | None = None) -> dict:
@@ -224,7 +226,7 @@ def save_upload(conn, booking_id: int, account_id: int, kind: str, upload) -> tu
     if used + len(full) + len(thumb) > MAX_BOOKING_BYTES:
         return False, "مساحة مستندات الحجز خلصت — كلّم المكتب"
 
-    stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+    stamp = tz.now().strftime("%Y%m%d-%H%M%S")
     token = secrets.token_hex(8)
     folder = doc_dir()
     name = f"{stamp}-{token}.jpg"
@@ -243,7 +245,7 @@ def save_upload(conn, booking_id: int, account_id: int, kind: str, upload) -> tu
             """INSERT INTO documents(booking_id, account_id, kind, filename, thumb, mime,
                size_bytes, orig_bytes, uploaded_at) VALUES (?,?,?,?,?,?,?,?,?)""",
             (booking_id, account_id, kind, name, thumb_name, "image/jpeg", len(full),
-             len(data), datetime.now().isoformat(timespec="seconds")))
+             len(data), tz.now().isoformat(timespec="seconds")))
     _refresh_completed(conn, booking_id)
     return True, "تم رفع %s" % KIND_LABEL.get(kind, "المستند")
 

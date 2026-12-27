@@ -21,6 +21,8 @@ import webbrowser
 import zipfile
 from contextlib import closing
 from datetime import date, datetime, timedelta
+
+import tzutil as tz
 from urllib.parse import quote
 
 from functools import wraps
@@ -182,7 +184,7 @@ def inject_globals():
         "settings": st,
         "wa": wa_number(st.get("phone1")),
         "wa2": wa_number(st.get("phone2")),
-        "today": date.today().isoformat(),
+        "today": tz.today().isoformat(),
         "money": pricing.money,
         "account": current_account(),
         "pending_accounts": pending_accounts,
@@ -240,7 +242,7 @@ def _program_sections(status=None):
 
 
 def _next_code() -> str:
-    year = date.today().year
+    year = tz.today().year
     row = get_conn().execute(
         "SELECT COUNT(*) FROM bookings WHERE code LIKE ?", (f"3M-{year}-%",)
     ).fetchone()
@@ -416,7 +418,7 @@ def month_label(m):
 @app.route("/")
 def dashboard():
     conn = get_conn()
-    month = date.today().strftime("%Y-%m")
+    month = tz.today().strftime("%Y-%m")
     stats = {
         "customers": conn.execute("SELECT COUNT(*) FROM customers").fetchone()[0],
         "bookings": conn.execute("SELECT COUNT(*) FROM bookings").fetchone()[0],
@@ -696,7 +698,7 @@ def booking_new():
             "booking_form.html", progs=progs, extras={p["id"]: program_extras(p) for p in progs},
             customers=conn.execute("SELECT id, name, phone FROM customers ORDER BY name").fetchall(),
             customer_id=_int(request.args.get("customer_id")),
-            preset_date=date.today().isoformat(),
+            preset_date=tz.today().isoformat(),
             preset_due=pricing.default_due_date(),
             form=request.form.to_dict() if request.method == "POST" else {},
             errors=errors or {},
@@ -732,7 +734,7 @@ def booking_new():
             _int(f.get("children")), _int(f.get("infants")), _int(f.get("tickets")),
             bool(f.get("visit_discount")), st, extras)
 
-        booking_date = f.get("booking_date") or date.today().isoformat()
+        booking_date = f.get("booking_date") or tz.today().isoformat()
         due_date = f.get("due_date") or pricing.default_due_date(booking_date)
         paid = _int(f.get("paid_amount"), breakdown["deposit_amount"])
         remaining = max(0, breakdown["total"] - paid)
@@ -773,7 +775,7 @@ def booking_payment(bid):
         return redirect(url_for("booking_view", bid=bid))
     with conn:
         conn.execute("INSERT INTO payments(booking_id, amount, paid_at, note) VALUES (?,?,?,?)",
-                     (bid, amount, request.form.get("paid_at") or date.today().isoformat(),
+                     (bid, amount, request.form.get("paid_at") or tz.today().isoformat(),
                       request.form.get("note", "").strip()))
         _recalc_booking(conn, bid)
     flash("تم تسجيل الدفعة", "ok")
@@ -874,7 +876,7 @@ def booking_contract(bid):
 @app.route("/reports")
 def reports():
     conn = get_conn()
-    month = date.today().strftime("%Y-%m")
+    month = tz.today().strftime("%Y-%m")
     outstanding = conn.execute(
         """SELECT b.*, c.name AS customer_name, c.phone, p.level, p.days
            FROM bookings b LEFT JOIN customers c ON c.id=b.customer_id
@@ -889,9 +891,10 @@ def reports():
            ORDER BY b.id DESC""", (month,)
     ).fetchall()
     by_program = conn.execute(
-        """SELECT p.level, p.days, p.issue, COUNT(b.id) AS cnt,
+        """SELECT p.level, p.days, p.issue, p.makkah_hotel, po.title AS poster, COUNT(b.id) AS cnt,
                   COALESCE(SUM(b.total),0) AS total, COALESCE(SUM(b.paid_amount),0) AS paid
            FROM programs p LEFT JOIN bookings b ON b.program_id=p.id AND b.status!='ملغي'
+           LEFT JOIN posters po ON po.id=p.poster_id
            GROUP BY p.id ORDER BY p.sort_order"""
     ).fetchall()
     totals = {
@@ -948,7 +951,7 @@ def poster():
             "terms_include": request.form.get("terms_include", ""),
             "terms_docs": request.form.get("terms_docs", ""),
         }
-        stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+        stamp = tz.now().strftime("%Y%m%d-%H%M%S")
         name = f"poster-{stamp}.png"
         postermod.build_poster(st, rows, opts, os.path.join(OUT_DIR, name))
         image_url = url_for("out_file", name=name)
@@ -976,7 +979,7 @@ def card():
         }
         temp = dict(st)
         temp.update(values)
-        stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+        stamp = tz.now().strftime("%Y%m%d-%H%M%S")
         name = f"card-{stamp}.png"
         postermod.build_card(temp, opts, os.path.join(OUT_DIR, name))
         image_url = url_for("out_file", name=name)
@@ -1037,7 +1040,7 @@ def notify_feed(token):
             "total": total,
         })
     if request.args.get("take") == "1" and out:
-        now = datetime.now().isoformat(timespec="seconds")
+        now = tz.now().isoformat(timespec="seconds")
         with conn:
             conn.executemany("UPDATE booking_requests SET notified_at=? WHERE id=?",
                              [(now, item["id"]) for item in out])
@@ -1100,6 +1103,14 @@ def settings_page():
                 "terms_include_en", "terms_docs_en",
                 "digits_style", "signup_mode", "office_pin"]
         values = {k: request.form.get(k, st.get(k, "")) for k in keys}
+        # الرقم السري مش بيتعرض في الصفحة، فالفاضي معناه "سيب القديم" — والمسح بيتعمل بالتشيك بوكس
+        new_pin = (request.form.get("office_pin") or "").strip()
+        if request.form.get("office_pin_clear"):
+            values["office_pin"] = ""
+        elif new_pin:
+            values["office_pin"] = new_pin
+        else:
+            values.pop("office_pin", None)
         logo = request.files.get("logo")
         if logo and logo.filename:
             ext = os.path.splitext(logo.filename)[1].lower() or ".png"
@@ -1141,7 +1152,7 @@ def settings_page():
 def settings_backup():
     """تنزيل نسخة احتياطية كاملة من بيانات المكتب في ملف واحد."""
     data = backupmod.build_zip(get_conn(), settings(), _poster_dir(), BASE_DIR)
-    name = f"3m-backup-{date.today().isoformat()}.zip"
+    name = f"3m-backup-{tz.today().isoformat()}.zip"
     return send_file(io.BytesIO(data), mimetype="application/zip", as_attachment=True,
                      download_name=name, max_age=0)
 
@@ -1469,7 +1480,7 @@ def client_register():
             """INSERT INTO accounts(customer_id, name, phone, phone_norm, pin_hash, status, created_at)
                VALUES (?,?,?,?,?,?,?)""",
             (cust_id, name, phone, pn, hash_pin(pin), status,
-             datetime.now().isoformat(timespec="seconds")))
+             tz.now().isoformat(timespec="seconds")))
     _signin(cur.lastrowid)
     flash(_welcome_text(name, status), "ok")
     return redirect(url_for("client"))
@@ -1485,7 +1496,7 @@ def client_login():
     pn = norm_phone(request.form.get("phone"))
     pin = (request.form.get("pin") or "").strip()
     acc = conn.execute("SELECT * FROM accounts WHERE phone_norm=?", (pn,)).fetchone()
-    now = datetime.now().isoformat(timespec="seconds")
+    now = tz.now().isoformat(timespec="seconds")
     err = None
 
     if not acc:
@@ -1498,7 +1509,7 @@ def client_login():
         fails = int(acc["failed_count"] or 0) + 1
         lock = None
         if fails >= PIN_ATTEMPTS:
-            lock = (datetime.now() + timedelta(minutes=PIN_LOCK_MINUTES)).isoformat(timespec="seconds")
+            lock = (tz.now() + timedelta(minutes=PIN_LOCK_MINUTES)).isoformat(timespec="seconds")
             fails = 0
         with conn:
             conn.execute("UPDATE accounts SET failed_count=?, locked_until=? WHERE id=?",
@@ -1745,7 +1756,7 @@ def client_request():
                children, infants, notes, pay_now, pay_later, status, created_at)
                VALUES (?,?,?,?,?,?,?,?,?, 'pending', ?)""",
             (acc["id"], pid, occupancy, travelers, children, infants, notes,
-             pay_now, pay_later, datetime.now().isoformat(timespec="seconds")))
+             pay_now, pay_later, tz.now().isoformat(timespec="seconds")))
     flash("تم إرسال طلبك — المكتب هيراجعه ويتواصل معاك", "ok")
     return redirect(url_for("client_account"))
 
@@ -1868,11 +1879,11 @@ def request_approve(rid):
             line = f"نية الدفع من العميل: {pn:,} دلوقتي / {pl:,} بعدين"
             note = (note + "\n" + line) if note else line
         booking_id, code = _insert_booking(
-            conn, cust_id, program, r["occupancy"], bd, date.today().isoformat(),
+            conn, cust_id, program, r["occupancy"], bd, tz.today().isoformat(),
             pricing.default_due_date(), 0, note)
         conn.execute(
             "UPDATE booking_requests SET status='approved', booking_id=?, decided_at=? WHERE id=?",
-            (booking_id, datetime.now().isoformat(timespec="seconds"), rid))
+            (booking_id, tz.now().isoformat(timespec="seconds"), rid))
         # الموافقة على طلب حجز معناها إن العميل ده عميل حقيقي — الحساب بيتفتح
         if acc["status"] == "pending":
             conn.execute("UPDATE accounts SET status='active' WHERE id=?", (acc["id"],))
@@ -1889,7 +1900,7 @@ def request_reject(rid):
         conn.execute(
             """UPDATE booking_requests SET status='rejected', reject_reason=?, decided_at=?
                WHERE id=? AND status='pending'""",
-            (reason, datetime.now().isoformat(timespec="seconds"), rid))
+            (reason, tz.now().isoformat(timespec="seconds"), rid))
     flash("تم رفض الطلب", "ok")
     return redirect(url_for("requests_page"))
 
@@ -2033,7 +2044,7 @@ def posters_upload():
     except Exception:
         flash("الملف مش صورة سليمة — جرّب صورة تانية", "err")
         return redirect(url_for("posters_page"))
-    stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+    stamp = tz.now().strftime("%Y%m%d-%H%M%S")
     name = f"{stamp}-{secrets.token_hex(4)}{ext}"
     folder = _poster_dir()
     path = os.path.join(folder, name)
@@ -2043,14 +2054,14 @@ def posters_upload():
     if not _make_thumb(path, os.path.join(folder, thumb)):
         thumb = None
     if not title:
-        title = "بوستر " + date.today().isoformat()
+        title = "بوستر " + tz.today().isoformat()
     conn = get_conn()
     with conn:
         conn.execute(
             "INSERT INTO posters(title, filename, thumb, mime, size_bytes, token, created_at)"
             " VALUES (?,?,?,?,?,?,?)",
             (title, name, thumb, POSTER_TYPES[ext], len(data), secrets.token_urlsafe(16),
-             datetime.now().isoformat(timespec="seconds")))
+             tz.now().isoformat(timespec="seconds")))
     flash("تم رفع البوستر", "ok")
     return redirect(url_for("posters_page"))
 

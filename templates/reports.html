@@ -82,7 +82,9 @@
           <tbody>
           {% for p in by_program %}
             <tr>
-              <td class="small" data-label="البرنامج">{{ p.level }} {{ p.days }} يوم</td>
+              <td class="small" data-label="البرنامج">{{ p.level }} {{ p.days }} يوم
+                {% if p.poster or p.makkah_hotel %}<div class="muted small">{{ p.poster or '' }}{% if p.poster and p.makkah_hotel %} · {% endif %}{{ p.makkah_hotel or '' }}</div>{% endif %}
+              </td>
               <td class="num" data-label="حجوزات">{{ p.cnt }}</td>
               <td class="num" data-label="الإجمالي">{{ money(p.total) }}</td>
               <td class="num" data-label="المحصّل">{{ money(p.paid) }}</td>

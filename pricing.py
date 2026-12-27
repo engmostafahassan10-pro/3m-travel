@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from datetime import date, timedelta
 
+import tzutil as tz
+
 OCCUPANCY = {
     "double": ("ثنائي", "price_double"),
     "triple": ("ثلاثي", "price_triple"),
@@ -111,7 +113,7 @@ def default_due_date(booking_date: str | None = None, days: int = 14) -> str:
             return (date(y, m, d) + timedelta(days=days)).isoformat()
         except Exception:
             pass
-    return (date.today() + timedelta(days=days)).isoformat()
+    return (tz.today() + timedelta(days=days)).isoformat()
 
 
 def money(value) -> str:

@@ -12,6 +12,8 @@ import time
 import zipfile
 from datetime import date, datetime
 
+import tzutil as tz
+
 BACKUP_TABLES = ("settings", "customers", "programs", "bookings", "payments",
                  "accounts", "booking_requests", "posters",
                  "documents", "document_sets")
@@ -75,7 +77,7 @@ def build_zip(conn, st: dict, poster_dir: str, base_dir: str, day: str | None = 
     البوسترات: الصور بتتحفظ في الأرشيف مع قاعدة البيانات، عشان الاستعادة
     ترجّع المستندات نفسها مش صفوف فاضية.
     """
-    day = day or date.today().isoformat()
+    day = day or tz.today().isoformat()
     if doc_dir is None:
         doc_dir = os.path.join(os.path.dirname(os.path.abspath(poster_dir)), "docs")
     tmpdir = tempfile.mkdtemp(prefix="3m-backup-")
@@ -91,7 +93,7 @@ def build_zip(conn, st: dict, poster_dir: str, base_dir: str, day: str | None = 
             "app": "3M Travel",
             "office": (st or {}).get("company_ar"),
             "format": 1,
-            "created_at": datetime.now().isoformat(timespec="seconds"),
+            "created_at": tz.now().isoformat(timespec="seconds"),
             "counts": {t: len(rows) for t, rows in tables.items()},
             "tables": tables,
         }
@@ -158,7 +160,7 @@ def write_backup(conn, st: dict, poster_dir: str, base_dir: str, data_dir: str,
                  keep: int = KEEP_BACKUPS, monthly_keep: int = KEEP_MONTHLY) -> str:
     """يحفظ نسخة على السيرفر في data/backups ويرجّع اسمها."""
     bdir = backups_dir(data_dir)
-    stamp = datetime.now().strftime("%Y-%m-%d-%H%M%S")
+    stamp = tz.now().strftime("%Y-%m-%d-%H%M%S")
     name = f"3m-backup-{stamp}.zip"
     data = build_zip(conn, st, poster_dir, base_dir)
     part = os.path.join(bdir, name + ".part")
