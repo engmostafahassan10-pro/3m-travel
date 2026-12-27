@@ -191,3 +191,77 @@ body.ui-app .lead button.print {
 }
 body.ui-app .lead a.lead-cta .ic,
 body.ui-app .lead button .ic { width: 18px !important; height: 18px !important; }
+
+/* كارت البوستر: صف نضيف */
+body.ui-app .plist { gap: 12px; }
+body.ui-app .plist-card { display: flex; align-items: center; gap: 13px; padding: 13px 15px; }
+body.ui-app .plist-card-thumb { width: 76px !important; height: 76px !important; border-radius: 16px !important; object-fit: cover; }
+body.ui-app .plist-card-title { font-size: 16.5px; line-height: 1.35; }
+body.ui-app .plist-card-count { font-size: 12.5px; padding: 3px 11px; }
+body.ui-app .plist-card-go { color: var(--gold) !important; font-size: 26px !important; font-weight: 700; margin-inline-start: 2px; }
+
+/* شرائح الأزرار الثانوية: صف واحد بيتزحلق */
+body.ui-app .lead { flex-wrap: nowrap !important; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; }
+body.ui-app .lead::-webkit-scrollbar { display: none; }
+body.ui-app .lead > h2, body.ui-app .lead > p, body.ui-app .lead > .ios-install { flex: 0 0 100%; }
+body.ui-app .lead a.lead-cta, body.ui-app .lead button { flex: 0 0 auto; white-space: nowrap; }
+
+/* ===== زر رئيسي واحد + شبكة اختصارات ===== */
+body.ui-app .hero-cta { flex: 0 0 100%; margin-top: 14px; }
+body.ui-app a.appbtn {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  width: 100%; padding: 16px 18px; border-radius: 18px;
+  background: linear-gradient(160deg, #E3BF42, var(--gold));
+  color: #231A05; font-size: 17px; font-weight: 800; letter-spacing: .2px;
+  box-shadow: 0 16px 30px -18px rgba(201,162,39,.95);
+}
+body.ui-app a.appbtn:active { transform: scale(.985); }
+body.ui-app a.appbtn .ic { width: 20px; height: 20px; stroke-width: 2.2; }
+
+body.ui-app .tiles {
+  flex: 0 0 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 14px;
+}
+body.ui-app .tile {
+  display: flex; flex-direction: column; align-items: center; gap: 7px;
+  background: #fff; border: 1px solid var(--line-soft); border-radius: 18px;
+  padding: 12px 6px 10px; box-shadow: var(--sh-1); color: var(--navy);
+  font-size: 12px; font-weight: 700; min-height: 0; width: auto; margin: 0;
+}
+body.ui-app .tile-ic {
+  width: 40px; height: 40px; border-radius: 13px; display: grid; place-items: center;
+  background: linear-gradient(180deg, #EEF3FA, #E4EDF7); color: var(--navy);
+}
+body.ui-app .tile-ic .ic { width: 21px; height: 21px; }
+body.ui-app .tile-lbl { color: var(--ink-soft); }
+body.ui-app .tile:active { transform: scale(.97); }
+
+/* البوستر: صورة ثابتة، عنوان مرتاح، عدّاد نص هادي */
+body.ui-app .plist-card { padding: 12px 14px; gap: 14px; }
+body.ui-app .plist-card-thumb { width: 84px !important; height: 84px !important; border-radius: 18px !important; }
+body.ui-app .plist-card-body { gap: 8px; }
+body.ui-app .plist-card-title { font-size: 17px; line-height: 1.45; font-weight: 700; color: var(--navy); }
+body.ui-app .plist-card-count {
+  background: transparent !important; color: var(--ink-soft) !important;
+  padding: 0 !important; font-size: 13px !important; font-weight: 600 !important;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+body.ui-app .plist-card-count::before {
+  content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--gold); display: inline-block;
+}
+
+/* تظبيط: العنوان فوق والاختصارات تحته (مش صف أفقي) */
+body.ui-app .lead { display: block !important; overflow: visible !important; flex-wrap: wrap !important; padding-bottom: 0 !important; }
+body.ui-app .plist-card-body { align-items: flex-start !important; }
+body.ui-app .plist-card-count { align-self: flex-start !important; }
+body.ui-app .tiles { display: grid !important; }
+
+body.ui-app .plist-card-count { margin-inline-start: 0 !important; margin-inline-end: auto !important; }
+body.ui-app .plist-card-body { width: 100%; }
+
+body.ui-app .plist-card-count {
+  align-self: stretch !important; text-align: right !important;
+  justify-content: flex-start !important; margin: 0 !important; width: 100%;
+}
+
+body.ui-app .plist-card { direction: rtl !important; }
+body.ui-app .plist-card-count { align-self: flex-start !important; text-align: right !important; }

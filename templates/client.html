@@ -16,6 +16,41 @@
   <div class="lead">
     <h2 data-i18n="client.title">برامج العمرة</h2>
     <p data-i18n="client.lead">اختار البوستر، وبعدها تشوف برامجه وأسعاره · السعر للفرد في الغرفة</p>
+    {% if ui_app %}
+    <div class="hero-cta">
+      {% if account %}
+      <a class="appbtn" href="{{ url_for('client_account') }}">
+        <svg class="ic"><use href="#i-user"/></svg><span data-i18n="client.account">حسابي وحجوزاتي</span>
+      </a>
+      {% else %}
+      <a class="appbtn" href="{{ url_for('client_register') }}">
+        <svg class="ic"><use href="#i-plus"/></svg><span data-i18n="client.myBookings">سجّل وشوف حجوزاتك</span>
+      </a>
+      {% endif %}
+    </div>
+    <div class="tiles no-print">
+      <a class="tile" href="https://whatsapp.com/channel/0029VbEcKN4KQuJOuPrqMh3t"
+         data-desktop="{{ url_for('wa_channel') }}" target="_blank" rel="noopener">
+        <span class="tile-ic"><svg class="ic"><use href="#i-wa"/></svg></span>
+        <span class="tile-lbl" data-i18n="client.waFollow">واتساب</span>
+      </a>
+      {% if settings.facebook_url %}
+      <a class="tile" href="{{ settings.facebook_url }}" target="_blank" rel="noopener">
+        <span class="tile-ic"><svg class="ic"><use href="#i-fb"/></svg></span>
+        <span class="tile-lbl" data-i18n="client.fbFollow">فيسبوك</span>
+      </a>
+      {% endif %}
+      <button id="installBtn" class="tile" type="button" hidden>
+        <span class="tile-ic"><svg class="ic"><use href="#i-plus"/></svg></span>
+        <span class="tile-lbl" data-i18n="client.install">الشاشة الرئيسية</span>
+      </button>
+      <button class="tile" type="button" onclick="window.print()">
+        <span class="tile-ic"><svg class="ic"><use href="#i-print"/></svg></span>
+        <span class="tile-lbl" data-i18n="client.print">طباعة PDF</span>
+      </button>
+    </div>
+    <p id="iosInstall" class="ios-install no-print" hidden>على الآيفون: اضغط زر المشاركة ثم «إضافة إلى الشاشة الرئيسية».</p>
+    {% else %}
     {% if account %}
     <a class="lead-cta" href="{{ url_for('client_account') }}">
       <svg class="ic"><use href="#i-user"/></svg><span data-i18n="client.account">حسابي وحجوزاتي</span>
@@ -41,6 +76,7 @@
     <button class="print no-print" onclick="window.print()">
       <svg class="ic"><use href="#i-print"/></svg><span data-i18n="client.print">طباعة / حفظ PDF</span>
     </button>
+    {% endif %}
   </div>
 
   <div class="plist">
