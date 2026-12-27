@@ -43,7 +43,7 @@ for pid in IDS:
     keep = os.path.join(BACKUP, fn)
     if os.path.exists(dst) and not os.path.exists(keep):
         shutil.copy2(dst, keep)
-    os.replace(tmp, dst)
+    shutil.move(tmp, dst)
     thumb = r["thumb"] or (fn.rsplit(".", 1)[0] + "-thumb.jpg")
     tpath = os.path.join(POSTERS, thumb)
     im2 = Image.open(dst)
