@@ -15,6 +15,7 @@
   <meta name="description" content="{{ settings.company_ar }} — {{ settings.tagline }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='client.css') }}?v={{ asset_v }}">
   {% if ui_app %}<link rel="stylesheet" href="{{ url_for('static', filename='app-ui.css') }}?v={{ asset_v }}">{% endif %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='client-look.css') }}?v={{ asset_v }}">
   <script src="{{ url_for('i18n_js') }}?v={{ asset_v }}"></script>
   <script src="{{ url_for('static', filename='theme.js') }}?v={{ asset_v }}"></script>
 </head>
