@@ -336,3 +336,23 @@ html[data-theme="dark"] .prog-list{ background:#0B1826 !important; border-color:
 html[data-theme="dark"] .prog-opt{ color:#EAF1F8 !important; }
 html[data-theme="dark"] .prog-opt:hover{ background:#122334 !important; }
 html[data-theme="dark"] .prog-opt.on{ background:#122334 !important; box-shadow:inset 0 0 0 1px var(--ck-gold) !important; }
+
+/* ---------- دواير اختيار الغرفة: فاضية لحد ما تتختار، والمختارة ذهبية مليانة ---------- */
+.room input[type="radio"]{
+  -webkit-appearance:none !important; appearance:none !important;
+  width:20px !important; height:20px !important; min-width:20px;
+  border-radius:50% !important; margin:0 !important;
+  border:2px solid #D8C79F !important; background:transparent !important;
+  box-shadow:none !important; outline:0 !important;
+}
+.room input[type="radio"]:checked{
+  border-color:var(--ck-gold) !important;
+  background:var(--ck-gold) !important;
+  box-shadow:inset 0 0 0 3.5px var(--ck-card) !important;
+}
+.room input[type="radio"]:focus-visible{ box-shadow:0 0 0 3px rgba(201,162,39,.3) !important; }
+html[data-theme="dark"] .room input[type="radio"]{ border-color:#3B5670 !important; background:transparent !important; }
+html[data-theme="dark"] .room input[type="radio"]:checked{
+  border-color:var(--ck-gold) !important; background:var(--ck-gold) !important;
+  box-shadow:inset 0 0 0 3.5px #16283A !important;
+}
