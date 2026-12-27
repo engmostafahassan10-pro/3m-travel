@@ -642,14 +642,15 @@ def _digits(text: str) -> str:
         return text
     if _LANG["code"] == "en":
         return text.translate(_EN_DIGITS).replace("\u066c", ",").replace("ج.م", "EGP")
-    parts = _re.split(r"(\d{9,})", text)
+    text = _re.sub(r"([A-Za-z])(\d+)|(\d+)([A-Za-z])", lambda m: "\x01" + m.group(0) + "\x01", text)
+    parts = _re.split(r"(\x01[^\x01]*\x01|\d{9,})", text)
     out = []
     for p in parts:
-        if _re.fullmatch(r"\d{9,}", p or ""):
+        if _re.fullmatch(r"\d{9,}", p or "") or (p or "").startswith("\x01"):
             out.append(p)
         else:
             out.append((p or "").translate(_AR_DIGITS).replace(",", "\u066c").replace("EGP", "ج.م"))
-    return "".join(out)
+    return "".join(out).replace("\x01", "")
 
 
 _EN_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")

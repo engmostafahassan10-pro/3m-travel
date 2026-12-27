@@ -62,10 +62,14 @@
       return str.replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); })
                 .replace(/\u066c/g, ",");
     }
-    return str.replace(/\d{9,}/g, function (m) { return "\u0000" + m + "\u0000"; })
-              .replace(/\d/g, function (d) { return String.fromCharCode(0x0660 + (+d)); })
-              .replace(/,/g, "\u066c")
-              .replace(/\u0000/g, "");
+    var keep = [];
+    str = str.replace(/([A-Za-z])(\d+)|(\d+)([A-Za-z])|\d{9,}/g, function (m) {
+      keep.push(m);
+      return "\u0000" + (keep.length - 1) + "\u0000";
+    });
+    str = str.replace(/\d/g, function (d) { return String.fromCharCode(0x0660 + (+d)); })
+             .replace(/,/g, "\u066c");
+    return str.replace(/\u0000(\d+)\u0000/g, function (_, i) { return keep[+i]; });
   }
 
   var UNITS = { "حجز": ["booking", "bookings"], "عميل": ["client", "clients"], "برنامج": ["program", "programs"] };
