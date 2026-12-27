@@ -44,7 +44,7 @@ os.makedirs(OUT_DIR, exist_ok=True)
 
 app = Flask(__name__)
 
-ASSET_VERSION = "20261227-18"   # بيتغير مع كل نشر عشان الكاش يتبطل
+ASSET_VERSION = "20261227-19"   # بيتغير مع كل نشر عشان الكاش يتبطل
 
 
 @app.context_processor
@@ -2214,24 +2214,33 @@ def customer_delete(cid):
         return redirect(url_for("customers"))
     phone = (row["phone"] or "").strip()
     nb = conn.execute("SELECT COUNT(*) FROM bookings WHERE customer_id=?", (cid,)).fetchone()[0]
+    # حساب العميل: اللي مربوط بالعميل ده بالنص، أو حساب لسه مش مربوط بأي عميل وبنفس الرقم.
+    # حساب مربوط بعميل تاني ممنوع يتلمس حتى لو الرقم متكرر (رقم عيلة واحدة مثلاً).
     accs = conn.execute(
-        "SELECT id FROM accounts WHERE customer_id=? OR (phone<>'' AND phone=?)",
+        "SELECT id FROM accounts WHERE customer_id=? "
+        "OR (customer_id IS NULL AND phone<>'' AND phone=?)",
         (cid, phone)).fetchall()
     docmod.purge_bookings_of_customer(conn, cid)
-    conn.execute("PRAGMA foreign_keys=OFF")
     try:
-        with conn:
-            conn.execute("UPDATE booking_requests SET booking_id=NULL WHERE booking_id IN "
-                         "(SELECT id FROM bookings WHERE customer_id=?)", (cid,))
-            conn.execute("DELETE FROM payments WHERE booking_id IN "
-                         "(SELECT id FROM bookings WHERE customer_id=?)", (cid,))
-            conn.execute("DELETE FROM bookings WHERE customer_id=?", (cid,))
-            for a in accs:
-                conn.execute("DELETE FROM booking_requests WHERE account_id=?", (a["id"],))
-                conn.execute("DELETE FROM accounts WHERE id=?", (a["id"],))
-            conn.execute("DELETE FROM customers WHERE id=?", (cid,))
-    finally:
-        conn.execute("PRAGMA foreign_keys=ON")
+        conn.execute("PRAGMA foreign_keys=OFF")
+        try:
+            with conn:
+                conn.execute("UPDATE booking_requests SET booking_id=NULL WHERE booking_id IN "
+                             "(SELECT id FROM bookings WHERE customer_id=?)", (cid,))
+                conn.execute("DELETE FROM payments WHERE booking_id IN "
+                             "(SELECT id FROM bookings WHERE customer_id=?)", (cid,))
+                conn.execute("DELETE FROM bookings WHERE customer_id=?", (cid,))
+                for a in accs:
+                    conn.execute("DELETE FROM booking_requests WHERE account_id=?", (a["id"],))
+                    conn.execute("DELETE FROM accounts WHERE id=?", (a["id"],))
+                conn.execute("DELETE FROM customers WHERE id=?", (cid,))
+        finally:
+            conn.execute("PRAGMA foreign_keys=ON")
+    except Exception:
+        app.logger.exception("customer delete failed for id=%s", cid)
+        flash("مش هينفع يتمسح العميل ده دلوقتي — فيه بيانات مرتبطة بيه. جرّب تاني، "
+              "ولو المشكلة فضلت كلّم الدعم.", "err")
+        return redirect(url_for("customers"))
     extra = []
     if nb:
         extra.append(f"{nb} حجز")
