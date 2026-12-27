@@ -13,10 +13,16 @@ import zipfile
 from datetime import date, datetime
 
 BACKUP_TABLES = ("settings", "customers", "programs", "bookings", "payments",
-                 "accounts", "booking_requests", "posters")
+                 "accounts", "booking_requests", "posters",
+                 "documents", "document_sets")
 
-KEEP_BACKUPS = 14          # آخر ١٤ نسخة على السيرفر
-AUTO_EVERY_HOURS = 20      # نسخة تلقائية كل ما تعدي ~٢٠ ساعة
+# كل نسخة مضغوطة حجمها ~١.٦ ميجا. الباقة المجانية ٥١٢ ميجا، فبنحفظ:
+#   - آخر ٤٥ نسخة يومية (~٧٢ ميجا)
+#   - ونسخة أول كل شهر لمدة سنتين (~٣٨ ميجا)
+# يعني أقدم نسخة على السيرفر بتبقى من سنتين، ومفيش يوم بيضيع من آخر ٤٥ يوم.
+KEEP_BACKUPS = 45          # آخر ٤٥ نسخة يومية
+KEEP_MONTHLY = 24          # وكمان نسخة أول الشهر لمدة ٢٤ شهر
+AUTO_EVERY_HOURS = 24      # نسخة تلقائية كل ٢٤ ساعة
 
 RESTORE_STEPS_AR = """نسخة 3M للسياحة الاحتياطية: إزاي ترجّعها
 ==================================================
@@ -25,13 +31,14 @@ RESTORE_STEPS_AR = """نسخة 3M للسياحة الاحتياطية: إزاي 
   - 3m.db                 قاعدة البيانات كاملة (نفس ملف التطبيق بالظبط)
   - 3m-data.json          نفس البيانات بصيغة مقروءة (نسخة احتياطية تانية)
   - posters/              صور البوسترات اللي اترفعت
+  - docs/                 مستندات العملاء (الجواز وبطاقة الرقم القومي)
   - logo/                 شعار المكتب لو كان مرفوع
   - restore-steps-AR.txt  الملف ده
 
 النسخ التلقائية على السيرفر:
   - التطبيق بيعمل نسخة لوحده كل يوم في المجلد: data/backups
     (المسار الكامل على PythonAnywhere: /home/m3travel/3m-travel/data/backups)
-  - آخر ١٤ نسخة بتتحفظ، والأقدم بيتشال تلقائي.
+  - آخر ٤٥ نسخة يومية بتتحفظ، وكمان نسخة أول كل شهر لمدة سنتين.
   - تنزّل أي نسخة منهم من صفحة الإعدادات ← «نسخ محفوظة على السيرفر».
 
 الخطوات (على PythonAnywhere):
@@ -41,6 +48,8 @@ RESTORE_STEPS_AR = """نسخة 3M للسياحة الاحتياطية: إزاي 
   4. روح لمجلد المشروع ثم مجلد data: المسار /home/m3travel/3m-travel/data — هتلاقي جواه ملف اسمه 3m.db.
   5. ارفع ملف 3m.db اللي في النسخة فوق القديم بنفس الاسم (Upload / Overwrite).
   6. لو كنت رفعت بوسترات جديدة، ارفع صور مجلد posters جوه مجلد data/posters بنفس الأسماء.
+  6ب. ولو فيه مستندات عملاء، ارفع صور مجلد docs جوه مجلد data/docs بنفس الأسماء —
+      من غيرهم الحجوزات هتفضل موجودة بس صور المستندات هتبان ناقصة.
   7. ارجع لتبويب Web واضغط Reload.
   8. افتح التطبيق: لازم تلاقي العملاء والحجوزات والمدفوعات رجعوا زي يوم النسخة.
 
@@ -58,9 +67,17 @@ def _rows(conn, table: str) -> list:
         return []
 
 
-def build_zip(conn, st: dict, poster_dir: str, base_dir: str, day: str | None = None) -> bytes:
-    """يبني ملف النسخة الاحتياطية كامل ويرجّعه كـ bytes."""
+def build_zip(conn, st: dict, poster_dir: str, base_dir: str, day: str | None = None,
+              doc_dir: str | None = None) -> bytes:
+    """يبني ملف النسخة الاحتياطية كامل ويرجّعه كـ bytes.
+
+    جواز السفر وبطاقة الرقم القومي اللي العملاء رفعوهم بياخدوا نفس مسار
+    البوسترات: الصور بتتحفظ في الأرشيف مع قاعدة البيانات، عشان الاستعادة
+    ترجّع المستندات نفسها مش صفوف فاضية.
+    """
     day = day or date.today().isoformat()
+    if doc_dir is None:
+        doc_dir = os.path.join(os.path.dirname(os.path.abspath(poster_dir)), "docs")
     tmpdir = tempfile.mkdtemp(prefix="3m-backup-")
     try:
         snap = os.path.join(tmpdir, "3m.db")
@@ -91,6 +108,14 @@ def build_zip(conn, st: dict, poster_dir: str, base_dir: str, day: str | None = 
                     path = os.path.join(poster_dir, name)
                     if os.path.exists(path):
                         z.write(path, f"posters/{name}", compress_type=zipfile.ZIP_STORED)
+            for row in tables.get("documents", []):
+                for name in (row.get("filename"), row.get("thumb")):
+                    if not name:
+                        continue
+                    path = os.path.join(doc_dir, os.path.basename(name))
+                    if os.path.exists(path):
+                        z.write(path, f"docs/{os.path.basename(name)}",
+                                compress_type=zipfile.ZIP_STORED)
             logo = ((st or {}).get("logo_path") or "").strip()
             if logo:
                 logo_path = os.path.join(base_dir, logo)
@@ -108,10 +133,21 @@ def backups_dir(data_dir: str) -> str:
     return path
 
 
-def prune(bdir: str, keep: int = KEEP_BACKUPS) -> None:
+def _is_month_keeper(name: str) -> bool:
+    """نسخة أول الشهر (3m-backup-YYYY-MM-01-HHMMSS.zip) بتتحفظ سنتين."""
+    return len(name) >= 20 and name[10:20].endswith("-01")
+
+
+def prune(bdir: str, keep: int = KEEP_BACKUPS, monthly_keep: int = KEEP_MONTHLY) -> None:
+    """بيمسح الأقدم بس بعد ما يتأكد إن فيه نسخة أحدث منه ومن نفس الشهر محفوظة."""
     names = sorted((f for f in os.listdir(bdir)
                     if f.startswith("3m-backup-") and f.endswith(".zip")), reverse=True)
-    for name in names[keep:]:
+    keepers = set(names[:keep])
+    monthly = [n for n in names if _is_month_keeper(n)]
+    keepers.update(monthly[:monthly_keep])
+    for name in names:
+        if name in keepers:
+            continue
         try:
             os.remove(os.path.join(bdir, name))
         except OSError:
@@ -119,7 +155,7 @@ def prune(bdir: str, keep: int = KEEP_BACKUPS) -> None:
 
 
 def write_backup(conn, st: dict, poster_dir: str, base_dir: str, data_dir: str,
-                 keep: int = KEEP_BACKUPS) -> str:
+                 keep: int = KEEP_BACKUPS, monthly_keep: int = KEEP_MONTHLY) -> str:
     """يحفظ نسخة على السيرفر في data/backups ويرجّع اسمها."""
     bdir = backups_dir(data_dir)
     stamp = datetime.now().strftime("%Y-%m-%d-%H%M%S")
@@ -129,7 +165,7 @@ def write_backup(conn, st: dict, poster_dir: str, base_dir: str, data_dir: str,
     with open(part, "wb") as fh:
         fh.write(data)
     os.replace(part, os.path.join(bdir, name))
-    prune(bdir, keep)
+    prune(bdir, keep, monthly_keep)
     return name
 
 
