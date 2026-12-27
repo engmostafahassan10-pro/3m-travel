@@ -1327,6 +1327,11 @@ def _ui_preview_cookie(resp):
 
 @app.context_processor
 def _ui_flags():
+    mode = (request.args.get("ui") or "").strip()
+    if mode == "classic":
+        return {"ui_app": False}
+    if mode == "app":
+        return {"ui_app": True}
     return {"ui_app": (request.cookies.get("ui_mode") == "app")}
 
 
