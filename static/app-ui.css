@@ -485,3 +485,18 @@ html[data-theme="dark"] body.ui-app .btn-gold *,
 html[data-theme="dark"] body.ui-app .lead a.lead-cta.gold,
 html[data-theme="dark"] body.ui-app .tag { color: #241C00 !important; }
 html[data-theme="dark"] body.ui-app .hero-cta .ic { stroke: #241C00 !important; }
+
+/* رسائل الحالة في الوضع الليلي: أخضر غامق للنص الفاتح، وأحمر غامق للخطأ */
+html[data-theme="dark"] body.ui-app .flash,
+html[data-theme="dark"] body.ui-app .flash.ok,
+html[data-theme="dark"] body.ui-app .flash.success {
+  background: #0F2A20 !important; color: #A8E9C6 !important; border: 1px solid #1E5245 !important;
+}
+html[data-theme="dark"] body.ui-app .flash .ic { stroke: #A8E9C6 !important; }
+html[data-theme="dark"] body.ui-app .flash.err,
+html[data-theme="dark"] body.ui-app .flash.error,
+html[data-theme="dark"] body.ui-app .alert.err {
+  background: #2A1210 !important; color: #F4B4AD !important; border: 1px solid #5C2620 !important;
+}
+html[data-theme="dark"] body.ui-app .alert { background: #151B21 !important; color: #E7EDF3 !important; border-color: #2B343D !important; }
+html[data-theme="dark"] body.ui-app .flash.warn { background: #2A2413 !important; color: #E7C24A !important; border-color: #4A3D12 !important; }

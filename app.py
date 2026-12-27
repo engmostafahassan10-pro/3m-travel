@@ -118,8 +118,10 @@ _AR_DIGITS = str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")
 
 
 def ar_num(value):
-    """الأرقام بالعربي مع الفاصل العربي: 72000 -> ٧٢٬٠٠٠"""
+    """الأرقام بالعربي مع الفاصل العربي: 72000 -> ٧٢٬٠٠٠ — والصفر بيفضل 0 عشان ما يبانش نقطة"""
     try:
+        if int(value) == 0:
+            return "0"
         text = "{:,}".format(int(value))
     except (TypeError, ValueError):
         text = str(value or "")
