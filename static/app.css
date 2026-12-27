@@ -75,14 +75,14 @@ h1, h2, h3, h4 { margin: 0; font-weight: 700; color: var(--navy); }
 .sidebar-foot .sf-fb .ic { width: 14px; height: 14px; stroke: #fff; }
 
 /* زرار قفل المكتب فوق على الشمال */
-.topbar-actions .lock-btn {
+.topbar-tools .lock-btn {
   background: #FFF5F5; border: 1px solid #EFC4C4; color: #B3261E; font-weight: 700;
   padding: 9px 14px; border-radius: 12px; min-height: 42px;
 }
-.topbar-actions .lock-btn .ic { stroke: #B3261E; width: 18px; height: 18px; }
-.topbar-actions .lock-btn:hover { background: #FFEAEA; border-color: #E3A9A9; }
+.topbar-tools .lock-btn .ic { stroke: #B3261E; width: 18px; height: 18px; }
+.topbar-tools .lock-btn:hover { background: #FFEAEA; border-color: #E3A9A9; }
 @media (max-width: 560px) {
-  .topbar-actions .lock-btn { padding: 9px 12px; font-size: 13px; }
+  .topbar-tools .lock-btn { padding: 9px 12px; font-size: 13px; }
 }
 
 main { flex: 1; min-width: 0; padding: 26px 30px 60px; }
@@ -90,6 +90,7 @@ main { flex: 1; min-width: 0; padding: 26px 30px 60px; }
 .topbar h1 { font-size: 23px; letter-spacing: -.2px; }
 .topbar .sub { margin: 3px 0 0; color: var(--muted); font-size: 13.5px; }
 .topbar-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.topbar-tools { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 
 /* ===== الأزرار ===== */
 .btn {
@@ -329,6 +330,7 @@ tbody tr:hover td { background: #F8FBFF; }
   .grid.stats.stats-3 { grid-template-columns: 1fr 1fr; }
   .topbar { flex-wrap: wrap; gap: 12px; }
   .topbar-actions { width: 100%; display: flex; flex-wrap: wrap; gap: 8px; }
+  .topbar-tools { width: auto; flex: 0 0 auto; }
   .topbar-actions form { width: 100%; }
   .topbar-actions form input, .topbar-actions form select { min-width: 0 !important; flex: 1 1 120px; }
   .topbar-actions .btn { flex: 0 0 auto; }
@@ -600,8 +602,8 @@ html[data-theme="dark"] input, html[data-theme="dark"] textarea, html[data-theme
 }
 html[data-theme="dark"] table thead th { background: #12202B; color: var(--muted); }
 html[data-theme="dark"] tbody tr:hover { background: #16283A; }
-html[data-theme="dark"] .topbar-actions .lock-btn { background: #3A2020; border-color: #5C3030; color: #F2AEA7; }
-html[data-theme="dark"] .topbar-actions .lock-btn .ic { stroke: #F2AEA7; }
+html[data-theme="dark"] .topbar-tools .lock-btn { background: #3A2020; border-color: #5C3030; color: #F2AEA7; }
+html[data-theme="dark"] .topbar-tools .lock-btn .ic { stroke: #F2AEA7; }
 html[data-theme="dark"] .sidebar { background: linear-gradient(180deg, #0B2A44, #061E31); }
 html[data-theme="dark"] .flash.ok { background: #12312A; border-color: #1E5245; color: #9FE6C6; }
 

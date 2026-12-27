@@ -140,3 +140,98 @@ html[data-theme="dark"] .badge.ok,
 html[data-theme="dark"] .badge.paid { background: #12312A !important; color: #9FE6C6 !important; }
 html[data-theme="dark"] .muted { color: #93A2B0 !important; }
 html[data-theme="dark"] .flash.ok { background: #12312A !important; border-color: #1E5245 !important; color: #9FE6C6 !important; }
+
+/* ==========================================================================
+   شخصية المكتب: عملي ورسمي — مش نسخة من واجهة العميل.
+   زوايا أقل استدارة، خطوط رفيعة، من غير ذهبي، أزرار مضغوطة، وأرقام واضحة.
+   ========================================================================== */
+body{
+  --off-radius: 8px;
+  --off-line: #E1E6EC;
+  --off-line-2: #EDF1F5;
+  --off-accent: #1F5F8B;
+  --off-accent-2: #17496B;
+  --off-ink: #16212B;
+  --off-muted: #667483;
+  --off-bg: #F4F6F8;
+  background: var(--off-bg) !important;
+  color: var(--off-ink);
+}
+body .card, body .stat, body .approve-bar, body .table-wrap{ border-radius: var(--off-radius) !important; }
+body .card{ border: 1px solid var(--off-line) !important; box-shadow: none !important; }
+body .stat{ border: 1px solid var(--off-line) !important; box-shadow: none !important; }
+body .btn{ border-radius: 7px !important; }
+body .badge{ border-radius: 5px !important; }
+body input, body select, body textarea{ border-radius: 7px !important; }
+
+/* الشريط الجانبي: أضيق، مربع، والعنصر المفتوح بشريط جانبي */
+.sidebar{ width: 208px; }
+.sidebar a{ border-radius: 6px !important; font-size: 13.5px; padding: 8px 10px; }
+.sidebar a.on{
+  background: rgba(255,255,255,.10) !important; color: #fff !important;
+  box-shadow: inset -3px 0 0 #7FB4E8;
+}
+.sidebar a.on .ic{ stroke: #fff !important; }
+
+/* العناوين: أصغر وأكثر رسمية */
+.topbar h1{ font-size: 20px !important; font-weight: 800; letter-spacing: 0; }
+.topbar .sub{ font-size: 12.5px !important; }
+.topbar{ margin-bottom: 14px !important; gap: 12px !important; align-items: center !important; }
+
+/* الأزرار: أكشن أزرق ستيل مش ذهبي */
+.btn-primary{ background: var(--off-accent) !important; border-color: var(--off-accent) !important; }
+.btn-primary:hover{ background: var(--off-accent-2) !important; }
+.btn-gold{ background: var(--off-accent) !important; border-color: var(--off-accent) !important; color: #fff !important; }
+
+/* الأرقام: عمودية وواضحة */
+td.num, th.num, .stat .value{ font-variant-numeric: tabular-nums; }
+.stat .value{ font-size: 22px !important; }
+
+/* ====== تخطيط الهيدر (سطح المكتب) ====== */
+.topbar{
+  display: flex !important; align-items: center !important; gap: 12px !important;
+  margin-bottom: 14px !important;
+}
+.topbar-main{ flex: 1 1 auto !important; min-width: 0 !important; display: flex !important; align-items: center !important; gap: 10px !important; }
+.topbar-tools{ flex: 0 0 auto !important; display: flex !important; align-items: center !important; gap: 8px !important; }
+.topbar-actions{ flex: 0 1 auto !important; display: flex !important; align-items: center !important; gap: 8px !important; flex-wrap: wrap !important; }
+.topbar h1{ font-size: 20px !important; font-weight: 800; letter-spacing: 0; }
+.topbar .sub{ font-size: 12.5px !important; }
+
+/* ====== موبايل: هيدر مضغوط — سطر للعنوان + الأيقونات، وسطر للأزرار ====== */
+@media (max-width: 760px){
+  .topbar{
+    flex-wrap: wrap !important; gap: 6px 8px !important;
+    padding: 6px 10px !important; margin: -6px -6px 10px !important;
+    background: #fff; border-bottom: 1px solid var(--off-line); border-radius: 0 !important;
+  }
+  .topbar-main{ order: 1; flex: 1 1 auto !important; min-width: 0 !important; gap: 6px !important; }
+  .topbar-main > div{ min-width: 0 !important; }
+  .topbar h1{ font-size: 16.5px !important; line-height: 1.2 !important; margin: 0 !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .topbar .sub{ display: none !important; }
+  .topbar .back-btn{ width: 30px; height: 30px; flex: 0 0 auto; }
+  .topbar-tools{ order: 2; flex: 0 0 auto !important; gap: 4px !important; }
+  .topbar-tools .icon-btn{ width: 32px !important; height: 32px !important; }
+  .topbar-tools .lock-btn{ width: 32px !important; height: 32px !important; padding: 0 !important; font-size: 12px !important; }
+  .topbar-tools .lock-btn span{ display: none; }
+  .topbar-actions{ order: 3; flex: 1 1 100% !important; min-width: 0 !important; display: flex !important; flex-wrap: wrap !important; gap: 6px !important; }
+  .topbar-actions > *{ flex: 0 0 auto !important; min-width: 0 !important; }
+  .topbar-actions > form{ flex: 1 1 60% !important; display: flex !important; flex-wrap: nowrap !important; gap: 6px !important; min-width: 0 !important; }
+  .topbar-actions input{
+    flex: 1 1 auto !important; min-width: 0 !important; width: auto !important;
+    padding: 6px 9px !important; font-size: 13px !important; border-radius: 7px !important; height: 34px;
+  }
+  .topbar-actions select{
+    flex: 0 0 auto !important; max-width: 112px; padding: 6px 6px !important;
+    font-size: 12.5px !important; border-radius: 7px !important; height: 34px;
+  }
+  .topbar-actions .btn{ height: 34px; padding: 6px 10px !important; font-size: 12.5px !important; white-space: nowrap; }
+  .topbar-actions form:has(> input[name="q"]) button[type="submit"]{ display: none !important; }
+  /* شريط الفلاتر يمشي أفقي بدل ما يتكدس */
+  .filters, .tabs{ display: flex !important; gap: 6px !important; overflow-x: auto; flex-wrap: nowrap !important; }
+  .stats{ gap: 8px !important; }
+  .stat{ padding: 10px 12px !important; }
+  .stat .value{ font-size: 18px !important; }
+  .card-body{ padding: 10px !important; }
+  main{ padding-top: 0 !important; }
+}

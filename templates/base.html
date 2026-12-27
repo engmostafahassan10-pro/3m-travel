@@ -116,7 +116,7 @@
           <p class="sub">{% block sub %}{% endblock %}</p>
         </div>
       </div>
-      <div class="topbar-actions">
+      <div class="topbar-tools">
         <div class="tool-icons">
           <button class="icon-btn" type="button" data-theme-toggle aria-label="الوضع الليلي" title="الوضع الليلي">
             <svg class="ic moon"><use href="#i-moon"/></svg><svg class="ic sun"><use href="#i-sun"/></svg>
@@ -128,8 +128,8 @@
             <svg class="ic"><use href="#i-lock"/></svg><span data-i18n="office.lock">قفل المكتب</span>
           </button>
         </form>
-        {% block actions %}{% endblock %}
       </div>
+      <div class="topbar-actions">{% block actions %}{% endblock %}</div>
     </div>
 
     {% with messages = get_flashed_messages(with_categories=true) %}
