@@ -15,8 +15,29 @@ from arabic_text import FONT_FILE, RTL, fmt_money, tokenize
 import i18n as _i18n
 
 
+# الحروف اللي مش موجودة في خط الـ PDF بتطلع مربع فاضي — بنستبدلها بحاجة مدعومة
+_GLYPH_FIX = {
+    "\u2014": "-",   # em dash
+    "\u2013": "-",   # en dash
+    "\u2012": "-",
+    "\u2015": "-",
+    "\u00b7": "|",   # middle dot
+    "\u2022": "-",
+    "\u00a0": " ",
+    "\u200f": "",
+    "\u200e": "",
+}
+
+
+def _glyphs(txt):
+    out = str(txt or "")
+    for bad, good in _GLYPH_FIX.items():
+        out = out.replace(bad, good)
+    return out
+
+
 def T(txt):
-    return _i18n.t(txt)
+    return _glyphs(_i18n.t(txt))
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 FONT_DIR = os.path.join(BASE_DIR, "static", "fonts")
@@ -98,6 +119,16 @@ class Doc:
 
     def width_of(self, txt, font, size):
         return self.rtl.line_width(tokenize(txt), font, size)
+
+    def clip(self, txt, font, size, maxw):
+        """يقص النص لو أطول من المساحة المتاحة عشان مايتداخلش مع العمود اللي جنبه."""
+        txt = T(txt)
+        if maxw <= 0 or self.width_of(txt, font, size) <= maxw:
+            return txt
+        cut = txt
+        while cut and self.width_of(cut + "...", font, size) > maxw:
+            cut = cut[:-1]
+        return (cut.rstrip() + "...") if cut else ""
 
     def label_value(self, x_right, y, label, value, size=9.5, label_color=MUTED,
                     value_color=TEXT, value_font=None):
@@ -190,17 +221,23 @@ def build_receipt(path: str, customer, program, booking, breakdown, settings) ->
     y += 64 + 14
 
     # بيانات البرنامج
-    doc.box(M, y, WIDTH, 88, fill=white)
+    doc.box(M, y, WIDTH, 104, fill=white)
     doc.text(RIGHT - 14, y + 18, "بيانات البرنامج", F["ar_bold"], 9.4, NAVY)
-    doc.label_value(RIGHT - 14, y + 38,
-                    "البرنامج:", f"{program['issue']} - {program['level']} {program['days']} {T('يوم')}", 10)
+    _plabel = "البرنامج:"
+    _pavail = (RIGHT - 14) - (M + 300) - doc.width_of(_plabel, F["ar"], 10) - 18
+    doc.label_value(RIGHT - 14, y + 38, _plabel,
+                    doc.clip(str(program["issue"] or "-"), F["ar_bold"], 10, _pavail), 10)
     doc.label_value(M + 300, y + 38, "نوع الغرفة:", p["occupancy_label"], 10)
-    doc.label_value(RIGHT - 14, y + 54, "خط السير:", program["itinerary"] or "-", 9.2)
-    doc.label_value(RIGHT - 14, y + 70, "التواريخ:", program["dates_text"] or "-", 9.2)
-    doc.label_value(M + 300, y + 70, "عدد الأفراد:", str(p["travelers"]), 9.2)
-    doc.label_value(RIGHT - 14, y + 86, "فندق مكة:", program["makkah_hotel"] or "-", 8.6)
-    doc.label_value(M + 300, y + 86, "فندق المدينة:", program["madinah_hotel"] or "-", 8.6)
-    y += 88 + 14
+    _mlabel = "المستوى والمدة:"
+    _mavail = (RIGHT - 14) - (M + 300) - doc.width_of(_mlabel, F["ar"], 9.5) - 18
+    doc.label_value(RIGHT - 14, y + 54, _mlabel,
+                    doc.clip(f"{program['level']} - {program['days']} {T('يوم')}", F["ar_bold"], 9.5, _mavail), 9.5)
+    doc.label_value(M + 300, y + 54, "عدد الأفراد:", str(p["travelers"]), 9.5)
+    doc.label_value(RIGHT - 14, y + 70, "خط السير:", program["itinerary"] or "-", 9.2)
+    doc.label_value(RIGHT - 14, y + 86, "التواريخ:", program["dates_text"] or "-", 9.2)
+    doc.label_value(RIGHT - 14, y + 102, "فندق مكة:", program["makkah_hotel"] or "-", 8.6)
+    doc.label_value(M + 300, y + 102, "فندق المدينة:", program["madinah_hotel"] or "-", 8.6)
+    y += 104 + 14
 
     # جدول الحساب
     cols = [214, 58, 106, 137]
