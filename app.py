@@ -1309,7 +1309,10 @@ def client_issue(pid):
 @app.before_request
 def _ui_preview_guard():
     """واجهة التطبيق الجديدة بتيجي بـ ?ui=app — من غير الفلاج مفيش أي تغيير في اللينك."""
-    if (request.endpoint or "").startswith("client"):
+    ep = request.endpoint or ""
+    if ep.startswith("client") or ep in ("bookings","booking_view","booking_new","booking_edit",
+            "requests","programs","program_edit","posters","poster_view","reports","settings",
+            "dashboard","customers","customer_view","accounts"):
         mode = (request.args.get("ui") or "").strip()
         if mode in ("app", "classic"):
             g.ui_mode = (mode == "app")
