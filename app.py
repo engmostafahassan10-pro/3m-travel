@@ -33,6 +33,7 @@ import db as dbm
 import pdf_docs
 import poster as postermod
 import pricing
+import rates
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 OUT_DIR = os.path.join(BASE_DIR, "out")
@@ -40,7 +41,7 @@ os.makedirs(OUT_DIR, exist_ok=True)
 
 app = Flask(__name__)
 
-ASSET_VERSION = "20261227-04"   # بيتغير مع كل نشر عشان الكاش يتبطل
+ASSET_VERSION = "20261227-05"   # بيتغير مع كل نشر عشان الكاش يتبطل
 
 
 @app.context_processor
@@ -97,6 +98,17 @@ def _maintenance_guard():
             html = "<h1>التطبيق بيتحدّث دلوقتي</h1>"
         return html, 503, {"Content-Type": "text/html; charset=utf-8",
                            "Retry-After": "30"}
+    return None
+
+@app.before_request
+def _sar_rate_refresh():
+    """سعر الريال بيتحدث لوحده من مصدر خارجي كل ١٢ ساعة، في الخلفية."""
+    if request.endpoint == "static":
+        return None
+    try:
+        rates.maybe_refresh(get_conn())
+    except Exception:
+        pass
     return None
 
 _AR_DIGITS = str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")

@@ -39,7 +39,15 @@
           <div class="field"><label>سعر الرضيع</label><input name="price_infant" type="number" value="{{ st.price_infant }}"></div>
           <div class="field"><label>خصم الزيارة العائلية</label><input name="visit_discount" type="number" value="{{ st.visit_discount }}"></div>
           <div class="field"><label>سعر تذكرة الطيران</label><input name="price_ticket" type="number" value="{{ st.price_ticket }}"></div>
-          <div class="field"><label>سعر الريال</label><input name="sar_rate" value="{{ st.sar_rate }}"></div>
+          <div class="field">
+            <label>سعر الريال</label>
+            <input name="sar_rate" value="{{ st.sar_rate }}">
+            {% if st.sar_rate_at %}
+            <small class="hint">بيتحدث لوحده من {{ st.sar_rate_src or 'مصدر خارجي' }} — آخر تحديث {{ st.sar_rate_at }}</small>
+            {% else %}
+            <small class="hint">بيتحدث لوحده من مصدر خارجي كل ١٢ ساعة.</small>
+            {% endif %}
+          </div>
           <div class="field">
             <label>أرقام البوستر</label>
             <select name="digits_style">
