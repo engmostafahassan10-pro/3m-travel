@@ -131,6 +131,15 @@ svg.ic { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-wid
 .terms-body li { margin-bottom: 8px; }
 .terms-body .note { margin: 12px 0 0; font-size: 15.5px; color: var(--muted); background: #F6FAFF; border-radius: 12px; padding: 12px 14px; }
 
+/* سعر الطفل والرضيع والتذكرة الخاص بكل بوستر */
+.terms-body .extra-note { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; }
+.extra-note .px { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 5px; }
+.extra-note .px:not(:last-child)::after { content: "·"; color: #9AA7B8; margin-inline-start: 10px; }
+.extra-note .px b { font-weight: 700; color: #26384A; }
+.extra-note .px .v { font-weight: 700; color: var(--blue); }
+.extra-note .px em { font-style: normal; font-size: 14.5px; color: var(--muted); }
+.extra-note .season { font-weight: 700; color: var(--blue); }
+
 /* التذييل */
 .foot { text-align: center; padding: 26px 10px 10px; color: var(--muted); font-size: 16px; }
 .foot .name { font-weight: 700; color: var(--navy); font-size: 18px; }
@@ -551,3 +560,10 @@ html[data-theme="dark"] .bst { background: #22384B !important; color: #CFE6FF !i
 html[data-theme="dark"] .bst.ok { background: #12312A !important; color: #9FE6C6 !important; }
 html[data-theme="dark"] .bst.wait { background: #3A2E14 !important; color: #E0A94A !important; }
 html[data-theme="dark"] .bst.off { background: #3A2020 !important; color: #F2AEA7 !important; }
+
+/* أسعار الطفل والرضيع والتذكرة — الوضع الليلي */
+html[data-theme="dark"] .extra-note .px b,
+html[data-theme="dark"] .extra-note .px .v,
+html[data-theme="dark"] .extra-note .season { color: #CFE6FF !important; }
+html[data-theme="dark"] .extra-note .px em { color: #9DB1C4 !important; }
+html[data-theme="dark"] .extra-note .px:not(:last-child)::after { color: #6F8399 !important; }

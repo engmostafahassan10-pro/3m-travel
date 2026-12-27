@@ -28,9 +28,16 @@
         <li>عدد <b>٢</b> صورة بخلفية بيضاء.</li>
         <li>تصريح سفر لمن في سن التجنيد أو من يُطلب منه ذلك.</li>
       </ul>
-      <p class="note">
-        الطفل بدون سرير (من ٢ إلى ١٢ سنة) ٤٤٬٠٠٠ ج.م · الرضيع أقل من سنتين ٢٥٬٠٠٠ ج.م · تذكرة الطيران ٢٥٬٠٠٠ ج.م
+      {% if extras %}
+      {% for g in extras %}
+      <p class="note extra-note">
+        {% if g.season %}<span class="px season">{{ g.season }}</span>{% endif %}
+        {% if g.child is not none %}<span class="px"><b>طفل بدون سرير (من ٢ إلى ١٢ سنة)</b> <span class="v">{{ g.child|ar }} ج.م</span></span>{% endif %}
+        {% if g.infant is not none %}<span class="px"><b>الرضيع أقل من سنتين</b> <span class="v">{{ g.infant|ar }} ج.م</span></span>{% endif %}
+        {% for t in g.tickets %}<span class="px"><b>تذكرة الطيران</b> <em>{{ t.route }}</em> <span class="v">{{ t.value|ar }} ج.م</span></span>{% endfor %}
       </p>
+      {% endfor %}
+      {% endif %}
     </div>
   </details>
 {% endblock %}

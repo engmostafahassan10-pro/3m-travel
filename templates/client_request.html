@@ -17,17 +17,18 @@
 </div>
 
 <form method="post" class="req-form"
-      data-child="{{ settings.price_child_no_bed }}"
-      data-infant="{{ settings.price_infant }}"
       data-deposit="{{ settings.deposit_percent }}">
 
   <label class="fl">البرنامج</label>
   <select class="fi" name="program_id" id="prog" required>
     <option value="">اختار البرنامج</option>
     {% for p in progs %}
+    {% set ex = (extras or {}).get(p.id) %}
     <option value="{{ p.id }}" {{ 'selected' if sel|string == p.id|string }}
             data-double="{{ p.price_double }}" data-triple="{{ p.price_triple }}"
-            data-quad="{{ p.price_quad }}">
+            data-quad="{{ p.price_quad }}"
+            data-child="{{ ex.child if ex and ex.child is not none else '' }}"
+            data-infant="{{ ex.infant if ex and ex.infant is not none else '' }}">
       {{ p.level }} — {{ p.days|ar }} يوم — {{ p.dates_text|ard }}
     </option>
     {% endfor %}
@@ -72,6 +73,7 @@
   <div class="estimate">
     <div class="est-row"><span>تقدير الإجمالي</span><b id="est-total">—</b></div>
     <div class="est-row"><span>المقدم المتوقع ({{ settings.deposit_percent|ar }}٪)</span><b id="est-dep" class="green">—</b></div>
+    <p class="est-note" id="est-missing" hidden></p>
     <p class="est-note">التقدير للتوضيح — السعر النهائي بيتأكد من المكتب قبل الحجز.</p>
   </div>
 
@@ -85,8 +87,12 @@
   var form = document.querySelector('.req-form');
   if (!form) return;
   var prog = document.getElementById('prog');
-  var childPrice = Number(form.dataset.child || 0);
-  var infantPrice = Number(form.dataset.infant || 0);
+  function extraFor(key) {
+    if (!prog.value) return null;
+    var opt = prog.options[prog.selectedIndex];
+    var raw = opt.getAttribute('data-' + key);
+    return (raw === null || raw === '') ? null : Number(raw);
+  }
   var depPct = Number(form.dataset.deposit || 60);
   var rooms = form.querySelectorAll('input[name="occupancy"]');
   var travelers = form.querySelector('input[name="travelers"]');
@@ -121,7 +127,19 @@
     var t = Math.max(1, Number(travelers.value || 1));
     var c = Math.max(0, Number(children.value || 0));
     var inf = Math.max(0, Number(infants.value || 0));
-    var total = unit * t + c * childPrice + inf * infantPrice;
+    var childPrice = extraFor('child');
+    var infantPrice = extraFor('infant');
+    var missing = [];
+    if (c > 0 && childPrice === null) missing.push('الطفل');
+    if (inf > 0 && infantPrice === null) missing.push('الرضيع');
+    var hint = document.getElementById('est-missing');
+    if (hint) {
+      hint.hidden = missing.length === 0;
+      hint.textContent = missing.length
+        ? 'سعر ' + missing.join(' و') + ' مش مطبوع على بوستر البرنامج — المكتب هيحدده ويبلغك قبل تأكيد الحجز.'
+        : '';
+    }
+    var total = unit * t + c * (childPrice || 0) + inf * (infantPrice || 0);
     var dep = Math.round(total * depPct / 100 / 50) * 50;
     var tEl = document.getElementById('est-total');
     var dEl = document.getElementById('est-dep');

@@ -43,8 +43,14 @@
             <label>البرنامج</label>
             <select name="program_id" id="program_id" required data-msg="اختار البرنامج">
               {% for p in progs %}
+              {% set ex = (extras or {}).get(p.id) %}
               <option value="{{ p.id }}" {{ 'selected' if (form.program_id|string) == (p.id|string) }} data-double="{{ p.price_double }}" data-triple="{{ p.price_triple }}"
-                      data-quad="{{ p.price_quad }}" data-label="{{ p.level }} {{ p.days }} يوم">
+                      data-quad="{{ p.price_quad }}" data-label="{{ p.level }} {{ p.days }} يوم"
+                      data-child="{{ ex.child if ex and ex.child is not none else '' }}"
+                      data-infant="{{ ex.infant if ex and ex.infant is not none else '' }}"
+                      data-ticket="{{ ex.ticket if ex and ex.ticket is not none else '' }}"
+                      data-ticket-route="{{ ex.ticket_route if ex else '' }}"
+                      data-season="{{ ex.season if ex else '' }}">
                 {{ p.issue }} — {{ p.level }} {{ p.days }} يوم — {{ p.dates_text }}{{ ' — ' + p.status if p.status and p.status != 'متاح' else '' }}
               </option>
               {% endfor %}
@@ -75,6 +81,19 @@
           <div class="field">
             <label>عدد تذاكر الطيران</label>
             <input name="tickets" id="tickets" type="number" min="0" value="{{ form.tickets or 0 }}">
+          </div>
+          <div class="field">
+            <label>سعر الطفل بدون سرير</label>
+            <input name="child_price" id="child_price" type="number" min="0" value="{{ form.child_price or '' }}">
+          </div>
+          <div class="field">
+            <label>سعر الرضيع</label>
+            <input name="infant_price" id="infant_price" type="number" min="0" value="{{ form.infant_price or '' }}">
+          </div>
+          <div class="field">
+            <label>سعر تذكرة الطيران</label>
+            <input name="ticket_price" id="ticket_price" type="number" min="0" value="{{ form.ticket_price or '' }}">
+            <span class="hint" id="ticket_hint"></span>
           </div>
           <div class="field">
             <label class="check" style="margin-top:22px">
@@ -132,9 +151,6 @@
 
 <script>
 const CFG = {
-  child: {{ settings.price_child_no_bed|int }},
-  infant: {{ settings.price_infant|int }},
-  ticket: {{ settings.price_ticket|int }},
   discount: {{ settings.visit_discount|int }},
   pct: {{ settings.deposit_percent|int }}
 };
@@ -155,6 +171,19 @@ document.getElementById('bookingForm').addEventListener('submit', function (e) {
 }, true);
 const fmt = n => (Math.round(n) || 0).toLocaleString('en-US');
 
+function fillPosterPrices() {
+  const opt = $('program_id').selectedOptions[0];
+  if (!opt) return;
+  const map = {child_price: 'child', infant_price: 'infant', ticket_price: 'ticket'};
+  Object.keys(map).forEach(function (id) {
+    const v = opt.dataset[map[id]];
+    $(id).value = (v === undefined || v === '') ? '' : v;
+  });
+  const hint = $('ticket_hint');
+  const route = opt.dataset.ticketRoute || '';
+  hint.textContent = route ? 'خط السير: ' + route : '';
+}
+
 function recalc() {
   const opt = $('program_id').selectedOptions[0];
   const occ = $('occupancy').value;
@@ -165,9 +194,12 @@ function recalc() {
   const tickets = Math.max(0, parseInt($('tickets').value || 0));
   const disc = $('visit_discount').checked ? CFG.discount : 0;
 
+  const childPrice = Math.max(0, parseInt($('child_price').value || 0));
+  const infantPrice = Math.max(0, parseInt($('infant_price').value || 0));
+  const ticketPrice = Math.max(0, parseInt($('ticket_price').value || 0));
   const base = unit * pax;
-  const kidsTotal = kids * CFG.child + babies * CFG.infant;
-  const ticketsTotal = tickets * CFG.ticket;
+  const kidsTotal = kids * childPrice + babies * infantPrice;
+  const ticketsTotal = tickets * ticketPrice;
   const total = Math.max(0, base + kidsTotal + ticketsTotal - disc);
   const deposit = Math.min(total, Math.round(total * CFG.pct / 100 / 50) * 50);
 
@@ -185,9 +217,12 @@ function recalc() {
   const paid = Math.max(0, parseInt(paidEl.value || 0));
   $('s_remaining').textContent = fmt(Math.max(0, total - paid)) + ' ج.م';
 }
-['program_id', 'occupancy', 'travelers', 'children', 'infants', 'tickets', 'visit_discount']
+$('program_id').addEventListener('change', function () { fillPosterPrices(); recalc(); });
+['occupancy', 'travelers', 'children', 'infants', 'tickets', 'visit_discount',
+ 'child_price', 'infant_price', 'ticket_price']
   .forEach(id => { $(id).addEventListener('change', recalc); $(id).addEventListener('input', recalc); });
 $('paid_amount').addEventListener('input', e => { e.target.dataset.touched = '1'; recalc(); });
+fillPosterPrices();
 recalc();
 </script>
 {% endblock %}

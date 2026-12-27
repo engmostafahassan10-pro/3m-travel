@@ -22,8 +22,14 @@ def unit_price(program, occupancy: str) -> int:
 
 
 def calculate(program, occupancy, travelers, children, infants, tickets,
-              visit_discount, settings) -> dict:
-    """يرجع تفصيل الحساب كاملاً."""
+              visit_discount, settings, extras=None) -> dict:
+    """يرجع تفصيل الحساب كاملاً.
+
+    extras = أسعار الطفل والرضيع والتذكرة الخاصة ببوستر البرنامج
+    ({"child":..,"infant":..,"ticket":..}). لو اتبعتت، هي اللي بتحسب،
+    واللي مش موجود فيها بيتساب صفر — مش بنخترع سعر من إعدادات عامة.
+    لو مفيش extras خالص (برنامج من غير بوستر معروف) بنرجع للإعدادات العامة.
+    """
     travelers = max(1, int(travelers or 1))
     children = max(0, int(children or 0))
     infants = max(0, int(infants or 0))
@@ -32,9 +38,21 @@ def calculate(program, occupancy, travelers, children, infants, tickets,
     unit = unit_price(program, occupancy)
     base = unit * travelers
 
-    child_price = int(settings.get("price_child_no_bed") or 0)
-    infant_price = int(settings.get("price_infant") or 0)
-    ticket_price = int(settings.get("price_ticket") or 0)
+    missing = []
+    if extras is None:
+        child_price = int(settings.get("price_child_no_bed") or 0)
+        infant_price = int(settings.get("price_infant") or 0)
+        ticket_price = int(settings.get("price_ticket") or 0)
+    else:
+        def _pick(key):
+            val = extras.get(key)
+            if val is None or val == "":
+                missing.append(key)
+                return 0
+            return int(val)
+        child_price = _pick("child")
+        infant_price = _pick("infant")
+        ticket_price = _pick("ticket")
     discount_value = int(settings.get("visit_discount") or 0) if visit_discount else 0
 
     children_total = children * child_price
@@ -70,6 +88,9 @@ def calculate(program, occupancy, travelers, children, infants, tickets,
         "deposit_percent": pct,
         "deposit_amount": deposit,
         "remaining_after_deposit": total - deposit,
+        "missing_prices": missing,
+        "season": (extras or {}).get("season", "") if isinstance(extras, dict) else "",
+        "ticket_route": (extras or {}).get("ticket_route", "") if isinstance(extras, dict) else "",
     }
 
 

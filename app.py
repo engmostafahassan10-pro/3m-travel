@@ -40,7 +40,7 @@ os.makedirs(OUT_DIR, exist_ok=True)
 
 app = Flask(__name__)
 
-ASSET_VERSION = "20261227-01"   # بيتغير مع كل نشر عشان الكاش يتبطل
+ASSET_VERSION = "20261227-02"   # بيتغير مع كل نشر عشان الكاش يتبطل
 
 
 @app.context_processor
@@ -373,7 +373,8 @@ def _account_bookings(acc):
 
 def _account_requests(acc):
     return get_conn().execute(
-        """SELECT r.*, p.level, p.days, p.dates_text, p.price_double, p.price_triple, p.price_quad
+        """SELECT r.*, p.level, p.days, p.dates_text, p.price_double, p.price_triple, p.price_quad,
+                  p.poster_id, p.itinerary
            FROM booking_requests r JOIN programs p ON p.id = r.program_id
            WHERE r.account_id = ? ORDER BY r.id DESC""", (acc["id"],)).fetchall()
 
@@ -382,9 +383,10 @@ def _request_estimate(r, st=None):
     """تقدير الإجمالي والمقدم لطلب (من غير بيانات دفع)."""
     keys = r.keys() if hasattr(r, "keys") else []
     program = {k: (r[k] if k in keys else 0)
-               for k in ("price_double", "price_triple", "price_quad")}
+               for k in ("price_double", "price_triple", "price_quad", "poster_id",
+                         "dates_text", "itinerary")}
     return pricing.calculate(program, r["occupancy"], r["travelers"], r["children"],
-                             r["infants"], 0, False, st or settings())
+                             r["infants"], 0, False, st or settings(), program_extras(program))
 
 
 # ------------------------------------------------------------------ الرئيسية
@@ -674,7 +676,7 @@ def booking_new():
 
     def render_form(errors=None):
         return render_template(
-            "booking_form.html", progs=progs,
+            "booking_form.html", progs=progs, extras={p["id"]: program_extras(p) for p in progs},
             customers=conn.execute("SELECT id, name, phone FROM customers ORDER BY name").fetchall(),
             customer_id=_int(request.args.get("customer_id")),
             preset_date=date.today().isoformat(),
@@ -700,10 +702,18 @@ def booking_new():
             return render_form({"program": "اختار البرنامج الأول"})
 
         st = settings()
+        extras = program_extras(program)
+        if extras is not None:
+            # المكتب يقدر يكتب السعر بنفسه لو البوستر مش مطبوع فيه رقم
+            for key, field in (("child", "child_price"), ("infant", "infant_price"),
+                               ("ticket", "ticket_price")):
+                raw = (f.get(field) or "").strip()
+                if raw != "":
+                    extras[key] = _int(raw)
         breakdown = pricing.calculate(
             program, f.get("occupancy", "double"), _int(f.get("travelers"), 1),
             _int(f.get("children")), _int(f.get("infants")), _int(f.get("tickets")),
-            bool(f.get("visit_discount")), st)
+            bool(f.get("visit_discount")), st, extras)
 
         booking_date = f.get("booking_date") or date.today().isoformat()
         due_date = f.get("due_date") or pricing.default_due_date(booking_date)
@@ -773,6 +783,19 @@ def booking_delete(bid):
 
 
 # ------------------------------------------------------------------ المستندات
+def _poster_price(booking_row, key):
+    """سعر الطفل/الرضيع/التذكرة من بوستر البرنامج — للإيصال والعقد."""
+    program = get_conn().execute("SELECT * FROM programs WHERE id=?",
+                                 (booking_row["program_id"],)).fetchone()
+    extras = program_extras(program)
+    if extras is None:
+        field = {"child": "price_child_no_bed", "infant": "price_infant",
+                 "ticket": "price_ticket"}[key]
+        return int(settings().get(field) or 0)
+    val = extras.get(key)
+    return int(val) if val not in (None, "") else 0
+
+
 def _doc_context(bid):
     conn = get_conn()
     row = _booking_full(bid)
@@ -788,9 +811,9 @@ def _doc_context(bid):
         "travelers": row["travelers"], "unit_price": row["unit_price"], "base":
             int(row["unit_price"] or 0) * int(row["travelers"] or 1),
         "children": row["children"], "infants": row["infants"], "tickets": row["tickets"],
-        "child_price": int(settings().get("price_child_no_bed") or 0),
-        "infant_price": int(settings().get("price_infant") or 0),
-        "ticket_price": int(settings().get("price_ticket") or 0),
+        "child_price": _poster_price(row, "child"),
+        "infant_price": _poster_price(row, "infant"),
+        "ticket_price": _poster_price(row, "ticket"),
         "discount": int(settings().get("visit_discount") or 0) if row["visit_discount"] else 0,
         "total": int(row["total"] or 0), "deposit_percent": int(row["deposit_percent"] or 60),
         "deposit_amount": int(row["deposit_amount"] or 0),
@@ -1158,6 +1181,7 @@ def client_issue(pid):
     rows = [r for r in _programs(status="متاح") if (r["poster_id"] or 0) == pid]
     return render_template("client_poster.html", cards=_client_cards(rows, st, wa),
                            poster=poster, title=(poster["title"] if poster else NO_POSTER),
+                           extras=poster_extras(poster),
                            settings=st, wa=wa, active="client")
 
 
@@ -1480,9 +1504,11 @@ def client_request():
     st = settings()
     progs = _programs(status="متاح")
 
+    ex_map = {p["id"]: program_extras(p) for p in progs}
+
     if request.method != "POST":
         return render_template("client_request.html", st=st, progs=progs, errors={},
-                               form={}, acc=acc, active="client")
+                               extras=ex_map, form={}, acc=acc, active="client")
 
     conn = get_conn()
     f = request.form
@@ -1506,7 +1532,7 @@ def client_request():
 
     if errors:
         return render_template("client_request.html", st=st, progs=progs, errors=errors,
-                               form=f, acc=acc, active="client")
+                               extras=ex_map, form=f, acc=acc, active="client")
 
     with conn:
         conn.execute(
@@ -1618,7 +1644,7 @@ def request_approve(rid):
 
     st = settings()
     bd = pricing.calculate(program, r["occupancy"], r["travelers"], r["children"],
-                           r["infants"], 0, False, st)
+                           r["infants"], 0, False, st, program_extras(program))
     cust_id = acc["customer_id"]
     with conn:
         if not cust_id:
@@ -1656,6 +1682,87 @@ def request_reject(rid):
 POSTER_DIR = os.path.join(dbm.DATA_DIR, "posters")
 POSTER_MAX_BYTES = 12 * 1024 * 1024
 POSTER_TYPES = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png"}
+
+# سعر الطفل والرضيع وتذكرة الطيران زي ما هو مطبوع على كل بوستر —
+# المصدر صورة البوستر نفسها، مش رقم عام. البوستر اللي فيه سعرين حسب خط السير
+# بيطلع السعرين، واللي فيه سعرين حسب الموسم (شعبان / رمضان) بيطلع مجموعتين.
+POSTER_EXTRAS = {
+    "seed-issue7-ramadan.jpg": [
+        {"season": "", "child": 44000, "infant": 25000,
+         "tickets": [{"route": "ق – جدة – مدينة – ق أو العكس", "value": 25000}]},
+    ],
+    "20261224-104553-e874a8a7.jpg": [
+        {"season": "", "child": 32000, "infant": 16000,
+         "tickets": [{"route": "ق – جدة – ق", "value": 14500},
+                     {"route": "ق – جدة – مدينة – ق", "value": 17000}]},
+    ],
+    "20261224-104611-74d8524f.jpg": [
+        {"season": "", "child": 32000, "infant": 16000,
+         "tickets": [{"route": "ق – جدة – مدينة – ق أو العكس", "value": 16500}]},
+    ],
+    "20261224-104619-5f99e897.jpg": [
+        {"season": "", "child": 37000, "infant": 21000,
+         "tickets": [{"route": "ق – جدة – ق", "value": 20000},
+                     {"route": "ق – جدة – مدينة – ق", "value": 22000}]},
+    ],
+    "20261224-104627-d786f366.jpg": [
+        {"season": "شعبان", "child": 32000, "infant": 16000,
+         "tickets": [{"route": "ق – جدة – ق", "value": 14500},
+                     {"route": "ق – جدة – مدينة – ق", "value": 17000}]},
+        {"season": "شعبان / رمضان", "child": 37000, "infant": 21000,
+         "tickets": [{"route": "ق – جدة – مدينة – ق", "value": 21000}]},
+    ],
+}
+
+
+def poster_extras(row):
+    """بيانات الطفل والرضيع والتذكرة الخاصة بالبوستر (أو فاضية لو مفيش)."""
+    if not row:
+        return []
+    return POSTER_EXTRAS.get((row["filename"] or "").strip(), [])
+
+
+def program_extras(program):
+    """أسعار الطفل والرضيع والتذكرة الخاصة ببرنامج: من بوستره، وبموسمه، وبخط سيره.
+
+    بيرجع None لو البرنامج مالوش بوستر معروف (ساعتها الحساب بيرجع للإعدادات العامة)،
+    وبيرجع قيم None للأرقام اللي البوستر مش مطبوع فيها عشان مبتتخترعش.
+    """
+    if program is None:
+        return None
+    try:
+        poster_id = program["poster_id"]
+        dates = program["dates_text"] or ""
+        itinerary = program["itinerary"] or ""
+    except (KeyError, IndexError, TypeError):
+        return None
+    row = get_conn().execute("SELECT filename FROM posters WHERE id=?", (poster_id or 0,)).fetchone()
+    groups = POSTER_EXTRAS.get(((row["filename"] if row else "") or "").strip(), [])
+    if not groups:
+        return None
+    group = groups[0]
+    if len(groups) > 1:
+        for g in groups:
+            season = g.get("season") or ""
+            if ("رمضان" in season) == ("رمضان" in dates):
+                group = g
+                break
+    tickets = group.get("tickets") or []
+    ticket = None
+    if len(tickets) == 1:
+        ticket = tickets[0]
+    elif tickets:
+        want_madina = "مدينة" in itinerary
+        for t in tickets:
+            if ("مدينة" in t["route"]) == want_madina:
+                ticket = t
+                break
+        if ticket is None:
+            ticket = tickets[0]
+    return {"child": group.get("child"), "infant": group.get("infant"),
+            "ticket": ticket["value"] if ticket else None,
+            "ticket_route": ticket["route"] if ticket else "",
+            "season": group.get("season") or ""}
 
 
 def _poster_dir() -> str:

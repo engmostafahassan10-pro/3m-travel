@@ -811,3 +811,13 @@ EN.update({
         "The app you install on the iPhone is the same one on the laptop and on Android — same data, same programs and prices, and every change reaches all three at the same moment. It needs internet to work.",
     "افتح التطبيق": "Open the app",
 })
+
+EN.update({
+    # ---------- سعر الطفل والرضيع والتذكرة (بوستر ببوستر) ----------
+    "طفل بدون سرير (من ٢ إلى ١٢ سنة)": "Child without bed (2 to 12 years)",
+    "الرضيع أقل من سنتين": "Infant under 2",
+    "تذكرة الطيران": "Flight ticket",
+    "شعبان": "Shaaban",
+    "شعبان / رمضان": "Shaaban / Ramadan",
+    "أو العكس": "or the reverse",
+})
