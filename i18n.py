@@ -2,6 +2,49 @@
 """قاموس الترجمة: عربي -> إنجليزي. المفاتيح هي النص العربي بالظبط زي ما بيظهر في الشاشة."""
 
 EN = {
+
+    # ---------- مستويات البرامج ----------
+    "اقتصادي": "Economy",
+    "اقتصادي مميز": "Economy Plus",
+    "3 نجوم": "3 stars",
+    "4 نجوم": "4 stars",
+    "5 نجوم": "5 stars",
+
+    # ---------- إضافات فحص الجودة 2 ----------
+    "تثبيت التطبيق على الآيفون": "Install the app on iPhone",
+    "الآيفون مش بينزّل ملف APK زي الأندرويد — بتثبت التطبيق من سفاري في خطوتين، وأيقونته بتقعد على شاشتك زي أي تطبيق تاني.": "iPhone does not download an APK like Android — you add the app from Safari in two steps and its icon stays on your home screen like any other app.",
+    "افتح اللينك في سفاري": "Open the link in Safari",
+    "من سفاري بالظبط، مش من كروم أو أي متصفح تاني — التثبيت بيشتغل من سفاري بس.": "In Safari exactly, not Chrome or any other browser — installing works from Safari only.",
+    "اضغط زرار المشاركة": "Tap the Share button",
+    "هتلاقيه في شريط سفاري تحت: مربع صغير فيه سهم طالع لفوق.": "It is in the Safari bar below: a small square with an arrow pointing up.",
+    "اختار «إضافة إلى الشاشة الرئيسية»": "Choose “Add to Home Screen”",
+    "انزل شوية في القايمة لحد ما تلاقيها، واضغط عليها.": "Scroll down the list until you find it, then tap it.",
+    "اضغط «إضافة» فوق": "Tap “Add” at the top",
+    "وبعدها هتلاقي أيقونة 3M على شاشة الآيفون، وتفتحها زي أي تطبيق.": "The 3M icon then appears on the iPhone screen and opens like any app.",
+    "التطبيق اللي هتثبته على الآيفون هو نفسه اللي على اللاب واللي على الأندرويد — نفس البيانات ونفس البرامج والأسعار، وكل تعديل بيوصل للتلاتة في نفس اللحظة. ومحتاج إنترنت عشان يشتغل.": "The app you install on iPhone is the same one on the laptop and on Android — same data, same programs and prices, and every change reaches all three at the same moment. It needs internet to work.",
+    "افتح التطبيق": "Open the app",
+    "اختار الدخول": "Choose how to sign in",
+    "صاحب الشركة": "Company owner",
+    "دخول بإيميلك وباسووردك": "Sign in with your email and password",
+    "سجّل وشوف البرامج والأسعار": "Sign up and see the programs and prices",
+    "الحج والعمرة | تأشيرات وإقامة وانتقالات ومرشدين": "Hajj & Umrah | visas, residency, transfers and guides",
+    "مكتب 3M للسياحة": "3M Travel",
+    "مكتب 3M للسياحة — اختار الدخول": "3M Travel — choose how to sign in",
+    "تثبيت على الآيفون": "Install on iPhone",
+    "تثبيت على الآيفون — مكتب 3M للسياحة": "Install on iPhone — 3M Travel",
+    "مكتب 3M للسياحة — يناير": "3M Travel — January",
+    "إعادة الضبط": "Reset",
+    "تعديل برنامج": "Edit program",
+    "بوستر: ": "Poster: ",
+
+    # ---------- إضافات فحص الجودة ----------
+    "احجز الآن": "Book now",
+    "كل البوسترات": "All posters",
+    "اطلب الحجز": "Request booking",
+    "إيقاف": "Suspend",
+    "تعيين": "Set",
+    "حجز": "Booking",
+    "عميل": "Client",
     # ---------- التنقل والعام ----------
     "رجوع": "Back",
     "الرئيسية": "Home",

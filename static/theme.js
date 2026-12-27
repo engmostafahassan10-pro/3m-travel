@@ -8,6 +8,40 @@
     "مايو": "May", "يونيو": "June", "يوليو": "July", "أغسطس": "August",
     "سبتمبر": "September", "أكتوبر": "October", "نوفمبر": "November", "ديسمبر": "December"
   };
+  var HIJRI = {
+    "محرم": "Muharram", "صفر": "Safar", "ربيع الأول": "Rabi al-Awwal", "ربيع الآخر": "Rabi al-Thani",
+    "جمادى الأولى": "Jumada al-Awwal", "جمادى الآخرة": "Jumada al-Thani", "رجب": "Rajab",
+    "شعبان": "Shaaban", "رمضان": "Ramadan", "شوال": "Shawwal",
+    "ذو القعدة": "Dhul Qadah", "ذو الحجة": "Dhul Hijjah"
+  };
+  var MONTHS_ALL = {};
+  (function () {
+    var k;
+    for (k in HIJRI) MONTHS_ALL[k] = HIJRI[k];
+    for (k in MONTHS) MONTHS_ALL[k] = MONTHS[k];
+  })();
+  // ترجمة أي نص فيه اسم شهر (ميلادي أو هجري) أو كلمة «العودة»
+  var PHRASES = {
+    "تحديث الإصدار السادس": "Edition 6 update",
+    "الإصدار السادس": "Edition 6", "الإصدار السابع": "Edition 7", "الإصدار الثامن": "Edition 8",
+    "رحلات رمضان": "Ramadan trips", "رحلات يناير": "January trips",
+    "مكتب 3M للسياحة": "3M Travel"
+  };
+  function monthize(key) {
+    var out = key, changed = false, m;
+    for (m in PHRASES) {
+      if (out.indexOf(m) !== -1) { out = out.split(m).join(PHRASES[m]); changed = true; }
+    }
+    for (m in MONTHS_ALL) {
+      if (out.indexOf(m) !== -1) { out = out.split(m).join(MONTHS_ALL[m]); changed = true; }
+    }
+    if (out.indexOf("العودة") !== -1) { out = out.split("العودة").join("return"); changed = true; }
+    if (out.indexOf("عودة") !== -1) { out = out.split("عودة").join("return"); changed = true; }
+    if (out.indexOf("أو") !== -1 && /[0-9\u0660-\u0669]/.test(out)) {
+      out = out.replace(/\s+أو\s+/g, " or "); changed = true;
+    }
+    return changed ? out : null;
+  }
   var RULES = [
     [/^أهلاً يا\s*(.*)$/, function (m) { return "Welcome, " + m[1]; }],
     [/^أهلاً\s+(.+)$/, function (m) { return "Welcome, " + m[1]; }],
@@ -32,14 +66,29 @@
     [/^طلب رقم (\d+) · (.*)$/, function (m) { return "Request no. " + m[1] + " · " + m[2]; }],
     [/^·\s*جواز\s+(.*)$/, function (m) { return "· Passport " + m[1]; }],
     [/^الطفل بدون سرير \(من ٢ إلى ١٢ سنة\) (.*) · الرضيع أقل من سنتين (.*) · تذكرة الطيران (.*)$/,
-      function (m) { return "Child without bed (2 to 12 years) " + m[1] + " · Infant under 2 " + m[2] + " · Flight ticket " + m[3]; }],
+      function (m) { return "Child without bed (2 to 12 years) " + egp(m[1]) + " · Infant under 2 " + egp(m[2]) + " · Flight ticket " + egp(m[3]); }],
     [/^(\d+)\s*برنامج في (\d+) بوستر · (\d+) متاح للعملاء · (\d+) اكتمل العدد · (\d+) منتهي$/,
       function (m) { return m[1] + " programs across " + m[2] + " posters · " + m[3] + " available to clients · " + m[4] + " full · " + m[5] + " expired"; }],
-    [/^(\d+)\s*بوستر محفوظ · (.+)$/, function (m) { return m[1] + " posters saved · " + lookup(m[2]); }]
+    [/^(\d+)\s*بوستر محفوظ · (.+)$/, function (m) { return m[1] + " posters saved · " + lookup(m[2]); }],
+    [/^([\u0660-\u0669]+)\s*يوم$/, function (m) { return arDigits(m[1]) + " days"; }],
+    [/^بوستر: (.+)$/, function (m) { return "Poster: " + lookup(m[1]); }],
+    [/^([\u0660-\u0669]+)\s*برنامج · السعر للفرد في الغرفة · اختار البرنامج اللي يناسبك واضغط «(احجز الآن|اطلب الحجز)»$/,
+      function (m) {
+        return arDigits(m[1]) + " programs · price per person in the room · pick the program that suits you and tap \u201c" +
+          (m[2] === "احجز الآن" ? "Book now" : "Request booking") + "\u201d";
+      }],
+    [/^الطفل بدون سرير \(من ٢ إلى ١٢ سنة\)\s*(.+?)\s*·\s*الرضيع أقل من سنتين\s*(.+?)\s*·\s*تذكرة الطيران\s*(.+)$/,
+      function (m) { return "Child without bed (2 to 12 years) " + egp(m[1]) + " · Infant under 2 " + egp(m[2]) + " · Flight ticket " + egp(m[3]); }],
+    [/^الطفل بدون سرير \(من ٢ إلى ١٢ سنة\)\s*(.+?)\s*·\s*الرضيع أقل من سنتين\s*(.+)$/,
+      function (m) { return "Child without bed (2 to 12 years) " + egp(m[1]) + " · Infant under 2 " + egp(m[2]); }]
   ];
 
   var NORM = {};
   for (var k0 in EN) { NORM[k0.replace(/\s+/g, " ").trim()] = EN[k0]; }
+
+  function egp(s) {
+    return arDigits(String(s).replace(/\s*ج\.م/g, " EGP").replace(/\s*جنيه/g, " EGP"));
+  }
 
   function arDigits(s) {
     return String(s).replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); });
@@ -53,6 +102,8 @@
       var m = key.match(RULES[i][0]);
       if (m) return RULES[i][1](m);
     }
+    var mz = monthize(key);
+    if (mz) return mz;
     return key;
   }
 

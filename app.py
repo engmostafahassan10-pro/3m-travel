@@ -40,7 +40,7 @@ os.makedirs(OUT_DIR, exist_ok=True)
 
 app = Flask(__name__)
 
-ASSET_VERSION = "20261227-02"   # بيتغير مع كل نشر عشان الكاش يتبطل
+ASSET_VERSION = "20261227-03"   # بيتغير مع كل نشر عشان الكاش يتبطل
 
 
 @app.context_processor
@@ -567,6 +567,8 @@ def programs_poster(pid):
 def program_form(pid=None):
     conn = get_conn()
     row = conn.execute("SELECT * FROM programs WHERE id=?", (pid,)).fetchone() if pid else None
+    if pid and not row:
+        abort(404)
     if request.method == "POST":
         f = request.form
         status = (f.get("status") or "متاح").strip()
