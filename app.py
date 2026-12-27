@@ -41,7 +41,7 @@ os.makedirs(OUT_DIR, exist_ok=True)
 
 app = Flask(__name__)
 
-ASSET_VERSION = "20261227-07"   # بيتغير مع كل نشر عشان الكاش يتبطل
+ASSET_VERSION = "20261227-08"   # بيتغير مع كل نشر عشان الكاش يتبطل
 
 
 @app.context_processor
@@ -1159,6 +1159,7 @@ def settings_backup_file(name):
 
 # ------------------------------------------------------------------ شاشة العميل
 def _client_cards(rows, st, wa):
+    wa2 = wa_number(st.get("phone2") or "") or wa   # واتساب م/مصطفى حسن
     cards = []
     for p in rows:
         prices = [
@@ -1182,7 +1183,7 @@ def _client_cards(rows, st, wa):
             "p": p,
             "contacts": contacts,
             "prices": prices,
-            "wa": ("https://wa.me/" + wa + "?text=" + quote(msg)) if wa else "",
+            "wa": ("https://wa.me/" + wa2 + "?text=" + quote(msg)) if wa2 else "",
             "tel": ("tel:+" + wa) if wa else "tel:" + str(st.get("phone1") or ""),
         })
     return cards
