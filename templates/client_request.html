@@ -17,7 +17,8 @@
 </div>
 
 <form method="post" class="req-form"
-      data-deposit="{{ settings.deposit_percent }}">
+      data-deposit="{{ settings.deposit_percent }}"
+      data-digits="{{ settings.digits_style or 'arabic' }}">
 
   <label class="fl">البرنامج</label>
   <select class="fi" name="program_id" id="prog" required>
@@ -30,6 +31,8 @@
             data-child="{{ ex.child if ex and ex.child is not none else '' }}"
             data-infant="{{ ex.infant if ex and ex.infant is not none else '' }}">
       {{ p.level }} — {{ p.days|ar }} يوم — {{ p.dates_text|ard }}
+      {% set pn = (poster_names or {}).get(p.poster_id) %}
+      {% if pn %} — {{ pn }}{% endif %}{% if p.makkah_hotel %} — {{ p.makkah_hotel }}{% endif %}
     </option>
     {% endfor %}
   </select>
@@ -131,13 +134,14 @@
     return (raw === null || raw === '') ? null : Number(raw);
   }
   var depPct = Number(form.dataset.deposit || 60);
+  var AR_DIGITS = form.dataset.digits === 'arabic';
   var rooms = form.querySelectorAll('input[name="occupancy"]');
   var travelers = form.querySelector('input[name="travelers"]');
   var children = form.querySelector('input[name="children"]');
   var infants = form.querySelector('input[name="infants"]');
 
   function fmt(n) {
-    return Number(n || 0).toLocaleString('en-US');
+    return Number(n || 0).toLocaleString(AR_DIGITS ? 'ar-EG' : 'en-US');
   }
 
   function priceFor(room) {

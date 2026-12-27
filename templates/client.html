@@ -67,9 +67,20 @@
         <li>عدد <b>٢</b> صورة بخلفية بيضاء.</li>
         <li>تصريح سفر لمن في سن التجنيد أو من يُطلب منه ذلك.</li>
       </ul>
-      <p class="note">
-        الطفل بدون سرير (من ٢ إلى ١٢ سنة) ٤٤٬٠٠٠ ج.م · الرضيع أقل من سنتين ٢٥٬٠٠٠ ج.م · تذكرة الطيران ٢٥٬٠٠٠ ج.م
-      </p>
+      {% if poster_extras_list %}
+      <div class="note">
+        {% for pe in poster_extras_list %}
+        <div class="px" style="display:block;margin:0 0 .6rem">
+          <b>{{ pe.title }}</b>
+          {% for g in pe.groups %}
+          <div style="display:block;margin-top:.2rem">
+            {% if g.season %}<b>{{ g.season }}</b>{% endif %}{% if g.child is not none %}<span style="display:inline-block;white-space:nowrap;margin:0 .45rem .15rem 0">طفل بدون سرير ٢–١٢ سنة <span class="v">{{ g.child|ar }} ج.م</span></span>{% endif %}{% if g.infant is not none %}<span style="display:inline-block;white-space:nowrap;margin:0 .45rem .15rem 0">رضيع أقل من سنتين <span class="v">{{ g.infant|ar }} ج.م</span></span>{% endif %}{% for t in g.tickets %}<span style="display:inline-block;white-space:nowrap;margin:0 .45rem .15rem 0">تذكرة <em>{{ t.route }}</em> <span class="v">{{ t.value|ar }} ج.م</span></span>{% endfor %}
+          </div>
+          {% endfor %}
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
     </div>
   </details>
 

@@ -551,7 +551,7 @@ EN.update({
     "طلب حجز جديد": "New booking request",
     "تفاصيل": "Details",
     "الإيصال": "Receipt",
-    "ده ملخص حجوزاتك وطلباتك مع مكتب مكتب 3M للسياحة.": "This is a summary of your bookings and requests with 3M Travel.",
+    "ده ملخص حجوزاتك وطلباتك مع مكتب 3M للسياحة.": "This is a summary of your bookings and requests with 3M Travel.",
     "فردان في الغرفة": "2 per room",
     "٣ أفراد في الغرفة": "3 per room",
     "٤ أفراد في الغرفة": "4 per room",

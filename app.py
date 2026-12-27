@@ -675,10 +675,11 @@ def bookings():
         params += [f"%{q}%"] * 3
     sql += " ORDER BY b.id DESC"
     rows = conn.execute(sql, params).fetchall()
+    live_rows = [r for r in rows if (r["status"] or "") != "ملغي"]
     totals = {
-        "total": sum(int(r["total"] or 0) for r in rows),
-        "paid": sum(int(r["paid_amount"] or 0) for r in rows),
-        "remaining": sum(int(r["remaining"] or 0) for r in rows),
+        "total": sum(int(r["total"] or 0) for r in live_rows),
+        "paid": sum(int(r["paid_amount"] or 0) for r in live_rows),
+        "remaining": sum(int(r["remaining"] or 0) for r in live_rows),
     }
     docs_map = docmod.states_for(conn, [r["id"] for r in rows])
     return render_template("bookings.html", rows=rows, totals=totals, status=status,
@@ -884,7 +885,8 @@ def reports():
     month_rows = conn.execute(
         """SELECT b.*, c.name AS customer_name FROM bookings b
            LEFT JOIN customers c ON c.id=b.customer_id
-           WHERE substr(b.booking_date,1,7)=? ORDER BY b.id DESC""", (month,)
+           WHERE substr(b.booking_date,1,7)=? AND b.status!='ملغي'
+           ORDER BY b.id DESC""", (month,)
     ).fetchall()
     by_program = conn.execute(
         """SELECT p.level, p.days, p.issue, COUNT(b.id) AS cnt,
@@ -897,11 +899,13 @@ def reports():
         "month_total": sum(int(r["total"] or 0) for r in month_rows),
         "month_paid": sum(int(r["paid_amount"] or 0) for r in month_rows),
         "month_count": len(month_rows),
+        # المحصّل = نفس تعريفه في الداشبورد: المدفوع على الحجوزات اللي مش ملغية
         "collected": conn.execute(
-            "SELECT COALESCE(SUM(amount),0) FROM payments").fetchone()[0],
+            "SELECT COALESCE(SUM(paid_amount),0) FROM bookings WHERE status!='ملغي'"
+        ).fetchone()[0],
         "collected_month": conn.execute(
-            "SELECT COALESCE(SUM(amount),0) FROM payments WHERE substr(paid_at,1,7)=?",
-            (month,)).fetchone()[0],
+            "SELECT COALESCE(SUM(paid_amount),0) FROM bookings "
+            "WHERE status!='ملغي' AND substr(booking_date,1,7)=?", (month,)).fetchone()[0],
     }
     return render_template("reports.html", outstanding=outstanding, month_rows=month_rows,
                            by_program=by_program, totals=totals, month=month,
@@ -1183,6 +1187,7 @@ def _client_cards(rows, st, wa):
                                             dates=p["dates_text"])
         contacts = []
         for _nm, _ph in ((st.get("contact_name"), st.get("phone1")),
+                         (st.get("contact_name"), st.get("phone3")),
                          (st.get("contact_name2"), st.get("phone2"))):
             if _ph:
                 contacts.append({"name": _nm or "", "phone": _ph})
@@ -1252,7 +1257,13 @@ def client():
     st = settings()
     wa = wa_number(st.get("phone1"))
     sections = [s for s in _program_sections(status="متاح") if s["count"]]
-    return render_template("client.html", sections=sections, settings=st, wa=wa, active="client")
+    poster_extras_list = []
+    for _p in get_conn().execute("SELECT * FROM posters ORDER BY id DESC").fetchall():
+        _g = poster_extras(_p)
+        if _g:
+            poster_extras_list.append({"title": (_p["title"] or "").strip(), "groups": _g})
+    return render_template("client.html", sections=sections, settings=st, wa=wa,
+                           poster_extras_list=poster_extras_list, active="client")
 
 
 @app.route("/ios")
@@ -1293,7 +1304,7 @@ def _office_guard():
         return None
     ep = request.endpoint or ""
     if (ep in ("static", "i18n_js", "office_lock", "office_lock_reset", "app_launcher",
-               "admin_login", "wa_channel", "ios_install", "notify_feed")
+               "admin_login", "wa_channel", "ios_install", "notify_feed", "service_worker")
             or ep.startswith("client") or session.get("office_ok")):
         return None
     return redirect(url_for("office_lock", next=request.path))
@@ -1692,10 +1703,13 @@ def client_request():
     progs = _programs(status="متاح")
 
     ex_map = {p["id"]: program_extras(p) for p in progs}
+    poster_names = {r["id"]: (r["title"] or "").strip()
+                    for r in get_conn().execute("SELECT id, title FROM posters").fetchall()}
 
     if request.method != "POST":
         return render_template("client_request.html", st=st, progs=progs, errors={},
-                               extras=ex_map, form={}, acc=acc, active="client")
+                               extras=ex_map, poster_names=poster_names, form={},
+                               acc=acc, active="client")
 
     conn = get_conn()
     f = request.form
@@ -1722,7 +1736,8 @@ def client_request():
 
     if errors:
         return render_template("client_request.html", st=st, progs=progs, errors=errors,
-                               extras=ex_map, form=f, acc=acc, active="client")
+                               extras=ex_map, poster_names=poster_names, form=f,
+                               acc=acc, active="client")
 
     with conn:
         conn.execute(

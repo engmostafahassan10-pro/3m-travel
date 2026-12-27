@@ -37,7 +37,7 @@
         <div><div class="k">التواريخ</div><div class="v">{{ b.dates_text }}</div></div>
         <div><div class="k">فندق مكة</div><div class="v">{{ b.makkah_hotel }}</div></div>
         <div><div class="k">فندق المدينة</div><div class="v">{{ b.madinah_hotel }}</div></div>
-        <div><div class="k">نوع الغرفة</div><div class="v">{{ {'double':'ثنائي','triple':'ثلاثي','quad':'رباعي'}[b.occupancy] }}</div></div>
+        <div><div class="k">نوع الغرفة</div><div class="v">{{ {'double':'ثنائي','triple':'ثلاثي','quad':'رباعي'}.get(b.occupancy, b.occupancy) }}</div></div>
         <div><div class="k">عدد الأفراد</div><div class="v">{{ b.travelers }}</div></div>
         {% if b.children %}<div><div class="k">أطفال بدون سرير</div><div class="v">{{ b.children }}</div></div>{% endif %}
         {% if b.infants %}<div><div class="k">رضع</div><div class="v">{{ b.infants }}</div></div>{% endif %}
