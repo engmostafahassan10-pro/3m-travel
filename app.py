@@ -1298,6 +1298,7 @@ def client_issue(pid):
         abort(404)
     rows = [r for r in _programs(status="متاح") if (r["poster_id"] or 0) == pid]
     return render_template("client_poster.html", cards=_client_cards(rows, st, wa),
+                           count=len(rows),
                            poster=poster, title=(poster["title"] if poster else NO_POSTER),
                            extras=poster_extras(poster),
                            settings=st, wa=wa, active="client")
