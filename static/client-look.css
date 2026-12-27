@@ -271,3 +271,31 @@ html[data-theme="dark"] .fl{ color:#A9BCCD !important; }
   .top .back-pill span{ display:none !important; }
   .top .back-pill{ padding:8px 10px !important; }
 }
+
+/* زرار الرجوع ما يظهرش في الصفحة الرئيسية (مفيش حاجة ترجع لها) */
+.top.is-home .back-pill{ display:none !important; }
+
+/* قيم تفاصيل البرنامج في الليلي: فاتحة وواضحة */
+html[data-theme="dark"] .facts .fact span{ color:#E6EEF6 !important; }
+html[data-theme="dark"] .facts .fact b{ color:#F3F7FB !important; }
+html[data-theme="dark"] .pcard .facts .fact{ border-color:#22374B !important; }
+
+/* لينك «عندك حساب؟ ادخل من هنا» في الليلي */
+html[data-theme="dark"] .auth-alt a{ color:#E8CE7B !important; }
+html[data-theme="dark"] .auth-alt{ color:#A9BCCD !important; }
+
+/* اللاب: تقليل الفراغ بين الهيدر وأول عنوان */
+@media (min-width:761px){
+  .wrap{ padding:10px 28px 40px !important; }
+  .top{ padding:14px 28px 4px !important; }
+  .lead{ padding:10px 0 6px !important; }
+}
+
+/* تكميل التباين في الليلي (فحص WCAG) */
+html[data-theme="dark"] .facts .fact{ color:#E6EEF6 !important; }
+html[data-theme="dark"] .terms li, html[data-theme="dark"] .terms-body li,
+html[data-theme="dark"] .terms b, html[data-theme="dark"] .terms-body b{ color:#E6EEF6 !important; }
+html[data-theme="dark"] .wa-qr a, html[data-theme="dark"] .qr a, html[data-theme="dark"] .wa-qr b{ color:#E8CE7B !important; }
+html[data-theme="dark"] .fb-line{ color:#8CB6FF !important; }
+html[data-theme="dark"] .pbanner b{ color:#E8CE7B !important; }
+html[data-theme="dark"] .pbanner{ color:#CFE0EE !important; }

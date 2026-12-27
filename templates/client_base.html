@@ -51,7 +51,7 @@
   <symbol id="i-bag" viewBox="0 0 24 24"><path d="M5 8h14l-1.2 12H6.2L5 8Z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></symbol>
 </svg>
 
-<header class="top">
+<header class="top{% if request.endpoint == 'client' %} is-home{% endif %}">
   <div class="client-tools">
     <button class="icon-btn" type="button" data-theme-toggle aria-label="الوضع الليلي" title="الوضع الليلي">
       <svg class="ic moon"><use href="#i-moon"/></svg><svg class="ic sun"><use href="#i-sun"/></svg>
