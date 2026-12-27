@@ -242,3 +242,8 @@ html[data-theme="dark"] .sidebar form .btn{
   background: #16202B !important; border-color: #2A3A48 !important; color: #EDF2F7 !important;
 }
 html[data-theme="dark"] .sidebar .btn .ic{ stroke: #EDF2F7 !important; }
+
+/* الوضع الليلي: نص الحالة الفاضية يبان */
+html[data-theme="dark"] .empty,
+html[data-theme="dark"] .empty p,
+html[data-theme="dark"] .empty .muted{ color: #B7C6D5 !important; }
