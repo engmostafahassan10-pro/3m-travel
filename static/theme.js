@@ -117,7 +117,8 @@
                 .replace(/\u066c/g, ",");
     }
     var keep = [];
-    str = str.replace(/([A-Za-z])(\d+)|(\d+)([A-Za-z])|\d{9,}/g, function (m) {
+    // الصفر لوحده بيفضل 0 عشان ما يبانش نقطة أو علامة
+    str = str.replace(/([A-Za-z])(\d+)|(\d+)([A-Za-z])|\d{9,}|(^|[^\d])0(?![\d])/g, function (m) {
       keep.push(m);
       return String.fromCharCode(0xE000 + keep.length - 1);
     });
