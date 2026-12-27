@@ -193,3 +193,81 @@ html[data-theme="dark"] .foot{ border-top-color:#22374B !important; color:#9FB2C
 html[data-theme="dark"] .appbar{ background:#0B1826 !important; border-top-color:#22374B !important; }
 html[data-theme="dark"] .appbar a{ color:#8FA4B8 !important; }
 html[data-theme="dark"] .appbar a.on{ color:#fff !important; }
+
+/* ---- تكميل الوضع الليلي: كل سطح لسه فاتح بيبقى غامق ---- */
+html[data-theme="dark"] .note,
+html[data-theme="dark"] .terms-body .note,
+html[data-theme="dark"] .note.extra-note{
+  background:#122334 !important; color:#CFE0EE !important; border-color:#22374B !important;
+}
+html[data-theme="dark"] .estimate{ background:#0F1E2C !important; border-color:#2A4459 !important; }
+html[data-theme="dark"] .est-row{ color:#B9CBDC !important; }
+html[data-theme="dark"] .est-row b{ color:#F3F7FB !important; }
+html[data-theme="dark"] .est-row b.green{ color:#48D18A !important; }
+html[data-theme="dark"] .est-note{ color:#9FB2C4 !important; }
+html[data-theme="dark"] .prow .occ{ color:#EAF1F8 !important; }
+html[data-theme="dark"] .prow .occ em{ color:#9FB2C4 !important; }
+html[data-theme="dark"] .prow.best .occ, html[data-theme="dark"] .prow.best .val{ color:#fff !important; }
+html[data-theme="dark"] .plist-card-count{
+  background:rgba(201,162,39,.16) !important; color:#E8CE7B !important;
+  border:1px solid rgba(201,162,39,.4) !important;
+}
+html[data-theme="dark"] .plist-card-thumb{ background:#122334 !important; }
+html[data-theme="dark"] .tag, html[data-theme="dark"] .prow .tag{ background:var(--ck-gold) !important; color:#20190A !important; }
+html[data-theme="dark"] .room{ background:#0F1E2C !important; border-color:#22374B !important; }
+html[data-theme="dark"] .room.on{ background:#16283A !important; border-color:var(--ck-gold) !important; }
+html[data-theme="dark"] .room .r-label{ color:#EAF1F8 !important; }
+html[data-theme="dark"] .room .r-price{ color:#F3F7FB !important; }
+html[data-theme="dark"] .room .r-people{ color:#9FB2C4 !important; }
+html[data-theme="dark"] .flash{ background:#132A1C !important; border-color:#2A4A32 !important; color:#BFE3C8 !important; }
+html[data-theme="dark"] .flash.warn{ background:#2A2313 !important; border-color:#4A3F2A !important; color:#F0DFB0 !important; }
+html[data-theme="dark"] .docthumb{ background:#122334 !important; }
+html[data-theme="dark"] .bst, html[data-theme="dark"] .bcard, html[data-theme="dark"] .rcard{ background:#0F1E2C !important; border-color:#22374B !important; }
+html[data-theme="dark"] .empty-box{ background:#0F1E2C !important; color:#9FB2C4 !important; }
+html[data-theme="dark"] .pbanner{ background:#122334 !important; color:#EAF1F8 !important; }
+html[data-theme="dark"] .wa-qr{ background:#0F1E2C !important; }
+html[data-theme="dark"] .foot .foot-people a, html[data-theme="dark"] .foot .foot-btns a{ background:#0F1E2C !important; border-color:#22374B !important; color:#EAF1F8 !important; }
+html[data-theme="dark"] .top .logo{ box-shadow:0 0 0 2px var(--ck-gold), 0 10px 24px -14px rgba(0,0,0,.95) !important; }
+html[data-theme="dark"] .counts .fi, html[data-theme="dark"] .fi{ background:#0B1826 !important; }
+html[data-theme="dark"] select, html[data-theme="dark"] textarea,
+html[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]){
+  background:#0B1826 !important; color:#EAF1F8 !important; border-color:#22374B !important;
+}
+html[data-theme="dark"] .lead .print{ background:#122334 !important; border-color:#22374B !important; color:#EAF1F8 !important; }
+html[data-theme="dark"] .foot{ background:transparent !important; }
+html[data-theme="dark"] .rnote{ background:#122334 !important; border-color:#22374B !important; color:#CFE0EE !important; }
+
+/* توكيد الهوية الجديدة في الليلي: بدل الأزرق الفاتح القديم */
+html[data-theme="dark"]{ --navy:#EAF1F8; --blue:#C9A227; }
+
+/* الأزرار الأساسية في الليلي: ذهبي بدل الأزرق القديم */
+html[data-theme="dark"] .btn.primary,
+html[data-theme="dark"] .btn.primary.big{
+  background:var(--ck-gold) !important; color:#20190A !important; border-color:var(--ck-gold) !important;
+  box-shadow:0 16px 28px -22px rgba(201,162,39,.9) !important;
+}
+html[data-theme="dark"] .btn.call{
+  background:#122334 !important; color:#EAF1F8 !important; border-color:rgba(201,162,39,.45) !important;
+}
+html[data-theme="dark"] .prow.best{ border-color:rgba(201,162,39,.55) !important; }
+html[data-theme="dark"] .btn.ghost{ background:#122334 !important; color:#EAF1F8 !important; border-color:#22374B !important; }
+
+/* زرار الرجوع يدخل في صف الهيدر بدل ما يركب على أيقونات الوضع واللغة */
+.top .back-pill{
+  position:static !important; inset:auto !important; order:-1 !important; margin:0 !important;
+  padding:7px 12px !important; border-radius:999px !important; font-size:12.5px !important;
+  background:#fff !important; border:1px solid var(--ck-line) !important; color:var(--ck-navy) !important;
+  box-shadow:none !important; display:inline-flex !important; align-items:center !important; gap:4px !important;
+}
+.top .back-pill .ic{ stroke:currentColor !important; }
+html[data-theme="dark"] .top .back-pill{ background:#122334 !important; border-color:#22374B !important; color:#EAF1F8 !important; }
+
+/* النصوص الثانوية أوضح شوية في الليلي */
+html[data-theme="dark"]{ --muted:#A9BCCD; }
+html[data-theme="dark"] .fl{ color:#A9BCCD !important; }
+
+/* الموبايل: زرار الرجوع أيقونة بس عشان العنوان يفضل جنب اللوجو */
+@media (max-width:760px){
+  .top .back-pill span{ display:none !important; }
+  .top .back-pill{ padding:8px 10px !important; }
+}
