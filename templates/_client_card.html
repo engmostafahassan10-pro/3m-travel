@@ -33,6 +33,14 @@
           <svg class="ic"><use href="#i-plus"/></svg> احجز الآن
         </a>
         {% endif %}
-        <a class="btn call" href="{{ c.tel }}"><svg class="ic"><use href="#i-phone"/></svg> اتصل بنا</a>
+        <div class="callboth">
+          <span class="callboth-title">للحجز والاستفسار</span>
+          {% for ct in c.contacts %}
+          <a class="btn call" href="tel:{{ ct.phone }}">
+            <svg class="ic"><use href="#i-phone"/></svg>
+            <span class="callboth-body"><b>{{ ct.name }}</b><em dir="ltr">{{ ct.phone }}</em></span>
+          </a>
+          {% endfor %}
+        </div>
       </div>
     </article>

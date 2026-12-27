@@ -101,7 +101,7 @@ svg.ic { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-wid
 }
 
 /* الأزرار */
-.acts { display: grid; grid-template-columns: 1fr auto; gap: 10px; padding: 14px; }
+.acts { display: grid; grid-template-columns: 1fr; gap: 10px; padding: 14px; }
 .acts .btn { white-space: nowrap; }
 .acts .btn.wa { font-size: 19px; padding: 0 14px; }
 .btn {
@@ -567,3 +567,12 @@ html[data-theme="dark"] .extra-note .px .v,
 html[data-theme="dark"] .extra-note .season { color: #CFE6FF !important; }
 html[data-theme="dark"] .extra-note .px em { color: #9DB1C4 !important; }
 html[data-theme="dark"] .extra-note .px:not(:last-child)::after { color: #6F8399 !important; }
+
+/* رقمين للحجز في كارت البرنامج */
+.callboth { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.callboth-title { font-size: 12.5px; font-weight: 700; color: var(--muted); letter-spacing: .2px; }
+.callboth .btn.call { display: flex; align-items: center; gap: 8px; justify-content: flex-start; text-align: start; min-width: 0; width: 100%; padding: 9px 12px; }
+.callboth-body { display: flex; flex-direction: column; line-height: 1.35; }
+.callboth-body b { font-size: 13.5px; font-weight: 800; }
+.callboth-body em { font-style: normal; font-size: 13px; font-variant-numeric: tabular-nums; opacity: .85; }
+html[lang="en"] .callboth .btn.call { justify-content: flex-start; }

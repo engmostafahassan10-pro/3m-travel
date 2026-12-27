@@ -197,6 +197,14 @@ def init_db(path: str = DB_PATH) -> None:
         """)
         for key, value in DEFAULT_SETTINGS.items():
             conn.execute("INSERT OR IGNORE INTO settings(key, value) VALUES (?,?)", (key, value))
+        # الأعمدة اللي اتضافت بعد أول نسخة من قاعدة البيانات
+        try:
+            cols = {r[1] for r in conn.execute("PRAGMA table_info(booking_requests)")}
+            if "notified_at" not in cols:
+                conn.execute("ALTER TABLE booking_requests ADD COLUMN notified_at TEXT")
+            conn.execute("CREATE INDEX IF NOT EXISTS idx_requests_notified ON booking_requests(status, notified_at)")
+        except Exception:
+            pass
         # ترقية قواعد البيانات القديمة: عمود الحالة
         cols = [r[1] for r in conn.execute("PRAGMA table_info(programs)").fetchall()]
         if "status" not in cols:

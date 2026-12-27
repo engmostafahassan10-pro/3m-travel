@@ -41,7 +41,7 @@ os.makedirs(OUT_DIR, exist_ok=True)
 
 app = Flask(__name__)
 
-ASSET_VERSION = "20261227-05"   # بيتغير مع كل نشر عشان الكاش يتبطل
+ASSET_VERSION = "20261227-07"   # بيتغير مع كل نشر عشان الكاش يتبطل
 
 
 @app.context_processor
@@ -973,6 +973,68 @@ def card():
     return render_template("card.html", image_url=image_url, active="poster")
 
 
+def _notify_token():
+    """توكن طويل بيتولد مرة واحدة وبيتحفظ في الإعدادات — بيحمي لينك الإشعارات."""
+    conn = get_conn()
+    row = conn.execute("SELECT value FROM settings WHERE key='notify_token'").fetchone()
+    token = (row["value"] if row else "") or ""
+    if not token:
+        token = secrets.token_hex(20)
+        with conn:
+            conn.execute(
+                "INSERT INTO settings(key, value) VALUES ('notify_token', ?) "
+                "ON CONFLICT(key) DO UPDATE SET value=excluded.value", (token,))
+    return token
+
+
+@app.route("/notify/<token>.json")
+def notify_feed(token):
+    """لينك إشعارات محمي بتوكن: بيرجّع طلبات الحجز الجديدة اللي لسه محدش اتبلّغ بيها.
+
+    ?take=1 معناها: اعتبرها اتسلّمت وسجّل إننا بلّغنا — عشان ماتتبعتش مرتين.
+    """
+    if not hmac.compare_digest(str(token), _notify_token()):
+        abort(404)
+    conn = get_conn()
+    rows = conn.execute(
+        """SELECT r.id, r.created_at, r.occupancy, r.travelers, r.children, r.infants,
+                  a.name AS client_name, a.phone AS client_phone,
+                  p.level, p.days, p.dates_text, p.poster_id, p.itinerary,
+                  p.price_double, p.price_triple, p.price_quad
+           FROM booking_requests r
+           LEFT JOIN accounts a ON a.id = r.account_id
+           LEFT JOIN programs p ON p.id = r.program_id
+           WHERE r.status='pending' AND (r.notified_at IS NULL OR r.notified_at='')
+           ORDER BY r.id""").fetchall()
+    out = []
+    st = settings()
+    for r in rows:
+        program = dict(r)
+        try:
+            calc = pricing.calculate(program, r["occupancy"] or "double", r["travelers"] or 1,
+                                     r["children"] or 0, r["infants"] or 0, 0, False, st,
+                                     extras=program_extras(program))
+            total = calc.get("total")
+        except Exception:
+            total = None
+        out.append({
+            "id": r["id"], "created_at": r["created_at"],
+            "client": r["client_name"] or "", "phone": r["client_phone"] or "",
+            "program": " ".join(x for x in (r["level"], f'{r["days"]} يوم' if r["days"] else "",
+                                            r["dates_text"]) if x),
+            "travelers": r["travelers"], "children": r["children"], "infants": r["infants"],
+            "total": total,
+        })
+    if request.args.get("take") == "1" and out:
+        now = datetime.now().isoformat(timespec="seconds")
+        with conn:
+            conn.executemany("UPDATE booking_requests SET notified_at=? WHERE id=?",
+                             [(now, item["id"]) for item in out])
+    return app.response_class(
+        json.dumps({"count": len(out), "pending": out}, ensure_ascii=False),
+        mimetype="application/json")
+
+
 @app.route("/i18n.js")
 def i18n_js():
     """قاموس الترجمة للواجهة (عربي -> إنجليزي) بيتقرأ من i18n.py."""
@@ -1111,8 +1173,14 @@ def _client_cards(rows, st, wa):
         msg = ("السلام عليكم مكتب 3M، عايز أحجز برنامج {level} — {days} يوم ({dates}). "
                "ممكن تفاصيل الحجز؟").format(level=p["level"], days=p["days"],
                                             dates=p["dates_text"])
+        contacts = []
+        for _nm, _ph in ((st.get("contact_name"), st.get("phone1")),
+                         (st.get("contact_name2"), st.get("phone2"))):
+            if _ph:
+                contacts.append({"name": _nm or "", "phone": _ph})
         cards.append({
             "p": p,
+            "contacts": contacts,
             "prices": prices,
             "wa": ("https://wa.me/" + wa + "?text=" + quote(msg)) if wa else "",
             "tel": ("tel:+" + wa) if wa else "tel:" + str(st.get("phone1") or ""),
@@ -1217,7 +1285,7 @@ def _office_guard():
         return None
     ep = request.endpoint or ""
     if (ep in ("static", "i18n_js", "office_lock", "office_lock_reset", "app_launcher",
-               "admin_login", "wa_channel", "ios_install")
+               "admin_login", "wa_channel", "ios_install", "notify_feed")
             or ep.startswith("client") or session.get("office_ok")):
         return None
     return redirect(url_for("office_lock", next=request.path))
@@ -1254,7 +1322,7 @@ def _start_backup_thread():
 def _auto_backup_guard():
     """نسخة احتياطية تلقائية على السيرفر كل ~٢٠ ساعة، من غير ما يفتح حد الإعدادات."""
     ep = request.endpoint or ""
-    if (ep in ("static", "office_lock", "office_lock_reset", "app_launcher",
+    if (ep in ("static", "office_lock", "office_lock_reset", "app_launcher", "notify_feed",
                "admin_login", "wa_channel")
             or ep.startswith("client")):
         return None
