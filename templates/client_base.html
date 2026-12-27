@@ -14,10 +14,11 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="description" content="{{ settings.company_ar }} — {{ settings.tagline }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='client.css') }}?v={{ asset_v }}">
+  {% if ui_app %}<link rel="stylesheet" href="{{ url_for('static', filename='app-ui.css') }}?v={{ asset_v }}">{% endif %}
   <script src="{{ url_for('i18n_js') }}?v={{ asset_v }}"></script>
   <script src="{{ url_for('static', filename='theme.js') }}?v={{ asset_v }}"></script>
 </head>
-<body>
+<body class="{{ 'ui-app' if ui_app else '' }}">
 <svg style="display:none" xmlns="http://www.w3.org/2000/svg">
   <symbol id="i-plane" viewBox="0 0 24 24"><path d="M2 14.5 21 6l-3.5 5.5-6.5 2-3 4.5-1.5-4-4.5-1.5Z"/></symbol>
   <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></symbol>
@@ -36,6 +37,9 @@
   <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Z"/><path d="M9 8h6M9 12h6"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-out" viewBox="0 0 24 24"><path d="M14 4H6v16h8"/><path d="M11 12h9"/><path d="m17 8.5 3.5 3.5L17 15.5"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5"/><path d="M6.5 9.8V20h11V9.8"/><path d="M10 20v-5h4v5"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></symbol>
+  <symbol id="i-bag" viewBox="0 0 24 24"><path d="M5 8h14l-1.2 12H6.2L5 8Z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></symbol>
 </svg>
 
 <header class="top">
@@ -97,6 +101,24 @@
     </div>
   </div>
 </div>
+
+{% if ui_app %}
+{% set ep = request.endpoint or '' %}
+<nav class="appbar" aria-label="تنقل">
+  <a href="{{ url_for('client') }}" class="{{ 'on' if ep in ('client', 'client_issue') }}">
+    <svg class="ic"><use href="#i-grid"/></svg><span>البرامج</span>
+  </a>
+  <a href="{{ url_for('client_account') if account else url_for('client_login') }}" class="{{ 'on' if ep in ('client_account', 'client_login', 'client_register', 'client_booking') }}">
+    <svg class="ic"><use href="#i-user"/></svg><span>{{ 'حسابي' if account else 'دخول' }}</span>
+  </a>
+  {% set chat_wa_bar = wa2 or wa %}
+  {% if chat_wa_bar %}
+  <a class="gold" href="https://wa.me/{{ chat_wa_bar }}" target="_blank" rel="noopener">
+    <svg class="ic"><use href="#i-wa"/></svg><span>واتساب</span>
+  </a>
+  {% endif %}
+</nav>
+{% endif %}
 
 <script>
   if ('serviceWorker' in navigator) {

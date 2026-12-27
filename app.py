@@ -1307,6 +1307,20 @@ def client_issue(pid):
 # ------------------------------------------------------------------ تسجيل ودخول العميل
 # ------------------------------------------------------------------ قفل المكتب (اختياري)
 @app.before_request
+def _ui_preview_guard():
+    """واجهة التطبيق الجديدة بتيجي بـ ?ui=app — من غير الفلاج مفيش أي تغيير في اللينك."""
+    if (request.endpoint or "").startswith("client"):
+        mode = (request.args.get("ui") or "").strip()
+        if mode in ("app", "classic"):
+            session["ui_app"] = (mode == "app")
+
+
+@app.context_processor
+def _ui_flags():
+    return {"ui_app": bool(session.get("ui_app"))}
+
+
+@app.before_request
 def _lang_guard():
     """لغة الواجهة: من ?lang= أو من الكوكي اللي بيحفظها زرار اللغة."""
     import i18n as _i18n
