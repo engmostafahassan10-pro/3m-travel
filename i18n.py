@@ -777,3 +777,15 @@ EN.update({
     "حاليًا أي تسجيل جديد بيقف هنا لحد ما تضغط «موافقة». تقدر تفتح التسجيل على طول من":
         "Right now every new sign-up waits here until you click \"Approve\". You can open sign-up right away from",
 })
+
+# ---- صندوق شرح التسجيل: النص بيطلع في عقدة واحدة (الجملتين مع بعض) ----
+EN.update({
+    "العميل بيدخل شاشة العميل ويضغط «تسجيل» ويكتب اسمه ورقم واتسابه ورقم سري من ٤ أرقام. حاليًا أي تسجيل جديد بيقف هنا لحد ما تضغط «موافقة». تقدر تفتح التسجيل على طول من":
+        "The client opens the client screen, taps \"Sign up\", and enters their name, WhatsApp number and a 4-digit PIN. Right now every new sign-up waits here until you click \"Approve\". You can open sign-up right away from",
+    "العميل بيدخل شاشة العميل ويضغط «تسجيل» ويكتب اسمه ورقم واتسابه ورقم سري من ٤ أرقام. التسجيل مفتوح حاليًا: الحساب بيتفعل على طول. تقدر تغيّر ده من":
+        "The client opens the client screen, taps \"Sign up\", and enters their name, WhatsApp number and a 4-digit PIN. Sign-up is open right now: the account activates immediately. You can change this from",
+})
+
+EN.update({
+    "المقدم المطلوب": "Required deposit",
+})
