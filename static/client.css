@@ -605,3 +605,10 @@ html[data-theme="dark"] .docselect { background: #152430 !important; color: #EAF
 html[data-theme="dark"] .docthumb { background: #152430 !important; border-color: #2A4459; }
 html[data-theme="dark"] .pbanner.ok { background: #12312A !important; border-color: #1E7A50 !important; color: #9FE6C6 !important; }
 html[data-theme="dark"] .pbanner.ok b { color: #B6F0D2 !important; }
+
+/* ---------- نية الدفع في طلب الحجز ---------- */
+.pay-plan { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 16px 14px 12px; margin-top: 14px; box-shadow: var(--shadow); }
+.pay-plan-title { font-size: 17px; font-weight: 800; color: var(--navy); margin-bottom: 6px; }
+.cash-line { background: #EAF8F1; border: 1px solid #BDE6D1; color: #0C5C36; border-radius: 12px; padding: 9px 12px; font-weight: 700; }
+html[data-theme="dark"] .pay-plan { background: #152430 !important; }
+html[data-theme="dark"] .cash-line { background: #12312A !important; border-color: #1E7A50 !important; color: #9FE6C6 !important; }

@@ -44,6 +44,9 @@
       <div><span>المقدم المتوقع</span><b class="green">{{ money(it.bd.deposit_amount) }} ج.م</b></div>
     </div>
 
+    {% if r.pay_now or r.pay_later %}
+    <div class="rc-note">نية الدفع من العميل: هيدفع دلوقتي {{ money(r.pay_now) }} ج.م والباقي {{ money(r.pay_later) }} ج.م — دي نية مش دفعة مسجلة.</div>
+    {% endif %}
     {% if r.notes %}<div class="rc-note">ملاحظات العميل: {{ r.notes }}</div>{% endif %}
     {% if r.status == 'rejected' and r.reject_reason %}<div class="rc-note">سبب الرفض: {{ r.reject_reason }}</div>{% endif %}
 

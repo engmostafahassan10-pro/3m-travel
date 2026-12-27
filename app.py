@@ -42,7 +42,7 @@ os.makedirs(OUT_DIR, exist_ok=True)
 
 app = Flask(__name__)
 
-ASSET_VERSION = "20261227-09"   # بيتغير مع كل نشر عشان الكاش يتبطل
+ASSET_VERSION = "20261227-10"   # بيتغير مع كل نشر عشان الكاش يتبطل
 
 
 @app.context_processor
@@ -1704,6 +1704,9 @@ def client_request():
     children = max(0, min(10, _int(f.get("children"))))
     infants = max(0, min(10, _int(f.get("infants"))))
     notes = (f.get("notes") or "").strip()[:500]
+    # نية الدفع فقط — مفيش أي دفعة بتتسجل من هنا
+    pay_now = max(0, min(10_000_000, _int(f.get("pay_now"))))
+    pay_later = max(0, min(10_000_000, _int(f.get("pay_later"))))
 
     errors = {}
     if not program or program["status"] != "متاح":
@@ -1722,10 +1725,10 @@ def client_request():
     with conn:
         conn.execute(
             """INSERT INTO booking_requests(account_id, program_id, occupancy, travelers,
-               children, infants, notes, status, created_at)
-               VALUES (?,?,?,?,?,?,?, 'pending', ?)""",
+               children, infants, notes, pay_now, pay_later, status, created_at)
+               VALUES (?,?,?,?,?,?,?,?,?, 'pending', ?)""",
             (acc["id"], pid, occupancy, travelers, children, infants, notes,
-             datetime.now().isoformat(timespec="seconds")))
+             pay_now, pay_later, datetime.now().isoformat(timespec="seconds")))
     flash("تم إرسال طلبك — المكتب هيراجعه ويتواصل معاك", "ok")
     return redirect(url_for("client_account"))
 
@@ -1839,9 +1842,17 @@ def request_approve(rid):
                                (acc["name"], acc["phone"]))
             cust_id = cur.lastrowid
             conn.execute("UPDATE accounts SET customer_id=? WHERE id=?", (cust_id, acc["id"]))
+        note = (r["notes"] or "").strip()
+        try:
+            pn, pl = int(r["pay_now"] or 0), int(r["pay_later"] or 0)
+        except (KeyError, IndexError):
+            pn = pl = 0
+        if pn or pl:
+            line = f"نية الدفع من العميل: {pn:,} دلوقتي / {pl:,} بعدين"
+            note = (note + "\n" + line) if note else line
         booking_id, code = _insert_booking(
             conn, cust_id, program, r["occupancy"], bd, date.today().isoformat(),
-            pricing.default_due_date(), 0, (r["notes"] or "").strip())
+            pricing.default_due_date(), 0, note)
         conn.execute(
             "UPDATE booking_requests SET status='approved', booking_id=?, decided_at=? WHERE id=?",
             (booking_id, datetime.now().isoformat(timespec="seconds"), rid))

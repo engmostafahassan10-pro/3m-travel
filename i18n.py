@@ -919,3 +919,15 @@ EN.update({
 EN.update({
     "تم": "Done",
 })
+
+
+EN.update({
+    # ---------- نية الدفع: الدفع نقدًا في المكتب ----------
+    "الدفع": "Payment",
+    "الدفع نقدًا في المكتب — مفيش دفع أونلاين في التطبيق.":
+        "Payment is cash at the office — there is no online payment in the app.",
+    "هتدفع دلوقتي": "Paying now",
+    "والباقي بعدين": "Rest later",
+    "الأرقام دي نية للدفع مش دفعة — المكتب هو اللي بيسجل المدفوع فعلًا في الحجز.":
+        "These figures are an intention, not a payment — the office records what is actually paid on the booking.",
+})

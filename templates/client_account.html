@@ -103,6 +103,10 @@
       <div><span>الأفراد</span><b>{{ r.travelers|ar }}</b></div>
       <div><span>تقدير الإجمالي</span><b>{{ it.bd.total|ar }} ج.م</b></div>
       <div><span>المقدم المتوقع</span><b>{{ it.bd.deposit_amount|ar }} ج.م</b></div>
+      {% if r.pay_now or r.pay_later %}
+      <div><span>هتدفع دلوقتي</span><b>{{ r.pay_now|ar }} ج.م</b></div>
+      <div><span>والباقي بعدين</span><b>{{ r.pay_later|ar }} ج.م</b></div>
+      {% endif %}
     </div>
     {% if r.status == 'rejected' and r.reject_reason %}
       <div class="rnote">سبب الرفض: {{ r.reject_reason }}</div>

@@ -43,6 +43,7 @@
     <div><span>المدفوع</span><b class="green">{{ b.paid_amount|ar }} ج.م</b></div>
     <div><span>المتبقي</span><b class="{{ 'red' if b.remaining else '' }}">{{ b.remaining|ar }} ج.م</b></div>
   </div>
+  <p class="est-note cash-line">الدفع نقدًا في المكتب — مفيش دفع أونلاين في التطبيق.</p>
 </article>
 
 {% if payments %}

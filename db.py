@@ -225,6 +225,11 @@ def init_db(path: str = DB_PATH) -> None:
             cols = {r[1] for r in conn.execute("PRAGMA table_info(booking_requests)")}
             if "notified_at" not in cols:
                 conn.execute("ALTER TABLE booking_requests ADD COLUMN notified_at TEXT")
+            # نية الدفع: العميل بيقول هيدفع كام دلوقتي وكام بعدين — مش دفعة مسجلة
+            if "pay_now" not in cols:
+                conn.execute("ALTER TABLE booking_requests ADD COLUMN pay_now INTEGER DEFAULT 0")
+            if "pay_later" not in cols:
+                conn.execute("ALTER TABLE booking_requests ADD COLUMN pay_later INTEGER DEFAULT 0")
             conn.execute("CREATE INDEX IF NOT EXISTS idx_requests_notified ON booking_requests(status, notified_at)")
         except Exception:
             pass

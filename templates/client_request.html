@@ -77,11 +77,48 @@
     <p class="est-note">التقدير للتوضيح — السعر النهائي بيتأكد من المكتب قبل الحجز.</p>
   </div>
 
+  <div class="pay-plan">
+    <div class="pay-plan-title">الدفع</div>
+    <p class="est-note cash-line">الدفع نقدًا في المكتب — مفيش دفع أونلاين في التطبيق.</p>
+    <div class="counts">
+      <div>
+        <label class="fl">هتدفع دلوقتي</label>
+        <input class="fi num" type="number" name="pay_now" id="pay-now" min="0" step="500"
+               inputmode="numeric" value="{{ form.get('pay_now', '') }}">
+      </div>
+      <div>
+        <label class="fl">والباقي بعدين</label>
+        <input class="fi num" type="number" name="pay_later" id="pay-later" min="0" step="500"
+               inputmode="numeric" value="{{ form.get('pay_later', '') }}">
+      </div>
+    </div>
+    <p class="est-note">الأرقام دي نية للدفع مش دفعة — المكتب هو اللي بيسجل المدفوع فعلًا في الحجز.</p>
+  </div>
+
   <button class="btn primary big wide" type="submit">
     <svg class="ic"><use href="#i-check"/></svg>إرسال الطلب للمكتب
   </button>
 </form>
 
+<script>
+(function () {
+  // «هتدفع دلوقتي» بيملا «والباقي بعدين» من تقدير الإجمالي (نية للدفع بس)
+  var nowEl = document.getElementById('pay-now');
+  var laterEl = document.getElementById('pay-later');
+  var totalEl = document.getElementById('est-total');
+  if (!nowEl || !laterEl || !totalEl) return;
+  function digits(el) {
+    var t = String(el.textContent || '').replace(/[\u0660-\u0669]/g, function (d) {
+      return String(d.charCodeAt(0) - 0x0660);
+    });
+    return Number(t.replace(/[^0-9]/g, '')) || 0;
+  }
+  nowEl.addEventListener('input', function () {
+    var total = digits(totalEl), now = Number(nowEl.value) || 0;
+    if (total > 0 && now >= 0 && now <= total) laterEl.value = total - now || '';
+  });
+})();
+</script>
 <script>
 (function () {
   var form = document.querySelector('.req-form');
