@@ -757,3 +757,23 @@ EN.update({
     "تسجيل حساب جديد": "New account",
     "نشط": "Active",
 })
+
+# ---- سد فجوات الترجمة (شاشة الإعدادات + صندوق شرح التسجيل في حسابات العملاء) ----
+EN.update({
+    "لو التطبيق على جهازك بس، سيبه فاضي. لو هتنشره على لينك على النت، حدد رقم سري هنا — كل صفحات المكتب (الحجوزات والعملاء والحسابات) هتتقفل عليه، وشاشة العميل تفضل مفتوحة للناس.":
+        "Leave it empty if the app only lives on your device. If you publish it at a link on the internet, set a PIN here — every office page (bookings, customers, accounts) locks behind it, and the client screen stays open to people.",
+    "الحساب متظبط. «صاحب الشركة» في شاشة بداية التطبيق بيفتح على صفحة الدخول بالإيميل والباسوورد، وبعدها بيدخل على المكتب. الرقم السري شغال زي ما هو كطريقة تانية للدخول.":
+        "The account is set. \"Company owner\" on the app's start screen opens the email and password sign-in, then goes into the office. The PIN still works as a second way in.",
+    "لسه مفيش حساب. لحد ما تحدد الإيميل والباسوورد، «صاحب الشركة» في شاشة بداية التطبيق بيفتح على شاشة الرقم السري. الباسوورد بيتحفظ مشفّر، ومش بيظهر تاني بعد الحفظ.":
+        "No account yet. Until you set the email and password, \"Company owner\" on the app's start screen opens the PIN screen. The password is stored encrypted and never shown again after saving.",
+    "الأسعار تشمل (بالإنجليزي)": "Prices include (English)",
+    "المستندات المطلوبة (بالإنجليزي)": "Required documents (English)",
+    "زرار واحد ينزّل ملف مضغوط فيه كل حاجة: العملاء، الحجوزات، المدفوعات، البرامج، البوسترات، والإعدادات. والتطبيق كمان بيحفظ نسخة لوحده على السيرفر كل يوم، فمش محتاج تفتكر تعملها.":
+        "One button downloads a zip with everything: customers, bookings, payments, programs, posters and settings. The app also saves a copy on the server by itself every day, so you never have to remember.",
+    "العميل بيدخل شاشة العميل ويضغط «تسجيل» ويكتب اسمه ورقم واتسابه ورقم سري من ٤ أرقام.":
+        "The client opens the client screen, taps \"Sign up\", and enters their name, WhatsApp number and a 4-digit PIN.",
+    "التسجيل مفتوح حاليًا: الحساب بيتفعل على طول. تقدر تغيّر ده من":
+        "Sign-up is open right now: the account activates immediately. You can change this from",
+    "حاليًا أي تسجيل جديد بيقف هنا لحد ما تضغط «موافقة». تقدر تفتح التسجيل على طول من":
+        "Right now every new sign-up waits here until you click \"Approve\". You can open sign-up right away from",
+})
