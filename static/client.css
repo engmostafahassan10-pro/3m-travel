@@ -540,3 +540,14 @@ html[data-theme="dark"] .btn { background: #1B2E3F; color: #E7EFF7; }
 html[data-theme="dark"] .btn.primary { background: #2A6FB5 !important; color: #fff !important; }
 html[data-theme="dark"] .btn.call { background: #1B2E3F !important; color: #CFE6FF !important; border-color: #2A6FB5 !important; }
 html[data-theme="dark"] .btn.wa { background: var(--wa) !important; color: #fff !important; }
+/* كارت الحجز في الوضع الليلي: القيم واضحة */
+html[data-theme="dark"] .brows b { color: #EAF2FA !important; }
+html[data-theme="dark"] .brows b.green { color: #46C48D !important; }
+html[data-theme="dark"] .brows b.red { color: #F08A7E !important; }
+html[data-theme="dark"] .brows span { color: #9DB1C4 !important; }
+html[data-theme="dark"] .btitle { color: #F3F8FD !important; }
+html[data-theme="dark"] .bcode { color: #9DB1C4 !important; }
+html[data-theme="dark"] .bst { background: #22384B !important; color: #CFE6FF !important; }
+html[data-theme="dark"] .bst.ok { background: #12312A !important; color: #9FE6C6 !important; }
+html[data-theme="dark"] .bst.wait { background: #3A2E14 !important; color: #E0A94A !important; }
+html[data-theme="dark"] .bst.off { background: #3A2020 !important; color: #F2AEA7 !important; }
