@@ -1,0 +1,116 @@
+{% extends "client_base.html" %}
+{% block title %}تثبيت على الآيفون{% endblock %}
+{% block top_actions %}{% endblock %}
+{% block content %}
+
+<style>
+  .ios-hero { text-align: center; padding: 6px 4px 2px; }
+  .ios-hero h2 { font-size: 24px; margin: 0 0 8px; }
+  .ios-hero p { color: var(--muted); font-size: 16px; line-height: 1.7; margin: 0 auto; max-width: 520px; }
+  .ios-steps { display: flex; flex-direction: column; gap: 14px; margin: 22px 0 18px; }
+  .ios-step {
+    display: flex; align-items: center; gap: 14px; text-align: start;
+    background: var(--card); border: 1px solid var(--line); border-radius: 20px;
+    padding: 14px 16px; box-shadow: var(--shadow);
+  }
+  .ios-num {
+    flex: 0 0 auto; width: 34px; height: 34px; border-radius: 12px;
+    background: var(--navy); color: #fff; font-weight: 800; font-size: 16px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .ios-step b { display: block; font-size: 17px; color: var(--text); line-height: 1.5; }
+  .ios-step span { display: block; font-size: 14.5px; color: var(--muted); line-height: 1.6; margin-top: 2px; }
+  .ios-pic {
+    flex: 0 0 auto; width: 96px; height: 96px; border-radius: 16px;
+    background: #EAF2FB; border: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .ios-pic svg { width: 74px; height: 74px; }
+  .ios-note {
+    background: #FFF7E8; border: 1px solid #F0DCB0; border-radius: 16px;
+    padding: 13px 16px; font-size: 15px; line-height: 1.75; color: #7A5A16;
+  }
+  .ios-cta { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+  .ios-url {
+    text-align: center; font-size: 15px; color: var(--muted);
+    background: var(--card); border: 1px dashed var(--line); border-radius: 14px; padding: 11px 14px;
+    font-variant-numeric: tabular-nums; direction: ltr;
+  }
+  html[data-theme="dark"] .ios-pic { background: #1B2E3F; }
+  html[data-theme="dark"] .ios-note { background: #3A2E14; border-color: #5A4A20; color: #F0D9A8; }
+</style>
+
+<div class="ios-hero">
+  <h2>تثبيت التطبيق على الآيفون</h2>
+  <p>الآيفون مش بينزّل ملف APK زي الأندرويد — بتثبت التطبيق من سفاري في خطوتين، وأيقونته بتقعد على شاشتك زي أي تطبيق تاني.</p>
+</div>
+
+<div class="ios-steps">
+  <div class="ios-step">
+    <div class="ios-pic">
+      <svg viewBox="0 0 64 64" fill="none" stroke="#0B3C6B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="32" cy="32" r="23"/>
+        <path d="m40 24-6 12-12 6 6-12 12-6Z"/>
+      </svg>
+    </div>
+    <div>
+      <b>افتح اللينك في سفاري</b>
+      <span>من سفاري بالظبط، مش من كروم أو أي متصفح تاني — التثبيت بيشتغل من سفاري بس.</span>
+    </div>
+  </div>
+
+  <div class="ios-step">
+    <div class="ios-pic">
+      <svg viewBox="0 0 64 64" fill="none" stroke="#0B3C6B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="6" y="24" width="52" height="18" rx="6"/>
+        <path d="M32 30v-8"/><path d="m27 26 5-5 5 5"/>
+        <rect x="10" y="27" width="8" height="12" rx="2"/>
+      </svg>
+    </div>
+    <div>
+      <b>اضغط زرار المشاركة</b>
+      <span>هتلاقيه في شريط سفاري تحت: مربع صغير فيه سهم طالع لفوق.</span>
+    </div>
+  </div>
+
+  <div class="ios-step">
+    <div class="ios-pic">
+      <svg viewBox="0 0 64 64" fill="none" stroke="#0B3C6B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="8" y="10" width="48" height="44" rx="8"/>
+        <path d="M20 24h24M20 34h16"/>
+        <rect x="36" y="38" width="14" height="14" rx="4"/>
+        <path d="M43 42v6M40 45h6"/>
+      </svg>
+    </div>
+    <div>
+      <b>اختار «إضافة إلى الشاشة الرئيسية»</b>
+      <span>انزل شوية في القايمة لحد ما تلاقيها، واضغط عليها.</span>
+    </div>
+  </div>
+
+  <div class="ios-step">
+    <div class="ios-pic">
+      <svg viewBox="0 0 64 64" fill="none" stroke="#0B3C6B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="6" y="6" width="52" height="52" rx="12"/>
+        <rect x="14" y="14" width="16" height="16" rx="5"/>
+        <rect x="34" y="14" width="16" height="16" rx="5" stroke-dasharray="3 4"/>
+        <rect x="14" y="34" width="16" height="16" rx="5" stroke-dasharray="3 4"/>
+        <rect x="34" y="34" width="16" height="16" rx="5" stroke-dasharray="3 4"/>
+      </svg>
+    </div>
+    <div>
+      <b>اضغط «إضافة» فوق</b>
+      <span>وبعدها هتلاقي أيقونة 3M على شاشة الآيفون، وتفتحها زي أي تطبيق.</span>
+    </div>
+  </div>
+</div>
+
+<div class="ios-note">
+  التطبيق اللي هتثبته على الآيفون هو نفسه اللي على اللاب واللي على الأندرويد — نفس البيانات ونفس البرامج والأسعار، وكل تعديل بيوصل للتلاتة في نفس اللحظة. ومحتاج إنترنت عشان يشتغل.
+</div>
+
+<div class="ios-cta">
+  <a class="btn primary" href="{{ url_for('client') }}">افتح التطبيق</a>
+  <div class="ios-url">m3travel.pythonanywhere.com/ios</div>
+</div>
+{% endblock %}

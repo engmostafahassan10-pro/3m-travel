@@ -1142,6 +1142,12 @@ def client():
     return render_template("client.html", sections=sections, settings=st, wa=wa, active="client")
 
 
+@app.route("/ios")
+def ios_install():
+    st = settings()
+    return render_template("ios_install.html", settings=st, active="ios")
+
+
 @app.route("/client/issue/<int:pid>")
 def client_issue(pid):
     st = settings()

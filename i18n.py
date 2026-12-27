@@ -789,3 +789,25 @@ EN.update({
 EN.update({
     "المقدم المطلوب": "Required deposit",
 })
+
+EN.update({
+    "تثبيت على الآيفون": "Install on iPhone",
+    "تثبيت التطبيق على الآيفون": "Install the app on your iPhone",
+    "الآيفون مش بينزّل ملف APK زي الأندرويد — بتثبت التطبيق من سفاري في خطوتين، وأيقونته بتقعد على شاشتك زي أي تطبيق تاني.":
+        "iPhone has no APK file like Android — you install the app from Safari in a couple of steps, and its icon sits on your home screen like any other app.",
+    "افتح اللينك في سفاري": "Open the link in Safari",
+    "من سفاري بالظبط، مش من كروم أو أي متصفح تاني — التثبيت بيشتغل من سفاري بس.":
+        "In Safari itself, not Chrome or any other browser — the install only works from Safari.",
+    "اضغط زرار المشاركة": "Tap the Share button",
+    "هتلاقيه في شريط سفاري تحت: مربع صغير فيه سهم طالع لفوق.":
+        "It sits in Safari's bottom bar: a small square with an arrow pointing up.",
+    "اختار «إضافة إلى الشاشة الرئيسية»": "Choose \"Add to Home Screen\"",
+    "انزل شوية في القايمة لحد ما تلاقيها، واضغط عليها.":
+        "Scroll down the list a little until you see it, then tap it.",
+    "اضغط «إضافة» فوق": "Tap \"Add\" at the top",
+    "وبعدها هتلاقي أيقونة 3M على شاشة الآيفون، وتفتحها زي أي تطبيق.":
+        "Then the 3M icon appears on your iPhone's home screen, and it opens like any other app.",
+    "التطبيق اللي هتثبته على الآيفون هو نفسه اللي على اللاب واللي على الأندرويد — نفس البيانات ونفس البرامج والأسعار، وكل تعديل بيوصل للتلاتة في نفس اللحظة. ومحتاج إنترنت عشان يشتغل.":
+        "The app you install on the iPhone is the same one on the laptop and on Android — same data, same programs and prices, and every change reaches all three at the same moment. It needs internet to work.",
+    "افتح التطبيق": "Open the app",
+})
