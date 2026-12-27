@@ -65,11 +65,11 @@
     var keep = [];
     str = str.replace(/([A-Za-z])(\d+)|(\d+)([A-Za-z])|\d{9,}/g, function (m) {
       keep.push(m);
-      return "\u0000" + (keep.length - 1) + "\u0000";
+      return String.fromCharCode(0xE000 + keep.length - 1);
     });
     str = str.replace(/\d/g, function (d) { return String.fromCharCode(0x0660 + (+d)); })
              .replace(/,/g, "\u066c");
-    return str.replace(/\u0000(\d+)\u0000/g, function (_, i) { return keep[+i]; });
+    return str.replace(/[\uE000-\uF8FF]/g, function (ch) { return keep[ch.charCodeAt(0) - 0xE000]; });
   }
 
   var UNITS = { "حجز": ["booking", "bookings"], "عميل": ["client", "clients"], "برنامج": ["program", "programs"] };
