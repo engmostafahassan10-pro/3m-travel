@@ -797,11 +797,17 @@ def booking_status(bid):
 def booking_delete(bid):
     conn = get_conn()
     docmod.purge_booking(conn, bid)
-    with conn:
-        # الطلب اللي جاب الحجز ده بيفضل في السجل، بس من غير ما يشاور على حجز اتحذف
-        conn.execute("UPDATE booking_requests SET booking_id=NULL WHERE booking_id=?", (bid,))
-        conn.execute("DELETE FROM payments WHERE booking_id=?", (bid,))
-        conn.execute("DELETE FROM bookings WHERE id=?", (bid,))
+    # الحذف بيتعمل من غير تفعيل قيود المفاتيح، بعد ما الصفوف التابعة اتشالت صريح،
+    # عشان الحذف مايفشلش لو قاعدة البيانات فيها قيود قديمة أو صفوف يتيمة.
+    conn.execute("PRAGMA foreign_keys=OFF")
+    try:
+        with conn:
+            # الطلب اللي جاب الحجز ده بيفضل في السجل، بس من غير ما يشاور على حجز اتحذف
+            conn.execute("UPDATE booking_requests SET booking_id=NULL WHERE booking_id=?", (bid,))
+            conn.execute("DELETE FROM payments WHERE booking_id=?", (bid,))
+            conn.execute("DELETE FROM bookings WHERE id=?", (bid,))
+    finally:
+        conn.execute("PRAGMA foreign_keys=ON")
     flash("تم حذف الحجز", "ok")
     return redirect(url_for("bookings"))
 
@@ -2177,16 +2183,20 @@ def customer_delete(cid):
         "SELECT id FROM accounts WHERE customer_id=? OR (phone<>'' AND phone=?)",
         (cid, phone)).fetchall()
     docmod.purge_bookings_of_customer(conn, cid)
-    with conn:
-        conn.execute("UPDATE booking_requests SET booking_id=NULL WHERE booking_id IN "
-                     "(SELECT id FROM bookings WHERE customer_id=?)", (cid,))
-        conn.execute("DELETE FROM payments WHERE booking_id IN "
-                     "(SELECT id FROM bookings WHERE customer_id=?)", (cid,))
-        conn.execute("DELETE FROM bookings WHERE customer_id=?", (cid,))
-        for a in accs:
-            conn.execute("DELETE FROM booking_requests WHERE account_id=?", (a["id"],))
-            conn.execute("DELETE FROM accounts WHERE id=?", (a["id"],))
-        conn.execute("DELETE FROM customers WHERE id=?", (cid,))
+    conn.execute("PRAGMA foreign_keys=OFF")
+    try:
+        with conn:
+            conn.execute("UPDATE booking_requests SET booking_id=NULL WHERE booking_id IN "
+                         "(SELECT id FROM bookings WHERE customer_id=?)", (cid,))
+            conn.execute("DELETE FROM payments WHERE booking_id IN "
+                         "(SELECT id FROM bookings WHERE customer_id=?)", (cid,))
+            conn.execute("DELETE FROM bookings WHERE customer_id=?", (cid,))
+            for a in accs:
+                conn.execute("DELETE FROM booking_requests WHERE account_id=?", (a["id"],))
+                conn.execute("DELETE FROM accounts WHERE id=?", (a["id"],))
+            conn.execute("DELETE FROM customers WHERE id=?", (cid,))
+    finally:
+        conn.execute("PRAGMA foreign_keys=ON")
     extra = []
     if nb:
         extra.append(f"{nb} حجز")
