@@ -255,13 +255,23 @@ def get_doc(conn, doc_id: int):
 
 
 def purge_booking(conn, booking_id: int) -> None:
-    """يمسح ملفات مستندات حجز قبل حذفه (الصفوف بتتمسح لوحدها بالـ cascade)."""
+    """يمسح ملفات المستندات وصفوفها قبل حذف الحجز.
+
+    الصفوف بتتمسح هنا صريح، مش اعتماداً على cascade، لأن قواعد البيانات القديمة
+    اللي اتعملت قبل ما الـ cascade يتضاف بترفض حذف الحجز لو فيه مستندات.
+    """
     try:
         rows = conn.execute("SELECT * FROM documents WHERE booking_id=?", (booking_id,)).fetchall()
     except Exception:
-        return
+        rows = []
     for d in rows:
         _drop_files(d)
+    try:
+        with conn:
+            conn.execute("DELETE FROM documents WHERE booking_id=?", (booking_id,))
+            conn.execute("DELETE FROM document_sets WHERE booking_id=?", (booking_id,))
+    except Exception:
+        pass
 
 
 def purge_bookings_of_customer(conn, customer_id: int) -> None:
