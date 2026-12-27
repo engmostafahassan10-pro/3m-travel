@@ -81,7 +81,9 @@
     [/^الطفل بدون سرير \(من ٢ إلى ١٢ سنة\)\s*(.+?)\s*·\s*الرضيع أقل من سنتين\s*(.+?)\s*·\s*تذكرة الطيران\s*(.+)$/,
       function (m) { return "Child without bed (2 to 12 years) " + egp(m[1]) + " · Infant under 2 " + egp(m[2]) + " · Flight ticket " + egp(m[3]); }],
     [/^الطفل بدون سرير \(من ٢ إلى ١٢ سنة\)\s*(.+?)\s*·\s*الرضيع أقل من سنتين\s*(.+)$/,
-      function (m) { return "Child without bed (2 to 12 years) " + egp(m[1]) + " · Infant under 2 " + egp(m[2]); }]
+      function (m) { return "Child without bed (2 to 12 years) " + egp(m[1]) + " · Infant under 2 " + egp(m[2]); }],
+    // «اقتصادي — ١٥ يوم» وباقي عناوين البرامج اللي فيها المستوى والمدة
+    [/^(.+?)\s*—\s*([\d\u0660-\u0669]+)\s*يوم$/, function (m) { return lookup(m[1]) + " — " + arDigits(m[2]) + " days"; }]
   ];
 
   var NORM = {};

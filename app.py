@@ -30,6 +30,7 @@ from flask import (Flask, abort, flash, g, redirect, render_template, request, s
 
 import backup as backupmod
 import db as dbm
+import documents as docmod
 import pdf_docs
 import poster as postermod
 import pricing
@@ -41,7 +42,7 @@ os.makedirs(OUT_DIR, exist_ok=True)
 
 app = Flask(__name__)
 
-ASSET_VERSION = "20261227-08"   # بيتغير مع كل نشر عشان الكاش يتبطل
+ASSET_VERSION = "20261227-09"   # بيتغير مع كل نشر عشان الكاش يتبطل
 
 
 @app.context_processor
@@ -679,8 +680,9 @@ def bookings():
         "paid": sum(int(r["paid_amount"] or 0) for r in rows),
         "remaining": sum(int(r["remaining"] or 0) for r in rows),
     }
+    docs_map = docmod.states_for(conn, [r["id"] for r in rows])
     return render_template("bookings.html", rows=rows, totals=totals, status=status,
-                           q=q, active="bookings")
+                           q=q, docs_map=docs_map, active="bookings")
 
 
 @app.route("/bookings/new", methods=["GET", "POST"])
@@ -753,7 +755,9 @@ def booking_view(bid):
         return redirect(url_for("bookings"))
     payments = conn.execute(
         "SELECT * FROM payments WHERE booking_id=? ORDER BY id", (bid,)).fetchall()
-    return render_template("booking_view.html", b=row, payments=payments, active="bookings")
+    return render_template("booking_view.html", b=row, payments=payments,
+                           docs=docmod.state(conn, bid), doc_kinds=docmod.KINDS,
+                           active="bookings")
 
 
 @app.route("/bookings/<int:bid>/payment", methods=["POST"])
@@ -789,6 +793,7 @@ def booking_status(bid):
 @app.route("/bookings/<int:bid>/delete", methods=["POST"])
 def booking_delete(bid):
     conn = get_conn()
+    docmod.purge_booking(conn, bid)
     with conn:
         conn.execute("DELETE FROM payments WHERE booking_id=?", (bid,))
         conn.execute("DELETE FROM bookings WHERE id=?", (bid,))
@@ -1528,6 +1533,9 @@ def client_account():
     st = settings()
     bookings = _account_bookings(acc)
     reqs = [{"r": r, "bd": _request_estimate(r, st)} for r in _account_requests(acc)]
+    docs_map = docmod.states_for(get_conn(),
+                                 [b["id"] for b in bookings]
+                                 + [it["r"]["booking_id"] for it in reqs if it["r"]["booking_id"]])
     live = [b for b in bookings if b["status"] != "ملغي"]
     totals = {
         "count": len(live),
@@ -1536,7 +1544,7 @@ def client_account():
         "remaining": sum(int(b["remaining"] or 0) for b in live),
     }
     return render_template("client_account.html", st=st, acc=acc, bookings=bookings,
-                           reqs=reqs, totals=totals, active="client")
+                           reqs=reqs, totals=totals, docs_map=docs_map, active="client")
 
 
 def _own_booking(bid):
@@ -1560,7 +1568,8 @@ def client_booking(bid):
     payments = get_conn().execute(
         "SELECT * FROM payments WHERE booking_id=? ORDER BY id", (bid,)).fetchall()
     return render_template("client_booking.html", st=settings(), acc=g.account,
-                           b=row, payments=payments, active="client")
+                           b=row, payments=payments,
+                           docs=docmod.state(get_conn(), bid, g.account["id"]), active="client")
 
 
 @app.route("/client/booking/<int:bid>/receipt.pdf")
@@ -1578,6 +1587,99 @@ def client_receipt(bid):
     path = os.path.join(OUT_DIR, name)
     pdf_docs.build_receipt(path, customer, program, booking, breakdown, settings())
     return send_file(path, mimetype="application/pdf", as_attachment=False, download_name=name)
+
+
+# ------------------------------------------------------------------ مستندات الحجز
+# المكتب بس (وصاحب الحجز نفسه) بيشوف الصور. مفيش أي لينك عام على أي صورة،
+# والمجلد بتاعها بره static.
+
+def _doc_response(doc, thumb=False):
+    name = doc["thumb"] if (thumb and doc["thumb"]) else doc["filename"]
+    path = os.path.join(docmod.DOC_DIR, os.path.basename(name or ""))
+    if not name or not os.path.exists(path):
+        abort(404)
+    resp = send_file(path, mimetype="image/jpeg", conditional=True)
+    resp.headers["Cache-Control"] = "private, no-store"
+    resp.headers["X-Content-Type-Options"] = "nosniff"
+    return resp
+
+
+def _own_doc(doc_id):
+    """مستند العميل نفسه فقط — أي مستند تاني بيرجع None."""
+    doc = docmod.get_doc(get_conn(), doc_id)
+    if not doc:
+        return None
+    if doc["account_id"] != g.account["id"]:
+        return None
+    if not _own_booking(doc["booking_id"]):
+        return None
+    return doc
+
+
+@app.route("/client/booking/<int:bid>/documents", methods=["GET", "POST"])
+@account_required
+def client_documents(bid):
+    """خطوة المستندات بعد موافقة المكتب على الطلب."""
+    row = _own_booking(bid)
+    if not row:
+        flash("الحجز ده مش موجود في حسابك", "err")
+        return redirect(url_for("client_account"))
+    conn = get_conn()
+    acc = g.account
+    if request.method == "POST":
+        action = (request.form.get("action") or "upload").strip()
+        if action == "nationality":
+            docmod.set_egyptian(conn, bid, acc["id"],
+                                (request.form.get("egyptian") or "1") == "1")
+            flash("تم الحفظ", "ok")
+        else:
+            ok, msg = docmod.save_upload(conn, bid, acc["id"],
+                                         (request.form.get("kind") or "").strip(),
+                                         request.files.get("file"))
+            flash(msg, "ok" if ok else "err")
+        return redirect(url_for("client_documents", bid=bid))
+    state = docmod.state(conn, bid, acc["id"])
+    if not state["required"]:
+        flash("الحجز ده مش محتاج مستندات", "err")
+        return redirect(url_for("client_booking", bid=bid))
+    return render_template("client_documents.html", st=settings(), acc=acc, b=row,
+                           state=state, kinds=docmod.KINDS,
+                           max_mb=docmod.MAX_UPLOAD_BYTES // (1024 * 1024), active="client")
+
+
+@app.route("/client/documents/<int:did>/file")
+@account_required
+def client_document_file(did):
+    doc = _own_doc(did)
+    if not doc:
+        abort(404)
+    return _doc_response(doc)
+
+
+@app.route("/client/documents/<int:did>/thumb")
+@account_required
+def client_document_thumb(did):
+    doc = _own_doc(did)
+    if not doc:
+        abort(404)
+    return _doc_response(doc, thumb=True)
+
+
+@app.route("/documents/<int:did>/file")
+def office_document_file(did):
+    """المكتب: الصورة كاملة (الصفحة دي مقفولة على PIN المكتب)."""
+    doc = docmod.get_doc(get_conn(), did)
+    if not doc:
+        abort(404)
+    return _doc_response(doc)
+
+
+@app.route("/documents/<int:did>/thumb")
+def office_document_thumb(did):
+    doc = docmod.get_doc(get_conn(), did)
+    if not doc:
+        abort(404)
+    return _doc_response(doc, thumb=True)
 
 
 @app.route("/client/request", methods=["GET", "POST"])
@@ -1708,8 +1810,10 @@ def requests_page():
     items = [{"r": r, "bd": _request_estimate(r, st)} for r in rows]
     counts = {r["status"]: r["n"] for r in conn.execute(
         "SELECT status, COUNT(*) n FROM booking_requests GROUP BY status").fetchall()}
+    docs_map = docmod.states_for(conn, [it["r"]["booking_id"] for it in items
+                                        if it["r"]["booking_id"]])
     return render_template("requests.html", items=items, status=status, counts=counts,
-                           active="requests")
+                           docs_map=docs_map, active="requests")
 
 
 @app.route("/requests/<int:rid>/approve", methods=["POST"])
@@ -1744,7 +1848,8 @@ def request_approve(rid):
         # الموافقة على طلب حجز معناها إن العميل ده عميل حقيقي — الحساب بيتفتح
         if acc["status"] == "pending":
             conn.execute("UPDATE accounts SET status='active' WHERE id=?", (acc["id"],))
-    flash(f"تمت الموافقة على طلب {acc['name']} — حجز {code}", "ok")
+    docmod.ensure_set(conn, booking_id, acc["id"])
+    flash(f"تمت الموافقة على طلب {acc['name']} — حجز {code} · باقي مستندات العميل", "ok")
     return redirect(url_for("booking_view", bid=booking_id))
 
 
@@ -2032,6 +2137,7 @@ def customer_delete(cid):
     accs = conn.execute(
         "SELECT id FROM accounts WHERE customer_id=? OR (phone<>'' AND phone=?)",
         (cid, phone)).fetchall()
+    docmod.purge_bookings_of_customer(conn, cid)
     with conn:
         conn.execute("DELETE FROM payments WHERE booking_id IN "
                      "(SELECT id FROM bookings WHERE customer_id=?)", (cid,))

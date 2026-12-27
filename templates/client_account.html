@@ -53,7 +53,11 @@
         <div class="bcode">{{ b.code }}</div>
         <div class="btitle">{{ b.level or 'برنامج' }} — {{ b.days|ar }} يوم</div>
       </div>
-      <span class="bst {{ 'ok' if b.status == 'مسدد' else ('off' if b.status == 'ملغي' else 'wait') }}">{{ b.status }}</span>
+      <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">
+        <span class="bst {{ 'ok' if b.status == 'مسدد' else ('off' if b.status == 'ملغي' else 'wait') }}">{{ b.status }}</span>
+        {% set dbs = docs_map.get(b.id) if docs_map else None %}
+        {% if dbs and dbs.required and not dbs.complete %}<span class="bst wait">بانتظار المستندات</span>{% endif %}
+      </div>
     </div>
     <div class="brows">
       <div><span>التواريخ</span><b>{{ b.dates_text|ard if b.dates_text else '—' }}</b></div>
@@ -105,8 +109,15 @@
     {% elif r.status == 'pending' %}
       <div class="rnote">المكتب بيراجع الطلب وهيتواصل معاك على {{ acc.phone }}.</div>
     {% elif r.status == 'approved' and r.booking_id %}
+      {% set drs = docs_map.get(r.booking_id) if docs_map else None %}
+      {% if drs and drs.required and not drs.complete %}
+        <div class="rnote">باقي خطوة واحدة: ارفع صور مستنداتك عشان المكتب يأكد الحجز.</div>
+      {% endif %}
       <div class="bacts">
         <a class="btn ghost" href="{{ url_for('client_booking', bid=r.booking_id) }}">افتح الحجز</a>
+        {% if drs and drs.required %}
+        <a class="btn {{ 'ghost' if drs.complete else 'primary' }}" href="{{ url_for('client_documents', bid=r.booking_id) }}">{{ 'المستندات' if drs.complete else 'ارفع المستندات' }}</a>
+        {% endif %}
       </div>
     {% endif %}
   </article>

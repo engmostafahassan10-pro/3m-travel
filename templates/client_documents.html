@@ -1,0 +1,105 @@
+{% extends 'client_base.html' %}
+{% block title %}مستندات الحجز{% endblock %}
+
+{% block top_actions %}
+<div class="top-actions">
+  <a class="chip" href="{{ url_for('client_account') }}"><svg class="ic"><use href="#i-user"/></svg>حسابي</a>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="lead">
+  <h2>مستندات الحجز</h2>
+  <p>كود الحجز <b>{{ b.code }}</b></p>
+</div>
+
+{% if state.complete %}
+<div class="pbanner ok">
+  <svg class="ic"><use href="#i-check"/></svg>
+  <div>
+    <b>المستندات وصلت للمكتب</b>
+    <span>المكتب بيراجعها ويأكد الحجز، وهيكلمك لو محتاج حاجة تانية.</span>
+  </div>
+</div>
+{% else %}
+<div class="pbanner">
+  <svg class="ic"><use href="#i-clock"/></svg>
+  <div>
+    <b>حجزك محجوز مبدئيًا — باقي المستندات</b>
+    <span>الحجز مش بيتأكد نهائيًا غير لما توصل مستنداتك للمكتب.</span>
+  </div>
+</div>
+{% endif %}
+
+<p class="muted-note">صوّر المستند بالموبايل وارفعه من هنا — الصورة بتتصغّر لوحدها قبل التخزين.</p>
+
+{% for key, label in kinds %}{% if key in state.kinds %}{% set d = state.docs.get(key) %}
+<article class="bcard docslot">
+  <div class="bhead">
+    <div>
+      <div class="btitle">{{ label }}</div>
+      {% if d %}
+      <div class="bsub"><span>تم الرفع</span> · <span>{{ d.size_bytes // 1024 }} ك.ب</span></div>
+      {% else %}
+      <div class="bsub">لسه مرفوعش</div>
+      {% endif %}
+    </div>
+    <span class="bst {{ 'ok' if d else 'wait' }}">{{ 'وصلت' if d else 'مطلوبة' }}</span>
+  </div>
+  {% if d %}
+  <a class="docthumb" href="{{ url_for('client_document_file', did=d.id) }}" target="_blank" rel="noopener">
+    <img src="{{ url_for('client_document_thumb', did=d.id) }}" alt="مستند مرفوع">
+  </a>
+  {% endif %}
+  <form class="docform" method="post" enctype="multipart/form-data"
+        action="{{ url_for('client_documents', bid=b.id) }}">
+    <input type="hidden" name="kind" value="{{ key }}">
+    <label class="filepick">
+      <input type="file" name="file" accept="image/*" capture="environment" required data-filepick>
+      <span>اختار صورة</span>
+    </label>
+    <button class="btn {{ 'ghost' if d else 'primary' }}" type="submit">{{ 'استبدال' if d else 'ارفع' }}</button>
+  </form>
+</article>
+{% endif %}{% endfor %}
+
+<article class="bcard">
+  <div class="bhead">
+    <div>
+      <div class="btitle">الجنسية</div>
+      <div class="bsub">بطاقة الرقم القومي مطلوبة للمصريين بس</div>
+    </div>
+  </div>
+  <form class="docform" method="post" action="{{ url_for('client_documents', bid=b.id) }}">
+    <input type="hidden" name="action" value="nationality">
+    <select class="docselect" name="egyptian">
+      <option value="1" {{ 'selected' if state.egyptian }}>مصري</option>
+      <option value="0" {{ 'selected' if not state.egyptian }}>غير مصري</option>
+    </select>
+    <button class="btn ghost" type="submit">حفظ</button>
+  </form>
+</article>
+
+<div class="bacts">
+  <a class="btn ghost" href="{{ url_for('client_booking', bid=b.id) }}">رجوع للحجز</a>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.querySelectorAll('[data-filepick]').forEach(function (inp) {
+  inp.addEventListener('change', function () {
+    var lab = inp.closest('.filepick');
+    var span = lab && lab.querySelector('span');
+    if (!span) return;
+    if (inp.files && inp.files[0]) {
+      span.textContent = inp.files[0].name;
+      lab.classList.add('has-file');
+    } else {
+      span.textContent = 'اختار صورة';
+      lab.classList.remove('has-file');
+    }
+  });
+});
+</script>
+{% endblock %}

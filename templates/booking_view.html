@@ -77,6 +77,51 @@
   </div>
 </div>
 
+{% if docs.required %}
+<div class="card" style="margin-top:18px">
+  <div class="card-head">
+    <div class="card-title"><svg class="ic"><use href="#i-doc"/></svg>مستندات العميل</div>
+    <div>
+      {% if docs.complete %}<span class="badge paid">المستندات وصلت</span>
+      {% else %}<span class="badge dep">بانتظار المستندات</span>{% endif %}
+    </div>
+  </div>
+  <div class="card-body">
+    <p class="muted small" style="margin:0 0 12px">
+      {% if docs.complete %}كل المستندات المطلوبة وصلت. الصور دي بيشوفها المكتب بس، والعميل بيشوف صوره هو بس.
+      {% else %}الحجز مش بيتأكد نهائيًا غير لما توصل المستندات. الناقص {{ docs.missing|length }} من {{ docs.kinds|length }}.{% endif %}
+    </p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px">
+      {% for key, label in doc_kinds %}{% if key in docs.kinds %}{% set d = docs.docs.get(key) %}
+      <div style="border:1px solid #DDE8F3;border-radius:14px;overflow:hidden;background:#F8FBFF">
+        {% if d %}
+        <a href="{{ url_for('office_document_file', did=d.id) }}" target="_blank" rel="noopener">
+          <img src="{{ url_for('office_document_thumb', did=d.id) }}" alt="{{ label }}"
+               style="display:block;width:100%;height:150px;object-fit:cover">
+        </a>
+        <div style="padding:9px 11px">
+          <div style="font-weight:700;font-size:13.5px;color:#0B3C6B;line-height:1.4">{{ label }}</div>
+          <div class="muted small">{{ d.uploaded_at[:16].replace('T', ' ') }} · {{ d.size_bytes // 1024 }} ك.ب</div>
+        </div>
+        {% else %}
+        <div style="height:150px;display:flex;align-items:center;justify-content:center;color:#93A8BC">
+          <svg class="ic" style="width:30px;height:30px"><use href="#i-clock"/></svg>
+        </div>
+        <div style="padding:9px 11px">
+          <div style="font-weight:700;font-size:13.5px;color:#0B3C6B;line-height:1.4">{{ label }}</div>
+          <div class="muted small">لم تُرفع</div>
+        </div>
+        {% endif %}
+      </div>
+      {% endif %}{% endfor %}
+    </div>
+    {% if docs.complete %}
+    <p class="muted small" style="margin:12px 0 0">وصلت كلها في {{ docs.completed_at[:16].replace('T', ' ') if docs.completed_at else '' }}</p>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+
 <div class="card" style="margin-top:18px">
   <div class="card-head"><div class="card-title"><svg class="ic"><use href="#i-receipt"/></svg>سجل الدفعات</div>
     <div style="display:flex;gap:8px">

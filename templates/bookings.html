@@ -45,7 +45,10 @@
             <td class="num" data-label="الإجمالي">{{ money(b.total) }}</td>
             <td class="num" data-label="المدفوع">{{ money(b.paid_amount) }}</td>
             <td class="num {{ 'muted' if not b.remaining }}" data-label="المتبقي">{{ money(b.remaining) }}</td>
-            <td data-label="الحالة">{{ status_badge(b.status) }}</td>
+            <td data-label="الحالة">{{ status_badge(b.status) }}
+              {% set ds = docs_map.get(b.id) if docs_map else None %}
+              {% if ds and ds.required and not ds.complete %}<div class="badge dep" style="margin-top:4px;font-size:11px">بانتظار المستندات</div>{% endif %}
+            </td>
           </tr>
         {% endfor %}
         </tbody>

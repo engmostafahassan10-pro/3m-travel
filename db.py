@@ -109,6 +109,27 @@ CREATE TABLE IF NOT EXISTS posters (
     created_at TEXT DEFAULT CURRENT_TIMESTAMP
 );
 
+CREATE TABLE IF NOT EXISTS document_sets (
+    booking_id INTEGER PRIMARY KEY REFERENCES bookings(id) ON DELETE CASCADE,
+    account_id INTEGER NOT NULL,
+    egyptian INTEGER DEFAULT 1,
+    created_at TEXT,
+    completed_at TEXT
+);
+
+CREATE TABLE IF NOT EXISTS documents (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    booking_id INTEGER NOT NULL REFERENCES bookings(id) ON DELETE CASCADE,
+    account_id INTEGER NOT NULL,
+    kind TEXT NOT NULL,
+    filename TEXT NOT NULL,
+    thumb TEXT,
+    mime TEXT,
+    size_bytes INTEGER DEFAULT 0,
+    orig_bytes INTEGER DEFAULT 0,
+    uploaded_at TEXT DEFAULT CURRENT_TIMESTAMP
+);
+
 CREATE TABLE IF NOT EXISTS payments (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     booking_id INTEGER REFERENCES bookings(id) ON DELETE CASCADE,
@@ -194,6 +215,8 @@ def init_db(path: str = DB_PATH) -> None:
             CREATE INDEX IF NOT EXISTS idx_requests_status ON booking_requests(status);
             CREATE INDEX IF NOT EXISTS idx_accounts_status ON accounts(status);
             CREATE INDEX IF NOT EXISTS idx_posters_created ON posters(id DESC);
+            CREATE INDEX IF NOT EXISTS idx_documents_booking ON documents(booking_id);
+            CREATE INDEX IF NOT EXISTS idx_documents_account ON documents(account_id);
         """)
         for key, value in DEFAULT_SETTINGS.items():
             conn.execute("INSERT OR IGNORE INTO settings(key, value) VALUES (?,?)", (key, value))

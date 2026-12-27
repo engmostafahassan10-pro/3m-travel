@@ -869,3 +869,53 @@ EN.update({
     "شعبان / رمضان": "Shaaban / Ramadan",
     "أو العكس": "or the reverse",
 })
+
+
+EN.update({
+    # ---------- مستندات الحجز (بعد موافقة المكتب على الطلب) ----------
+    "مستندات الحجز": "Booking documents",
+    "كود الحجز": "Booking code",
+    "المستندات وصلت للمكتب": "Documents received by the office",
+    "المكتب بيراجعها ويأكد الحجز، وهيكلمك لو محتاج حاجة تانية.":
+        "The office reviews them and confirms the booking, and will call you if anything else is needed.",
+    "حجزك محجوز مبدئيًا — باقي المستندات": "Your booking is provisional — documents still needed",
+    "الحجز مش بيتأكد نهائيًا غير لما توصل مستنداتك للمكتب.":
+        "The booking is not finally confirmed until your documents reach the office.",
+    "صوّر المستند بالموبايل وارفعه من هنا — الصورة بتتصغّر لوحدها قبل التخزين.":
+        "Photograph the document with your phone and upload it here — the image is shrunk automatically before it is stored.",
+    "جواز السفر — الصفحة الأولى (الصورة والبيانات)": "Passport — first page (photo and details)",
+    "جواز السفر — الصفحة الأخيرة": "Passport — last page",
+    "بطاقة الرقم القومي — الوجهين في صورة واحدة": "National ID card — both sides in one photo",
+    "تم الرفع": "Uploaded",
+    "لسه مرفوعش": "Not uploaded yet",
+    "وصلت": "Received",
+    "مطلوبة": "Required",
+    "ناقصة": "Missing",
+    "ارفع": "Upload",
+    "استبدال": "Replace",
+    "مستند مرفوع": "Uploaded document",
+    "الجنسية": "Nationality",
+    "بطاقة الرقم القومي مطلوبة للمصريين بس": "The national ID card is required for Egyptians only",
+    "مصري": "Egyptian",
+    "غير مصري": "Not Egyptian",
+    "رجوع للحجز": "Back to booking",
+    "بانتظار المستندات": "Waiting for documents",
+    "ارفع المستندات": "Upload documents",
+    "المستندات": "Documents",
+    "عرض المستندات": "View documents",
+    "باقي خطوة واحدة: ارفع صور مستنداتك عشان المكتب يأكد الحجز.":
+        "One step left: upload your documents so the office can confirm the booking.",
+    "ناقص مستندات — الحجز مش مؤكد نهائيًا": "Documents missing — the booking is not finally confirmed",
+})
+
+
+EN.update({
+    # ---------- ناقص من الترجمة: أنواع الغرف وأزرار الطلبات ----------
+    "ثلاثية": "Triple",
+    "رباعية": "Quad",
+    "افتح الحجز": "Open booking",
+})
+
+EN.update({
+    "تم": "Done",
+})

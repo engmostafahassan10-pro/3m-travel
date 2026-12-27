@@ -60,6 +60,11 @@
       </form>
       {% elif r.status == 'approved' and r.booking_id %}
       <a class="btn btn-ghost" href="{{ url_for('booking_view', bid=r.booking_id) }}">افتح الحجز</a>
+      {% set ds = docs_map.get(r.booking_id) if docs_map else None %}
+      {% if ds and ds.required %}
+        {% if ds.complete %}<span class="badge paid">المستندات وصلت</span>
+        {% else %}<span class="badge dep">بانتظار المستندات</span>{% endif %}
+      {% endif %}
       {% endif %}
       <form method="post" action="{{ url_for('request_delete', rid=r.id) }}"
             onsubmit="return confirm('حذف طلب «{{ r.acc_name }}» نهائي؟ الطلب مش هيتحول لحجز ومش هيرجع تاني.');">

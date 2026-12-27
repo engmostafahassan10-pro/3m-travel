@@ -16,7 +16,10 @@
 <article class="bcard">
   <div class="bhead">
     <div class="btitle">{{ b.itinerary or '' }}</div>
-    <span class="bst {{ 'ok' if b.status == 'مسدد' else ('off' if b.status == 'ملغي' else 'wait') }}">{{ b.status }}</span>
+    <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">
+      <span class="bst {{ 'ok' if b.status == 'مسدد' else ('off' if b.status == 'ملغي' else 'wait') }}">{{ b.status }}</span>
+      {% if docs.required %}<span class="bst {{ 'ok' if docs.complete else 'wait' }}">{{ 'المستندات وصلت' if docs.complete else 'بانتظار المستندات' }}</span>{% endif %}
+    </div>
   </div>
   <div class="brows">
     <div><span>مكة</span><b>{{ b.makkah_hotel or '—' }}</b></div>
@@ -49,6 +52,21 @@
     {% for p in payments %}
     <div><span>{{ p.paid_at }}</span><b>{{ p.amount|ar }} ج.م</b></div>
     {% endfor %}
+  </div>
+</article>
+{% endif %}
+
+{% if docs.required %}
+<article class="bcard">
+  <div class="bhead">
+    <div>
+      <div class="btitle">مستندات الحجز</div>
+      <div class="bsub">{% if docs.complete %}المستندات وصلت للمكتب{% else %}ناقص مستندات — الحجز مش مؤكد نهائيًا{% endif %}</div>
+    </div>
+    <span class="bst {{ 'ok' if docs.complete else 'wait' }}">{{ 'وصلت' if docs.complete else 'ناقصة' }}</span>
+  </div>
+  <div class="bacts">
+    <a class="btn {{ 'ghost' if docs.complete else 'primary' }}" href="{{ url_for('client_documents', bid=b.id) }}">{{ 'عرض المستندات' if docs.complete else 'ارفع المستندات' }}</a>
   </div>
 </article>
 {% endif %}
