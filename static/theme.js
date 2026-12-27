@@ -25,6 +25,7 @@
     "تحديث الإصدار السادس": "Edition 6 update",
     "الإصدار السادس": "Edition 6", "الإصدار السابع": "Edition 7", "الإصدار الثامن": "Edition 8",
     "رحلات رمضان": "Ramadan trips", "رحلات يناير": "January trips",
+    "مصر للطيران": "EgyptAir", "طيران سعودي": "Saudia", "الطيران السعودي": "Saudia",
     "مكتب 3M للسياحة": "3M Travel"
   };
   function monthize(key) {
