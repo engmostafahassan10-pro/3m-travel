@@ -265,3 +265,29 @@ body.ui-app .plist-card-count {
 
 body.ui-app .plist-card { direction: rtl !important; }
 body.ui-app .plist-card-count { align-self: flex-start !important; text-align: right !important; }
+
+/* ===== ترويسة مصغّرة للشاشات الداخلية ===== */
+body.ui-app.inner .top { display: none !important; }
+body.ui-app .apptop {
+  position: sticky; top: 0; z-index: 55;
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 14px calc(10px + env(safe-area-inset-top));
+  background: rgba(255,255,255,.94);
+  backdrop-filter: blur(14px) saturate(140%);
+  border-bottom: 1px solid var(--line-soft);
+}
+body.ui-app .apptop-back {
+  width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center;
+  background: var(--surface-2); color: var(--navy); border: 1px solid var(--line-soft);
+}
+body.ui-app .apptop-back .ic { width: 20px; height: 20px; stroke-width: 2.2; }
+body.ui-app .apptop-title { font-size: 16.5px; font-weight: 800; color: var(--navy); }
+body.ui-app.inner .wrap { padding-top: 6px; }
+
+/* منع الكلمة اليتيمة في السطر الأخير */
+body.ui-app .lead p, body.ui-app .lead h2 { text-wrap: balance; }
+
+/* سطر عدد البرامج تحت حافة العنوان */
+body.ui-app .plist-card-count { direction: rtl !important; text-align: right !important; }
+
+body.ui-app .plist-card-count { display: block !important; width: 100% !important; text-align: right !important; direction: rtl !important; }

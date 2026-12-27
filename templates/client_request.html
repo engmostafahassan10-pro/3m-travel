@@ -7,6 +7,7 @@
 </div>
 {% endblock %}
 
+{% block screen_title %}طلب حجز{% endblock %}
 {% block content %}
 {% set sel = form.get('program_id') or request.args.get('program_id') or '' %}
 {% set occ = form.get('occupancy') or 'double' %}

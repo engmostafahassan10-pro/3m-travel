@@ -1312,12 +1312,22 @@ def _ui_preview_guard():
     if (request.endpoint or "").startswith("client"):
         mode = (request.args.get("ui") or "").strip()
         if mode in ("app", "classic"):
-            session["ui_app"] = (mode == "app")
+            g.ui_mode = (mode == "app")
+
+
+@app.after_request
+def _ui_preview_cookie(resp):
+    mode = getattr(g, "ui_mode", None)
+    if mode is True:
+        resp.set_cookie("ui_mode", "app", max_age=60 * 60 * 24 * 30, samesite="Lax")
+    elif mode is False:
+        resp.delete_cookie("ui_mode")
+    return resp
 
 
 @app.context_processor
 def _ui_flags():
-    return {"ui_app": bool(session.get("ui_app"))}
+    return {"ui_app": (request.cookies.get("ui_mode") == "app")}
 
 
 @app.before_request

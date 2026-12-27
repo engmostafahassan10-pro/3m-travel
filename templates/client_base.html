@@ -18,7 +18,15 @@
   <script src="{{ url_for('i18n_js') }}?v={{ asset_v }}"></script>
   <script src="{{ url_for('static', filename='theme.js') }}?v={{ asset_v }}"></script>
 </head>
-<body class="{{ 'ui-app' if ui_app else '' }}">
+<body class="{{ 'ui-app' if ui_app else '' }}{{ ' inner' if ui_app and request.endpoint != 'client' else '' }}">
+{% if ui_app and request.endpoint != 'client' %}
+<div class="apptop">
+  <a class="apptop-back" href="{{ url_for('client') }}" aria-label="رجوع">
+    <svg class="ic" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>
+  </a>
+  <div class="apptop-title">{% block screen_title %}{% endblock %}</div>
+</div>
+{% endif %}
 <svg style="display:none" xmlns="http://www.w3.org/2000/svg">
   <symbol id="i-plane" viewBox="0 0 24 24"><path d="M2 14.5 21 6l-3.5 5.5-6.5 2-3 4.5-1.5-4-4.5-1.5Z"/></symbol>
   <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="16" rx="3"/><path d="M8 3v4M16 3v4M3.5 10h17"/></symbol>
