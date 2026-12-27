@@ -29,15 +29,15 @@
 <div class="tiles">
   <div class="tile">
     <div class="t-label">حجوزاتي</div>
-    <div class="t-val">{{ totals.count|ar }}</div>
+    <div class="t-val">{{ (totals.count or 0)|ar }}</div>
   </div>
   <div class="tile green">
     <div class="t-label">إجمالي المدفوع</div>
-    <div class="t-val">{{ totals.paid|ar }} <small>ج.م</small></div>
+    <div class="t-val">{{ (totals.paid or 0)|ar }} <small>ج.م</small></div>
   </div>
   <div class="tile red">
     <div class="t-label">المتبقي عليك</div>
-    <div class="t-val">{{ totals.remaining|ar }} <small>ج.م</small></div>
+    <div class="t-val">{{ (totals.remaining or 0)|ar }} <small>ج.م</small></div>
   </div>
 </div>
 
@@ -66,7 +66,7 @@
       <div><span>الأفراد</span><b>{{ b.travelers|ar }}</b></div>
       <div><span>الإجمالي</span><b>{{ b.total|ar }} ج.م</b></div>
       <div><span>المدفوع</span><b class="green">{{ b.paid_amount|ar }} ج.م</b></div>
-      <div><span>المتبقي</span><b class="{{ 'red' if b.remaining else '' }}">{{ b.remaining|ar }} ج.م</b></div>
+      <div><span>المتبقي</span><b class="{{ 'red' if b.remaining else '' }}">{{ (b.remaining or 0)|ar }} ج.م</b></div>
       {% if b.due_date %}<div><span>آخر ميعاد للسداد</span><b>{{ b.due_date }}</b></div>{% endif %}
     </div>
     <div class="bacts">

@@ -22,7 +22,7 @@
 body.ui-app {
   background:
     radial-gradient(120% 60% at 50% -10%, #E7EFF8 0%, var(--bg-app) 46%, var(--bg-app) 100%);
-  padding-bottom: calc(88px + env(safe-area-inset-bottom));
+  padding-bottom: calc(112px + env(safe-area-inset-bottom));
   font-size: 17px;
 }
 
@@ -117,7 +117,7 @@ body.ui-app .foot-btns .wa { background: var(--navy); border-radius: 999px; }
 .appbar {
   position: fixed; inset-inline: 0; bottom: 0; z-index: 60;
   padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
-  background: rgba(255,255,255,.92);
+  background: rgba(255,255,255,.985);
   backdrop-filter: blur(14px) saturate(140%);
   border-top: 1px solid var(--line-soft);
   box-shadow: 0 -10px 30px -22px rgba(10,38,66,.6);
