@@ -54,12 +54,12 @@
       {% if r.status == 'pending' %}
       <form method="post" action="{{ url_for('request_approve', rid=r.id) }}"
             onsubmit="return confirm('موافقة على طلب {{ r.acc_name }} وإنشاء حجز فعلي؟')">
-        <button class="btn btn-primary" type="submit"><svg class="ic"><use href="#i-check"/></svg>موافقة وإنشاء حجز</button>
+        <button class="btn {{ 'btn-ok' if ui_app else 'btn-primary' }}" type="submit"><svg class="ic"><use href="#i-check"/></svg>موافقة وإنشاء حجز</button>
       </form>
       <form method="post" action="{{ url_for('request_reject', rid=r.id) }}" style="display:flex;gap:8px;flex-wrap:wrap">
         <input name="reason" placeholder="سبب الرفض (اختياري)"
                style="padding:10px 14px;border:1px solid #DDE8F3;border-radius:12px;font:inherit;min-width:180px">
-        <button class="btn btn-ghost" type="submit">رفض</button>
+        <button class="btn {{ 'btn-bad' if ui_app else 'btn-ghost' }}" type="submit">رفض</button>
       </form>
       {% elif r.status == 'approved' and r.booking_id %}
       <a class="btn btn-ghost" href="{{ url_for('booking_view', bid=r.booking_id) }}">افتح الحجز</a>
