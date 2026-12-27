@@ -1179,7 +1179,7 @@ def _office_guard():
         return None
     ep = request.endpoint or ""
     if (ep in ("static", "i18n_js", "office_lock", "office_lock_reset", "app_launcher",
-               "admin_login", "wa_channel")
+               "admin_login", "wa_channel", "ios_install")
             or ep.startswith("client") or session.get("office_ok")):
         return None
     return redirect(url_for("office_lock", next=request.path))
