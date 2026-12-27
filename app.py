@@ -795,6 +795,8 @@ def booking_delete(bid):
     conn = get_conn()
     docmod.purge_booking(conn, bid)
     with conn:
+        # الطلب اللي جاب الحجز ده بيفضل في السجل، بس من غير ما يشاور على حجز اتحذف
+        conn.execute("UPDATE booking_requests SET booking_id=NULL WHERE booking_id=?", (bid,))
         conn.execute("DELETE FROM payments WHERE booking_id=?", (bid,))
         conn.execute("DELETE FROM bookings WHERE id=?", (bid,))
     flash("تم حذف الحجز", "ok")
@@ -2150,6 +2152,8 @@ def customer_delete(cid):
         (cid, phone)).fetchall()
     docmod.purge_bookings_of_customer(conn, cid)
     with conn:
+        conn.execute("UPDATE booking_requests SET booking_id=NULL WHERE booking_id IN "
+                     "(SELECT id FROM bookings WHERE customer_id=?)", (cid,))
         conn.execute("DELETE FROM payments WHERE booking_id IN "
                      "(SELECT id FROM bookings WHERE customer_id=?)", (cid,))
         conn.execute("DELETE FROM bookings WHERE customer_id=?", (cid,))
