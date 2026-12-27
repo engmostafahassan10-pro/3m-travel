@@ -476,3 +476,12 @@ html[data-theme="dark"] body.ui-app .lead button.print .ic,
 html[data-theme="dark"] body.ui-app .lead button.install-btn .ic { stroke: #E7EDF3 !important; }
 html[data-theme="dark"] body.ui-app .prices .prow,
 html[data-theme="dark"] body.ui-app .prow { background: #101820 !important; }
+
+/* النص فوق الذهبي يفضل غامق */
+html[data-theme="dark"] body.ui-app .hero-cta,
+html[data-theme="dark"] body.ui-app .hero-cta *,
+html[data-theme="dark"] body.ui-app .btn-gold,
+html[data-theme="dark"] body.ui-app .btn-gold *,
+html[data-theme="dark"] body.ui-app .lead a.lead-cta.gold,
+html[data-theme="dark"] body.ui-app .tag { color: #241C00 !important; }
+html[data-theme="dark"] body.ui-app .hero-cta .ic { stroke: #241C00 !important; }
