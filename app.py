@@ -987,6 +987,7 @@ def settings_page():
                 "facebook_url", "phone1", "phone2", "phone3",
                 "address", "deposit_percent", "price_child_no_bed", "price_infant",
                 "visit_discount", "price_ticket", "sar_rate", "terms_include", "terms_docs",
+                "terms_include_en", "terms_docs_en",
                 "digits_style", "signup_mode", "office_pin"]
         values = {k: request.form.get(k, st.get(k, "")) for k in keys}
         logo = request.files.get("logo")

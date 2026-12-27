@@ -384,7 +384,7 @@ select.fi { appearance: none; background-image: none; }
 /* ---------- زرار الرجوع ---------- */
 .top { position: relative; }
 .back-pill {
-  position: absolute; top: 12px; right: 12px;
+  position: absolute; top: 12px; inset-inline-start: 12px;
   display: inline-flex; align-items: center; gap: 6px;
   padding: 8px 15px; border-radius: 999px; font-size: 14px; font-weight: 700;
   background: rgba(255, 255, 255, .17); border: 1px solid rgba(255, 255, 255, .32);
@@ -452,3 +452,8 @@ html[lang="en"] .lang-btn .lbl-ar { display: inline; }
 .only-en { display: none; }
 html[lang="en"] .only-ar { display: none !important; }
 html[lang="en"] .only-en { display: inline; }
+
+/* الإنجليزي: الأيقونات ثابتة على الشمال، وزرار الرجوع بيقف بعدها عشان مايركبش عليها */
+html[lang="en"] .back-pill { inset-inline-start: 112px; }
+/* الإنجليزي: الأيقونات والرجوع على الشمال — ننزّل اللوجو شوية عشان مايتلاقوش */
+html[lang="en"] .top { padding-top: 72px; }

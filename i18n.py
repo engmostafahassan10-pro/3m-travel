@@ -636,17 +636,39 @@ def current() -> str:
     return _LANG["code"]
 
 
-def t(text):
-    """يرجّع النص الإنجليزي لو اللغة إنجليزي، وإلا يرجّع النص زي ما هو."""
-    if _LANG["code"] != "en" or not isinstance(text, str):
+def _digits(text: str) -> str:
+    """الأرقام بتتبع اللغة: إنجليزي -> 0-9 ، عربي -> ٠-٩ (مع سيب الأرقام الطويلة زي الموبايل)."""
+    if not isinstance(text, str):
         return text
+    if _LANG["code"] == "en":
+        return text.translate(_EN_DIGITS).replace("\u066c", ",").replace("ج.م", "EGP")
+    parts = _re.split(r"(\d{9,})", text)
+    out = []
+    for p in parts:
+        if _re.fullmatch(r"\d{9,}", p or ""):
+            out.append(p)
+        else:
+            out.append((p or "").translate(_AR_DIGITS).replace(",", "\u066c").replace("EGP", "ج.م"))
+    return "".join(out)
+
+
+_EN_DIGITS = str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")
+_AR_DIGITS = str.maketrans("0123456789", "٠١٢٣٤٥٦٧٨٩")
+
+
+def t(text):
+    """يرجّع النص بلغة الواجهة (وأرقامها) — بيستخدم في الـ PDF."""
+    if not isinstance(text, str):
+        return text
+    if _LANG["code"] != "en":
+        return _digits(text)
     key = text.strip()
     if key in EN:
-        return EN[key]
+        return _digits(EN[key])
     norm = _re.sub(r"\s+", " ", key)
     if norm in EN:
-        return EN[norm]
-    return text
+        return _digits(EN[norm])
+    return _digits(text)
 
 EN.update({
     # ---------- الإيصالات والعقود ----------

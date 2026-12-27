@@ -56,6 +56,18 @@
     return key;
   }
 
+  // الأرقام بتتبع اللغة: عربي -> ٠١٢٣ ، إنجليزي -> 0123
+  function convDigits(str, en) {
+    if (en) {
+      return str.replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); })
+                .replace(/\u066c/g, ",");
+    }
+    return str.replace(/\d{9,}/g, function (m) { return "\u0000" + m + "\u0000"; })
+              .replace(/\d/g, function (d) { return String.fromCharCode(0x0660 + (+d)); })
+              .replace(/,/g, "\u066c")
+              .replace(/\u0000/g, "");
+  }
+
   var UNITS = { "حجز": ["booking", "bookings"], "عميل": ["client", "clients"], "برنامج": ["program", "programs"] };
 
   function unitText(node, key) {
@@ -82,8 +94,8 @@
       var key = orig.trim();
       if (!key) continue;
       var out = apply ? (UNITS[key] ? unitText(n, key) : lookup(key)) : key;
-      if (out !== key) n.nodeValue = orig.replace(key, out);
-      else if (!apply) n.nodeValue = orig;
+      var val = out !== key ? orig.replace(key, out) : orig;
+      n.nodeValue = convDigits(val, apply && root.lang === "en");
     }
     // الخصائص
     var els = node.querySelectorAll ? node.querySelectorAll("*") : [];

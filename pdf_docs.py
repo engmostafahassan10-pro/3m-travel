@@ -277,12 +277,12 @@ def build_receipt(path: str, customer, program, booking, breakdown, settings) ->
     # الشروط
     doc.text(RIGHT, y, "الأسعار تشمل :-", F["ar_bold"], 9, NAVY)
     y += 15
-    for line in [ln for ln in (s.get("terms_include") or "").splitlines() if ln.strip()]:
+    for line in [ln for ln in ((s.get("terms_include_en") if _i18n.current() == "en" and s.get("terms_include_en") else s.get("terms_include")) or "").splitlines() if ln.strip()]:
         y = doc.paragraph(RIGHT, y, WIDTH, line, 7.6, 11, MUTED)
     y += 8
     doc.text(RIGHT, y, "المستندات المطلوبة :-", F["ar_bold"], 9, NAVY)
     y += 15
-    for line in [ln for ln in (s.get("terms_docs") or "").splitlines() if ln.strip()]:
+    for line in [ln for ln in ((s.get("terms_docs_en") if _i18n.current() == "en" and s.get("terms_docs_en") else s.get("terms_docs")) or "").splitlines() if ln.strip()]:
         y = doc.paragraph(RIGHT, y, WIDTH, line, 7.6, 11, MUTED)
 
     # التوقيع
