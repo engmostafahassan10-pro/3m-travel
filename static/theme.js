@@ -178,11 +178,11 @@
     }
   }
 
-  function applyTheme(theme) {
+  function applyTheme(theme, persist) {
     root.setAttribute("data-theme", theme);
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute("content", theme === "dark" ? "#000000" : "#0B3C6B");
-    try { localStorage.setItem("m3_theme", theme); } catch (e) {}
+    if (persist !== false) { try { localStorage.setItem("m3_theme", theme); } catch (e) {} }
     var btns = document.querySelectorAll("[data-theme-toggle]");
     for (var i = 0; i < btns.length; i++) {
       btns[i].classList.toggle("is-dark", theme === "dark");
@@ -215,9 +215,22 @@
     try { return localStorage.getItem(key) || fallback; } catch (e) { return fallback; }
   }
 
-  var theme = param("theme") || stored("m3_theme", "light");
+  var sysDark = false;
+  try { sysDark = !!(window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches); } catch (e) {}
+  var theme = param("theme") || stored("m3_theme", sysDark ? "dark" : "light");
   var lang = param("lang") || stored("m3_lang", "ar");
-  applyTheme(theme);            // الوضع بيتطبق على طول قبل الرسم
+  applyTheme(theme, !!param("theme") || false); // الوضع بيتطبق على طول قبل الرسم
+  // لو المستخدم مختارش وضع بنفسه، نتابع وضع الموبايل نفسه
+  try {
+    var mq = window.matchMedia("(prefers-color-scheme: dark)");
+    var onSys = function (e) {
+      var chosen = null;
+      try { chosen = localStorage.getItem("m3_theme"); } catch (err) {}
+      if (!chosen) applyTheme(e.matches ? "dark" : "light", false);
+    };
+    if (mq.addEventListener) mq.addEventListener("change", onSys);
+    else if (mq.addListener) mq.addListener(onSys);
+  } catch (e) {}
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", function () { applyLang(lang); });
   } else {

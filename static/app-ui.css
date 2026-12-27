@@ -291,3 +291,188 @@ body.ui-app .lead p, body.ui-app .lead h2 { text-wrap: balance; }
 body.ui-app .plist-card-count { direction: rtl !important; text-align: right !important; }
 
 body.ui-app .plist-card-count { display: block !important; width: 100% !important; text-align: right !important; direction: rtl !important; }
+
+/* ================= الوضع الليلي: كله أسود، النص فاتح، والذهبي زي ما هو ================= */
+html[data-theme="dark"] { color-scheme: dark; }
+
+html[data-theme="dark"] body.ui-app {
+  --surface: #0D1116;
+  --surface-2: #151B21;
+  --bg-app: #000000;
+  --line-soft: #242C34;
+  --ink: #F3F6F9;
+  --ink-soft: #9BA9B7;
+  --navy-soft: #1E5A96;
+  --gold-soft: #2A2413;
+  --gold-line: #4A3D12;
+  background: #000 !important;
+  color: #F3F6F9;
+}
+
+/* الترويسة الكحلي تبقى سودا بلمسة كحلي */
+html[data-theme="dark"] body.ui-app .top {
+  background: linear-gradient(160deg, #0B1A28 0%, #05090D 70%, #000 100%) !important;
+  border-color: #1C242C !important;
+  box-shadow: 0 1px 0 #1C242C;
+}
+html[data-theme="dark"] body.ui-app .top .title,
+html[data-theme="dark"] body.ui-app .top h1,
+html[data-theme="dark"] body.ui-app .top .brand-name { color: #F3F6F9 !important; }
+html[data-theme="dark"] body.ui-app .top .sub,
+html[data-theme="dark"] body.ui-app .top p { color: #A9B7C5 !important; }
+html[data-theme="dark"] body.ui-app .top-actions a,
+html[data-theme="dark"] body.ui-app .top-actions button {
+  background: rgba(255,255,255,.08) !important; border-color: rgba(255,255,255,.16) !important; color: #EAF1F7 !important;
+}
+
+/* الشريط الرفيع الداخلي */
+html[data-theme="dark"] body.ui-app .apptop {
+  background: #0A0E13 !important; border-bottom: 1px solid #1E262E !important; color: #F3F6F9 !important;
+}
+html[data-theme="dark"] body.ui-app .apptop-title { color: #F3F6F9 !important; }
+html[data-theme="dark"] body.ui-app .apptop-back {
+  background: #141A21 !important; border: 1px solid #242C34 !important; color: #EAF1F7 !important;
+}
+html[data-theme="dark"] body.ui-app .apptop-back .ic { stroke: #EAF1F7 !important; }
+
+/* الشريط السفلي */
+html[data-theme="dark"] .appbar {
+  background: rgba(10,14,19,.99) !important;
+  border-top: 1px solid #1E262E !important;
+  box-shadow: 0 -10px 30px -22px rgba(0,0,0,.9) !important;
+}
+html[data-theme="dark"] .appbar a { color: #93A2B0 !important; }
+html[data-theme="dark"] .appbar a .ic { stroke: #93A2B0 !important; }
+html[data-theme="dark"] .appbar a.on {
+  color: #F3F6F9 !important; background: rgba(255,255,255,.08) !important;
+}
+html[data-theme="dark"] .appbar a.on .ic { stroke: #F3F6F9 !important; }
+html[data-theme="dark"] .appbar a.gold.on { color: #E7C24A !important; background: rgba(201,162,39,.16) !important; }
+html[data-theme="dark"] .appbar a.gold.on .ic { stroke: #E7C24A !important; }
+
+/* الكروت: التايلز، البوسترات، كارت البرنامج، الحساب، الحجز، الفورم */
+html[data-theme="dark"] body.ui-app .tile,
+html[data-theme="dark"] body.ui-app .plist-card,
+html[data-theme="dark"] body.ui-app .pcard,
+html[data-theme="dark"] body.ui-app .auth,
+html[data-theme="dark"] body.ui-app .card,
+html[data-theme="dark"] body.ui-app .rcard,
+html[data-theme="dark"] body.ui-app .bcard,
+html[data-theme="dark"] body.ui-app .terms,
+html[data-theme="dark"] body.ui-app .empty-box,
+html[data-theme="dark"] body.ui-app .estimate,
+html[data-theme="dark"] body.ui-app .pay-plan,
+html[data-theme="dark"] body.ui-app .wa-qr {
+  background: #0D1116 !important;
+  border-color: #242C34 !important;
+  color: #F3F6F9 !important;
+  box-shadow: none !important;
+}
+html[data-theme="dark"] body.ui-app .tile-lbl,
+html[data-theme="dark"] body.ui-app .t-label { color: #9BA9B7 !important; }
+html[data-theme="dark"] body.ui-app .t-val { color: #F3F6F9 !important; }
+html[data-theme="dark"] body.ui-app .tile-ic { background: #17202A !important; }
+html[data-theme="dark"] body.ui-app .tile-ic .ic { stroke: #CFE0F0 !important; }
+html[data-theme="dark"] body.ui-app .plist-card-title,
+html[data-theme="dark"] body.ui-app .pcard h3,
+html[data-theme="dark"] body.ui-app .lead > h2,
+html[data-theme="dark"] body.ui-app .lead h2 { color: #F3F6F9 !important; }
+html[data-theme="dark"] body.ui-app .lead > p,
+html[data-theme="dark"] body.ui-app .lead p,
+html[data-theme="dark"] body.ui-app .plist-card-count,
+html[data-theme="dark"] body.ui-app .muted-note,
+html[data-theme="dark"] body.ui-app .est-note { color: #9BA9B7 !important; }
+html[data-theme="dark"] body.ui-app .plist-card-count::before { background: var(--gold) !important; }
+
+/* الفواصل والحقول */
+html[data-theme="dark"] body.ui-app .pcard .facts .fact,
+html[data-theme="dark"] body.ui-app .price-row,
+html[data-theme="dark"] body.ui-app .est-row,
+html[data-theme="dark"] body.ui-app .r-label,
+html[data-theme="dark"] body.ui-app .cash-line { border-color: #242C34 !important; color: #E7EDF3 !important; }
+html[data-theme="dark"] body.ui-app input,
+html[data-theme="dark"] body.ui-app select,
+html[data-theme="dark"] body.ui-app textarea {
+  background: #151B21 !important; border: 1px solid #2B343D !important; color: #F3F6F9 !important;
+}
+html[data-theme="dark"] body.ui-app input::placeholder,
+html[data-theme="dark"] body.ui-app textarea::placeholder { color: #7C8B99 !important; }
+html[data-theme="dark"] body.ui-app .field label,
+html[data-theme="dark"] body.ui-app label { color: #9BA9B7 !important; }
+html[data-theme="dark"] body.ui-app .chip { background: #151B21 !important; border-color: #2B343D !important; color: #E7EDF3 !important; }
+html[data-theme="dark"] body.ui-app .chip.solid { background: var(--gold) !important; border-color: var(--gold) !important; color: #241C00 !important; }
+
+/* الأزرار: الكحلي ما يغرقش في الأسود */
+html[data-theme="dark"] body.ui-app .btn-primary { background: #1E5A96 !important; border-color: #1E5A96 !important; color: #fff !important; }
+html[data-theme="dark"] body.ui-app .btn,
+html[data-theme="dark"] body.ui-app .btn-ghost { background: #151B21 !important; border-color: #2B343D !important; color: #EAF1F7 !important; }
+html[data-theme="dark"] body.ui-app .btn-gold,
+html[data-theme="dark"] body.ui-app .hero-cta { background: var(--gold) !important; color: #241C00 !important; }
+
+/* الفوتر */
+html[data-theme="dark"] body.ui-app .foot { border-color: #1E262E !important; color: #9BA9B7 !important; }
+html[data-theme="dark"] body.ui-app .foot .name { color: #F3F6F9 !important; }
+html[data-theme="dark"] body.ui-app .foot-people a,
+html[data-theme="dark"] body.ui-app .foot-btns a { background: #151B21 !important; border-color: #2B343D !important; color: #E7EDF3 !important; }
+html[data-theme="dark"] body.ui-app .foot-links a { background: transparent !important; border: 0 !important; color: #E7C24A !important; }
+
+/* ألوان الحالة */
+html[data-theme="dark"] body.ui-app .green { color: #6FD3A0 !important; }
+html[data-theme="dark"] body.ui-app .red { color: #F09A93 !important; }
+html[data-theme="dark"] body.ui-app .badge.approved, html[data-theme="dark"] body.ui-app .badge.ok { background: #12312A !important; color: #9FE6C6 !important; }
+html[data-theme="dark"] body.ui-app .badge.rejected, html[data-theme="dark"] body.ui-app .badge.bad { background: #3A1D1B !important; color: #F2AEA7 !important; }
+html[data-theme="dark"] body.ui-app .badge.wait { background: #2A2413 !important; color: #E7C24A !important; }
+
+/* --- تصحيحات الوضع الليلي للكروت القديمة (client.css) --- */
+html[data-theme="dark"] body.ui-app { --navy: #CFE0F0; --blue: #7FB4F0; --card: #0D1116; --line: #242C34; --text: #F3F6F9; --muted: #9BA9B7; }
+html[data-theme="dark"] body.ui-app .phead,
+html[data-theme="dark"] body.ui-app .pcard-head {
+  background: linear-gradient(180deg, #101821, #0D1116) !important;
+  border-bottom: 1px solid #242C34 !important;
+}
+html[data-theme="dark"] body.ui-app .phead h3,
+html[data-theme="dark"] body.ui-app .pcard-head h3 { color: #F3F6F9 !important; }
+html[data-theme="dark"] body.ui-app .days {
+  background: #1E5A96 !important; color: #fff !important;
+}
+html[data-theme="dark"] body.ui-app .fact { color: #DCE6EF !important; }
+html[data-theme="dark"] body.ui-app .fact b { color: #F3F6F9 !important; }
+html[data-theme="dark"] body.ui-app .fact .ic { color: #7FB4F0 !important; }
+html[data-theme="dark"] body.ui-app .terms summary { color: #F3F6F9 !important; }
+html[data-theme="dark"] body.ui-app .terms-body ul,
+html[data-theme="dark"] body.ui-app .terms-body li { color: #DCE6EF !important; }
+html[data-theme="dark"] body.ui-app .terms-body .note {
+  background: #151B21 !important; color: #9BA9B7 !important; border: 1px solid #242C34 !important;
+}
+html[data-theme="dark"] body.ui-app a { color: #7FB4F0; }
+html[data-theme="dark"] body.ui-app .prow { border-color: #242C34 !important; }
+html[data-theme="dark"] body.ui-app .prow .occ,
+html[data-theme="dark"] body.ui-app .prow .p-label { color: #C7D5E2 !important; }
+html[data-theme="dark"] body.ui-app .prow .val { color: #F3F6F9 !important; }
+html[data-theme="dark"] body.ui-app .prices-title,
+html[data-theme="dark"] body.ui-app .prices .t { color: #9BA9B7 !important; }
+html[data-theme="dark"] body.ui-app .callboth { background: #0F1620 !important; border-color: #242C34 !important; }
+html[data-theme="dark"] body.ui-app .callboth-title { color: #F3F6F9 !important; }
+html[data-theme="dark"] body.ui-app textarea,
+html[data-theme="dark"] body.ui-app input[type="text"],
+html[data-theme="dark"] body.ui-app input[type="tel"],
+html[data-theme="dark"] body.ui-app input[type="number"],
+html[data-theme="dark"] body.ui-app input[type="password"] { color: #F3F6F9 !important; -webkit-text-fill-color: #F3F6F9 !important; }
+html[data-theme="dark"] body.ui-app ::placeholder { color: #8697A6 !important; opacity: 1; }
+
+/* أزرار «كل البوسترات» و«طباعة» في الوضع الليلي */
+html[data-theme="dark"] body.ui-app .lead a.lead-cta,
+html[data-theme="dark"] body.ui-app .lead a.lead-cta.wa-channel,
+html[data-theme="dark"] body.ui-app .lead a.lead-cta.fb-channel,
+html[data-theme="dark"] body.ui-app .lead button.install-btn,
+html[data-theme="dark"] body.ui-app .lead button.print {
+  background: #151B21 !important;
+  color: #E7EDF3 !important;
+  border: 1px solid #2B343D !important;
+  box-shadow: none !important;
+}
+html[data-theme="dark"] body.ui-app .lead a.lead-cta .ic,
+html[data-theme="dark"] body.ui-app .lead button.print .ic,
+html[data-theme="dark"] body.ui-app .lead button.install-btn .ic { stroke: #E7EDF3 !important; }
+html[data-theme="dark"] body.ui-app .prices .prow,
+html[data-theme="dark"] body.ui-app .prow { background: #101820 !important; }

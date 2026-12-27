@@ -90,3 +90,53 @@ label{font-size:12.5px;font-weight:700;color:var(--m3-muted)}
   .stat .value{font-size:20px}
   .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
 }
+
+/* ================= الوضع الليلي للمكتب: كله أسود، أرقام واضحة ================= */
+html[data-theme="dark"] { color-scheme: dark; }
+html[data-theme="dark"] body { background: #000 !important; color: #EDF2F7 !important; }
+html[data-theme="dark"] .sidebar { background: linear-gradient(180deg,#0A1520,#04080C) !important; border-inline-end: 1px solid #1C242C !important; }
+html[data-theme="dark"] .sidebar a { color: #B7C6D5 !important; }
+html[data-theme="dark"] .sidebar a:hover { background: rgba(255,255,255,.07) !important; color: #fff !important; }
+html[data-theme="dark"] .sidebar a.on { background: #16202B !important; color: #EAF1F7 !important; }
+html[data-theme="dark"] .sidebar a.on .ic { stroke: #EAF1F7 !important; }
+html[data-theme="dark"] .topbar,
+html[data-theme="dark"] .page-head { background: #0A0E13 !important; border-bottom: 1px solid #1E262E !important; }
+html[data-theme="dark"] h1 { color: #F3F6F9 !important; }
+html[data-theme="dark"] .sub,
+html[data-theme="dark"] .page-head .sub { color: #93A2B0 !important; }
+html[data-theme="dark"] .card,
+html[data-theme="dark"] .stat,
+html[data-theme="dark"] .approve-bar { background: #0D1116 !important; border-color: #242C34 !important; box-shadow: none !important; color: #EDF2F7 !important; }
+html[data-theme="dark"] .stat .label { color: #93A2B0 !important; }
+html[data-theme="dark"] .stat .value { color: #F3F6F9 !important; }
+html[data-theme="dark"] .stat.green .value { color: #6FD3A0 !important; }
+html[data-theme="dark"] .stat.red .value { color: #F09A93 !important; }
+html[data-theme="dark"] .stat.gold { background: linear-gradient(180deg,#1E1A0C,#0D1116) !important; border-color: #4A3D12 !important; }
+html[data-theme="dark"] .stat.gold .value { color: #E7C24A !important; }
+html[data-theme="dark"] thead th { background: #131A21 !important; color: #A9B7C5 !important; border-bottom: 1px solid #242C34 !important; }
+html[data-theme="dark"] tbody td { border-bottom: 1px solid #1B232B !important; color: #E4EAF1 !important; }
+html[data-theme="dark"] tbody tr:hover td { background: #121A22 !important; }
+html[data-theme="dark"] td.num { color: #F3F6F9 !important; }
+html[data-theme="dark"] td.num.muted { color: #93A2B0 !important; }
+html[data-theme="dark"] .avatar { background: #16202B !important; color: #CFE0F0 !important; }
+html[data-theme="dark"] input,
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea { background: #151B21 !important; border: 1px solid #2B343D !important; color: #F3F6F9 !important; }
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder { color: #7C8B99 !important; }
+html[data-theme="dark"] label { color: #93A2B0 !important; }
+html[data-theme="dark"] .btn { background: #151B21 !important; border-color: #2B343D !important; color: #EAF1F7 !important; }
+html[data-theme="dark"] .btn-primary { background: #1E5A96 !important; border-color: #1E5A96 !important; color: #fff !important; }
+html[data-theme="dark"] .btn-gold { background: #C9A227 !important; border-color: #C9A227 !important; color: #241C00 !important; }
+html[data-theme="dark"] .btn-ok,
+html[data-theme="dark"] .btn-approve { background: #177245 !important; border-color: #177245 !important; color: #fff !important; }
+html[data-theme="dark"] .btn-bad,
+html[data-theme="dark"] .btn-reject { background: #24100F !important; border-color: #B42318 !important; color: #F2AEA7 !important; }
+html[data-theme="dark"] .badge { border-color: transparent !important; }
+html[data-theme="dark"] .badge.new { background: #16202B !important; color: #CFE0F0 !important; }
+html[data-theme="dark"] .badge.due,
+html[data-theme="dark"] .badge.dep { background: #3A1D1B !important; color: #F2AEA7 !important; }
+html[data-theme="dark"] .badge.ok,
+html[data-theme="dark"] .badge.paid { background: #12312A !important; color: #9FE6C6 !important; }
+html[data-theme="dark"] .muted { color: #93A2B0 !important; }
+html[data-theme="dark"] .flash.ok { background: #12312A !important; border-color: #1E5245 !important; color: #9FE6C6 !important; }
