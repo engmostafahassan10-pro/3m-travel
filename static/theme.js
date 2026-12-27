@@ -126,6 +126,8 @@
 
   function applyTheme(theme) {
     root.setAttribute("data-theme", theme);
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", theme === "dark" ? "#000000" : "#0B3C6B");
     try { localStorage.setItem("m3_theme", theme); } catch (e) {}
     var btns = document.querySelectorAll("[data-theme-toggle]");
     for (var i = 0; i < btns.length; i++) {

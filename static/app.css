@@ -633,3 +633,69 @@ html[lang="en"] .lang-btn .lbl-ar { display: inline; }
 .only-en { display: none; }
 html[lang="en"] .only-ar { display: none !important; }
 html[lang="en"] .only-en { display: inline; }
+
+/* ===== الوضع الليلي: كل الأسطح غامقة والنص فاتح ===== */
+html[data-theme="dark"] {
+  --surface: #152430;
+  --surface-2: #1B2E3F;
+  --ink-strong: #F3F8FD;
+  --ink-soft: #CFE6FF;
+}
+html[data-theme="dark"] .card,
+html[data-theme="dark"] .stat,
+html[data-theme="dark"] .quick,
+html[data-theme="dark"] .program-card,
+html[data-theme="dark"] .preview-box,
+html[data-theme="dark"] .req-card,
+html[data-theme="dark"] .poster-card,
+html[data-theme="dark"] .plist-card,
+html[data-theme="dark"] .plist-head { background: var(--surface); border-color: var(--line); }
+html[data-theme="dark"] .card-title,
+html[data-theme="dark"] .quick b,
+html[data-theme="dark"] .stat .value,
+html[data-theme="dark"] .program-card .pc-head b,
+html[data-theme="dark"] h2,
+html[data-theme="dark"] h3 { color: var(--ink-strong); }
+html[data-theme="dark"] .empty { color: var(--muted); }
+html[data-theme="dark"] .empty .ic { stroke: #5C7A93; }
+html[data-theme="dark"] .quick.primary { background: linear-gradient(140deg, #1C4E7E, #123F66 70%); border-color: transparent; }
+html[data-theme="dark"] .quick.primary b,
+html[data-theme="dark"] .quick.primary .ic { color: #fff; }
+html[data-theme="dark"] .quick.primary span { color: rgba(255,255,255,.75); }
+html[data-theme="dark"] .program-card .pc-head { background: linear-gradient(135deg, #1A2C3B, #16283A); }
+html[data-theme="dark"] .nav a.on { background: var(--surface-2); color: var(--ink-soft); }
+html[data-theme="dark"] .btn-ghost,
+html[data-theme="dark"] .check,
+html[data-theme="dark"] .tab,
+html[data-theme="dark"] .viewer-zoom,
+html[data-theme="dark"] .zoom-ctl,
+html[data-theme="dark"] .back-btn,
+html[data-theme="dark"] .seg button.on,
+html[data-theme="dark"] .tab.on .tab-n { background: var(--surface-2); color: var(--ink-soft); border-color: #2A3F52; }
+html[data-theme="dark"] .back-btn:hover { background: #22384B; border-color: #34506A; }
+html[data-theme="dark"] .table-wrap tr { background: var(--surface); }
+html[data-theme="dark"] .badge { background: var(--surface-2); color: var(--ink-soft); border-color: #2A3F52; }
+html[data-theme="dark"] .hint-box { background: #1A2C3B; border-color: #2A3F52; color: var(--ink-soft); }
+html[data-theme="dark"] .bottomnav { background: #000; border-top-color: #17242F; }
+html[data-theme="dark"] .bottomnav a { color: #93A9BB; }
+html[data-theme="dark"] .bottomnav a.on,
+html[data-theme="dark"] .bottomnav a.on .ic { color: #6FB4FF; stroke: #6FB4FF; }
+/* ضمانات أخيرة: مفيش سطح أبيض في الوضع الليلي */
+html[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]),
+html[data-theme="dark"] textarea,
+html[data-theme="dark"] select {
+  background: #0F1D28 !important; color: #E7EFF7 !important; border-color: #2A3F52 !important;
+}
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder { color: #7E93A6 !important; }
+html[data-theme="dark"] .hint,
+html[data-theme="dark"] .hint-box,
+html[data-theme="dark"] .install-btn,
+html[data-theme="dark"] .note,
+html[data-theme="dark"] .callout,
+html[data-theme="dark"] .search,
+html[data-theme="dark"] .search-box { background: #1B2E3F !important; color: #CFE6FF !important; border-color: #2A3F52 !important; }
+html[data-theme="dark"] .install-btn { color: #CFE6FF !important; }
+html[data-theme="dark"] .btn-primary { background: #2A6FB5 !important; border-color: #2A6FB5 !important; color: #fff !important; }
+html[data-theme="dark"] .btn-sm { background: #1B2E3F; color: #E7EFF7; border-color: #2A3F52; }
+html[data-theme="dark"] .btn-sm.btn-primary { background: #2A6FB5 !important; color: #fff !important; }

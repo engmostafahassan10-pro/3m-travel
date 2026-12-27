@@ -457,3 +457,86 @@ html[lang="en"] .only-en { display: inline; }
 html[lang="en"] .back-pill { inset-inline-start: 112px; }
 /* الإنجليزي: الأيقونات والرجوع على الشمال — ننزّل اللوجو شوية عشان مايتلاقوش */
 html[lang="en"] .top { padding-top: 72px; }
+
+/* ===== الوضع الليلي لشاشة العميل: كل الأسطح غامقة ===== */
+html[data-theme="dark"] .tile,
+html[data-theme="dark"] .plist-card,
+html[data-theme="dark"] .card,
+html[data-theme="dark"] .box,
+html[data-theme="dark"] .field-box { background: #152430; border-color: #25384A; }
+html[data-theme="dark"] .btn.ghost,
+html[data-theme="dark"] .btn.call,
+html[data-theme="dark"] .chip,
+html[data-theme="dark"] .fi,
+html[data-theme="dark"] .pick,
+html[data-theme="dark"] .drop { background: #1B2E3F; color: #CFE6FF; border-color: #2A3F52; }
+html[data-theme="dark"] .chip.solid { background: #2A6FB5; color: #fff; border-color: #2A6FB5; }
+html[data-theme="dark"] .tile b,
+html[data-theme="dark"] h2, html[data-theme="dark"] h3 { color: #F3F8FD; }
+html[data-theme="dark"] .top { background: linear-gradient(160deg, #07243B, #04182A 75%); }
+/* ضمانات أخيرة للعميل */
+html[data-theme="dark"] .install-btn,
+html[data-theme="dark"] .chip,
+html[data-theme="dark"] .pill { background: #1B2E3F !important; color: #CFE6FF !important; border-color: #2A3F52 !important; }
+html[data-theme="dark"] input:not([type="checkbox"]):not([type="radio"]),
+html[data-theme="dark"] textarea { background: #0F1D28 !important; color: #E7EFF7 !important; border-color: #2A3F52 !important; }
+
+/* أسطح غامقة لكل عنصر كان أبيض */
+html[data-theme="dark"] .lead .print { background: #152430 !important; }
+html[data-theme="dark"] .btn.call { background: #152430 !important; }
+html[data-theme="dark"] /* الشروط */
+.terms { background: #152430 !important; }
+html[data-theme="dark"] .foot .foot-people a, html[data-theme="dark"] .foot .foot-btns a { background: #152430 !important; }
+html[data-theme="dark"] body { background: #152430 !important; }
+html[data-theme="dark"] .top { background: #152430 !important; }
+html[data-theme="dark"] .chip.solid { background: #152430 !important; }
+html[data-theme="dark"] /* نماذج الدخول والتسجيل */
+.auth { background: #152430 !important; }
+html[data-theme="dark"] .fi:focus { background: #152430 !important; }
+html[data-theme="dark"] .fi.bad { background: #152430 !important; }
+html[data-theme="dark"] .btn.ghost { background: #152430 !important; }
+html[data-theme="dark"] .big-icon { background: #152430 !important; }
+html[data-theme="dark"] .tile { background: #152430 !important; }
+html[data-theme="dark"] .bcard, html[data-theme="dark"] .rcard { background: #152430 !important; }
+html[data-theme="dark"] .bst.wait { background: #152430 !important; }
+html[data-theme="dark"] .empty-box { background: #152430 !important; }
+html[data-theme="dark"] .room { background: #152430 !important; }
+html[data-theme="dark"] .plist-card { background: #152430 !important; }
+html[data-theme="dark"] /* صفحة قناة الواتس */
+.chan { background: #152430 !important; }
+html[data-theme="dark"] .wa-qr { background: #152430 !important; }
+html[data-theme="dark"] /* شريط «حسابك تحت المراجعة» */
+.pbanner { background: #152430 !important; }
+html[data-theme="dark"] .nav a.on { background: #152430 !important; }
+html[data-theme="dark"] /* زرار قفل المكتب فوق على الشمال */
+.topbar-actions .lock-btn { background: #152430 !important; }
+html[data-theme="dark"] .btn-ghost { background: #152430 !important; }
+html[data-theme="dark"] .stat { background: #152430 !important; }
+html[data-theme="dark"] .badge.dep { background: #152430 !important; }
+html[data-theme="dark"] .field input, html[data-theme="dark"] .field select, html[data-theme="dark"] .field textarea { background: #152430 !important; }
+html[data-theme="dark"] .check { background: #152430 !important; }
+html[data-theme="dark"] .flash.warn { background: #152430 !important; }
+html[data-theme="dark"] .program-card { background: #152430 !important; }
+html[data-theme="dark"] .preview-box { background: #152430 !important; }
+html[data-theme="dark"] .quick { background: #152430 !important; }
+html[data-theme="dark"] .pill-full { background: #152430 !important; }
+html[data-theme="dark"] .seg button.on { background: #152430 !important; }
+html[data-theme="dark"] .table-wrap tr { background: #152430 !important; }
+html[data-theme="dark"] .pa-qr img { background: #152430 !important; }
+html[data-theme="dark"] .tab { background: #152430 !important; }
+html[data-theme="dark"] .tab.on .tab-n { background: #152430 !important; }
+html[data-theme="dark"] .need-action .na-item { background: #152430 !important; }
+html[data-theme="dark"] .req-card { background: #152430 !important; }
+html[data-theme="dark"] .poster-card { background: #152430 !important; }
+html[data-theme="dark"] .viewer-zoom { background: #152430 !important; }
+html[data-theme="dark"] .zoom-ctl { background: #152430 !important; }
+html[data-theme="dark"] details.pgroup > summary.pgroup-head { background: #152430 !important; }
+html[data-theme="dark"] .plist-head { background: #152430 !important; }
+html[data-theme="dark"] .code-val { background: #152430 !important; }
+html[data-theme="dark"] .back-btn { background: #152430 !important; }
+html[data-theme="dark"] .tool-icons .icon-btn { background: #152430 !important; }
+/* أزرار العميل في الوضع الليلي: تباين واضح */
+html[data-theme="dark"] .btn { background: #1B2E3F; color: #E7EFF7; }
+html[data-theme="dark"] .btn.primary { background: #2A6FB5 !important; color: #fff !important; }
+html[data-theme="dark"] .btn.call { background: #1B2E3F !important; color: #CFE6FF !important; border-color: #2A6FB5 !important; }
+html[data-theme="dark"] .btn.wa { background: var(--wa) !important; color: #fff !important; }
