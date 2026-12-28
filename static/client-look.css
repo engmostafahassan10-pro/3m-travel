@@ -434,3 +434,29 @@ html[data-theme="dark"] body.ui-app .cnav{
 }
 html[data-theme="dark"] body.ui-app .cnav-i{ color:#9FB2C4 !important; }
 html[data-theme="dark"] body.ui-app .cnav-i.on{ color:var(--ck-gold) !important; background:linear-gradient(180deg, rgba(201,162,39,.18), rgba(201,162,39,.05)); }
+
+/* وضع التطبيق: ترتيب الترويسة — صف أدوات فوق، وبعده اللوجو والاسم في النص */
+body.ui-app .top{
+  display:block !important; flex-wrap:nowrap !important;
+  padding:56px 16px 18px !important; text-align:center !important;
+}
+body.ui-app .top .client-tools{
+  position:absolute; top:10px; inset-inline-start:12px;
+  display:flex; gap:8px; justify-content:flex-start;
+}
+body.ui-app .top .back-pill{ position:absolute; top:10px; inset-inline-end:12px; }
+body.ui-app .top .logo{
+  display:block !important; margin:0 auto 10px !important;
+  width:54px !important; height:54px !important; border-radius:16px !important;
+}
+body.ui-app .top h1{
+  display:block !important; flex:0 0 auto !important; width:100% !important;
+  font-size:19px !important; line-height:1.45 !important; margin:0 !important;
+  text-align:center !important; white-space:normal !important; overflow-wrap:anywhere;
+}
+body.ui-app .top h1::after{ margin:6px auto 0 !important; }
+body.ui-app .top p, body.ui-app .top .tagline{
+  display:block !important; width:100% !important; margin:6px 0 0 !important;
+  text-align:center !important; flex:0 0 auto !important;
+}
+body.ui-app .top-actions{ justify-content:center !important; margin-top:14px !important; }
