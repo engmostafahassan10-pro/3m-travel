@@ -384,3 +384,52 @@ html[data-theme="dark"] .px .v{ color:var(--ck-gold) !important; }
 .prow.best .occ em{ color:rgba(255,255,255,.9) !important; }
 html[data-theme="dark"] .prow.best .occ{ background:#0F2136 !important; border-color:#2B4459 !important; }
 html[data-theme="dark"] .prow.best .occ em{ color:#DCE8F3 !important; }
+
+/* ---------- شريط التنقل السفلي (شاشة العميل — ويب) ---------- */
+.cnav{
+  position:fixed; inset-inline:0; bottom:0; z-index:60;
+  display:flex; gap:2px; justify-content:space-around; align-items:stretch;
+  padding:6px 10px calc(6px + env(safe-area-inset-bottom));
+  background:rgba(251,247,239,.97);
+  backdrop-filter:blur(12px) saturate(140%);
+  border-top:1px solid var(--ck-line);
+  box-shadow:0 -10px 26px -22px rgba(11,60,107,.55);
+}
+.cnav-i{
+  flex:1 1 0; max-width:180px; min-width:0;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
+  padding:7px 4px 6px; border-radius:14px;
+  color:var(--ck-muted) !important; font-size:12px; font-weight:700; line-height:1;
+  text-decoration:none !important; -webkit-tap-highlight-color:transparent;
+  transition:background .16s ease, color .16s ease;
+}
+.cnav-i .ic{ width:23px; height:23px; stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+.cnav-i.on{ color:var(--ck-navy) !important; background:linear-gradient(180deg, rgba(11,60,107,.11), rgba(11,60,107,.03)); }
+.cnav-i.on .ic{ stroke-width:2.15; }
+.cnav-i:active{ transform:scale(.97); }
+/* المحتوى مايتغطاش بالشريط */
+body{ padding-bottom:calc(74px + env(safe-area-inset-bottom)) !important; }
+#programs, #bookings{ scroll-margin-top:16px; }
+
+html[data-theme="dark"] .cnav{
+  background:rgba(9,19,30,.97); border-top-color:#22374B;
+  box-shadow:0 -12px 28px -20px #000;
+}
+html[data-theme="dark"] .cnav-i{ color:#9FB2C4 !important; }
+html[data-theme="dark"] .cnav-i.on{ color:var(--ck-gold) !important; background:linear-gradient(180deg, rgba(201,162,39,.18), rgba(201,162,39,.05)); }
+
+/* على اللاب والشاشات الكبيرة: شريط عائم في النص */
+@media (min-width:900px){
+  .cnav{
+    inset-inline:auto; left:50%; transform:translateX(-50%);
+    bottom:16px; width:min(560px, calc(100% - 40px));
+    border:1px solid var(--ck-line); border-radius:20px;
+    padding:6px 8px;
+    box-shadow:0 20px 44px -26px rgba(11,60,107,.55);
+  }
+  body{ padding-bottom:104px !important; }
+}
+@media print{
+  .cnav{ display:none !important; }
+  body{ padding-bottom:0 !important; }
+}

@@ -1,0 +1,42 @@
+{# شريط التنقل السفلي لشاشة العميل (الويب). في وضع التطبيق (ui_app) فيه شريط تاني، فبنستخدم واحد بس. #}
+{% set ep = request.endpoint or '' %}
+<nav class="cnav no-print" aria-label="تنقل سريع">
+  <a class="cnav-i{{ ' on' if ep == 'client' }}" href="{{ url_for('client') }}" data-nav="home">
+    <svg class="ic"><use href="#i-home"/></svg><span>الرئيسية</span>
+  </a>
+  <a class="cnav-i{{ ' on' if ep == 'client_issue' }}" href="{{ url_for('client') }}#programs" data-nav="programs">
+    <svg class="ic"><use href="#i-grid"/></svg><span>البرامج</span>
+  </a>
+  {% if account %}
+  <a class="cnav-i{{ ' on' if ep in ('client_booking', 'client_documents') }}" href="{{ url_for('client_account') }}#bookings" data-nav="bookings">
+    <svg class="ic"><use href="#i-receipt"/></svg><span>حجوزاتي</span>
+  </a>
+  <a class="cnav-i{{ ' on' if ep == 'client_account' }}" href="{{ url_for('client_account') }}" data-nav="account">
+    <svg class="ic"><use href="#i-user"/></svg><span>حسابي</span>
+  </a>
+  {% else %}
+  <a class="cnav-i{{ ' on' if ep in ('client_login', 'client_register') }}" href="{{ url_for('client_login') }}" data-nav="login">
+    <svg class="ic"><use href="#i-lock"/></svg><span>دخول</span>
+  </a>
+  {% endif %}
+</nav>
+<script>
+(function () {
+  var nav = document.querySelector('.cnav');
+  if (!nav) return;
+  function mark(name) {
+    nav.querySelectorAll('.cnav-i').forEach(function (a) {
+      a.classList.toggle('on', a.getAttribute('data-nav') === name);
+    });
+  }
+  var h = (location.hash || '').replace('#', '');
+  if (h === 'programs') { mark('programs'); }
+  else if (h === 'bookings' && nav.querySelector('[data-nav="bookings"]')) { mark('bookings'); }
+  nav.querySelectorAll('a').forEach(function (a) {
+    a.addEventListener('click', function () {
+      var n = a.getAttribute('data-nav');
+      if (n) mark(n);
+    });
+  });
+})();
+</script>

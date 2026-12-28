@@ -111,6 +111,10 @@
   </div>
 </div>
 
+{% if not ui_app %}
+{% include '_client_nav.html' %}
+{% endif %}
+
 {% if ui_app %}
 {% set ep = request.endpoint or '' %}
 <nav class="appbar" aria-label="تنقل">

@@ -79,7 +79,7 @@
     {% endif %}
   </div>
 
-  <div class="plist">
+  <div class="plist" id="programs">
   {% for s in sections %}
     <a class="plist-card" href="{{ url_for('client_issue', pid=s.poster_id) }}">
       {% if s.poster_id %}
