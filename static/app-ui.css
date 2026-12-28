@@ -22,7 +22,7 @@
 body.ui-app {
   background:
     radial-gradient(120% 60% at 50% -10%, #E7EFF8 0%, var(--bg-app) 46%, var(--bg-app) 100%);
-  padding-bottom: calc(112px + env(safe-area-inset-bottom));
+  padding-bottom: calc(84px + env(safe-area-inset-bottom));
   font-size: 17px;
 }
 
@@ -113,32 +113,7 @@ body.ui-app .foot { border-top: 0; margin-top: 26px; padding-top: 8px; }
 body.ui-app .foot .name { color: var(--navy); font-weight: 700; }
 body.ui-app .foot-btns .wa { background: var(--navy); border-radius: 999px; }
 
-/* ===== شريط التنقل السفلي ===== */
-.appbar {
-  position: fixed; inset-inline: 0; bottom: 0; z-index: 60;
-  padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
-  background: rgba(255,255,255,.985);
-  backdrop-filter: blur(14px) saturate(140%);
-  border-top: 1px solid var(--line-soft);
-  box-shadow: 0 -10px 30px -22px rgba(10,38,66,.6);
-  display: flex; justify-content: space-around; align-items: stretch;
-}
-.appbar a {
-  flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px;
-  padding: 8px 4px 6px; border-radius: 16px; color: var(--ink-soft);
-  font-size: 12.5px; font-weight: 700; letter-spacing: .1px;
-}
-.appbar a .ic { width: 24px; height: 24px; stroke-width: 1.9; }
-.appbar a.on { color: var(--navy); background: linear-gradient(180deg, rgba(11,60,107,.08), rgba(11,60,107,.02)); }
-.appbar a.on .ic { stroke: var(--navy); }
-.appbar a.gold.on { color: #8A6E15; background: linear-gradient(180deg, rgba(201,162,39,.16), rgba(201,162,39,.04)); }
-.appbar a.gold.on .ic { stroke: #8A6E15; }
-.appbar a:active { transform: scale(.97); }
-
-/* على الشاشات الكبيرة: الشريط يبقى عائم في النص */
-@media (min-width: 720px) {
-  .appbar { max-width: 620px; margin: 0 auto; border-radius: 22px 22px 0 0; border: 1px solid var(--line-soft); }
-}
+/* شريط التنقل بقى موحّد في كل الأوضاع — ستايله في client-look.css */
 
 /* ===== تظبيط الترويسة في وضع التطبيق ===== */
 body.ui-app .top { position: relative; padding-top: 60px; text-align: center; }
@@ -335,20 +310,7 @@ html[data-theme="dark"] body.ui-app .apptop-back {
 }
 html[data-theme="dark"] body.ui-app .apptop-back .ic { stroke: #EAF1F7 !important; }
 
-/* الشريط السفلي */
-html[data-theme="dark"] .appbar {
-  background: rgba(10,14,19,.99) !important;
-  border-top: 1px solid #1E262E !important;
-  box-shadow: 0 -10px 30px -22px rgba(0,0,0,.9) !important;
-}
-html[data-theme="dark"] .appbar a { color: #93A2B0 !important; }
-html[data-theme="dark"] .appbar a .ic { stroke: #93A2B0 !important; }
-html[data-theme="dark"] .appbar a.on {
-  color: #F3F6F9 !important; background: rgba(255,255,255,.08) !important;
-}
-html[data-theme="dark"] .appbar a.on .ic { stroke: #F3F6F9 !important; }
-html[data-theme="dark"] .appbar a.gold.on { color: #E7C24A !important; background: rgba(201,162,39,.16) !important; }
-html[data-theme="dark"] .appbar a.gold.on .ic { stroke: #E7C24A !important; }
+
 
 /* الكروت: التايلز، البوسترات، كارت البرنامج، الحساب، الحجز، الفورم */
 html[data-theme="dark"] body.ui-app .tile,

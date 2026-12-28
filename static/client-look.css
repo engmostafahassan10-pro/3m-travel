@@ -128,15 +128,6 @@ body{ background:var(--ck-cream) !important; color:var(--ck-ink) !important; }
 /* ---------- الفوتر وشريط التنقل ---------- */
 .foot{ border-top:1px solid var(--ck-line) !important; margin-top:26px !important; color:var(--ck-muted) !important; }
 .foot .name{ color:var(--ck-navy) !important; }
-.appbar{
-  background:#fff !important; border-top:1px solid var(--ck-line) !important;
-  box-shadow:0 -10px 30px -24px rgba(11,60,107,.5) !important;
-}
-.appbar a{ color:#7A8794 !important; font-size:11px !important; }
-.appbar a.on{ color:var(--ck-navy) !important; }
-.appbar a.on .ic{ stroke:var(--ck-gold) !important; }
-.appbar a.gold{ background:var(--ck-gold) !important; color:#241C05 !important; }
-
 /* ---------- الفلاش ---------- */
 .flash{ background:#F3F7EE !important; border:1px solid #DCE6CE !important; color:#3F5A2A !important; border-radius:14px !important; }
 
@@ -159,7 +150,6 @@ body{ background:var(--ck-cream) !important; color:var(--ck-ink) !important; }
   .tiles{ grid-template-columns:repeat(4,minmax(0,1fr)) !important; gap:12px !important; }
   .tile{ padding:14px 8px !important; }
   .tile-lbl{ font-size:12px !important; }
-  .appbar{ display:none !important; }
   .cards{ grid-template-columns:1fr 1fr !important; gap:18px !important; }
 }
 
@@ -192,9 +182,6 @@ html[data-theme="dark"] .tile-lbl{ color:#9FB2C4 !important; }
 html[data-theme="dark"] .tile-ic{ color:#C9A227 !important; }
 html[data-theme="dark"] .terms{ background:#122334 !important; border-color:#22374B !important; }
 html[data-theme="dark"] .foot{ border-top-color:#22374B !important; color:#9FB2C4 !important; }
-html[data-theme="dark"] .appbar{ background:#0B1826 !important; border-top-color:#22374B !important; }
-html[data-theme="dark"] .appbar a{ color:#8FA4B8 !important; }
-html[data-theme="dark"] .appbar a.on{ color:#fff !important; }
 
 /* ---- تكميل الوضع الليلي: كل سطح لسه فاتح بيبقى غامق ---- */
 html[data-theme="dark"] .note,
@@ -433,3 +420,17 @@ html[data-theme="dark"] .cnav-i.on{ color:var(--ck-gold) !important; background:
   .cnav{ display:none !important; }
   body{ padding-bottom:0 !important; }
 }
+
+/* وضع التطبيق (ui_app): نفس الشريط الجديد، بس بخلفية تليق بواجهة التطبيق */
+body.ui-app{ padding-bottom:calc(78px + env(safe-area-inset-bottom)) !important; }
+body.ui-app .cnav{
+  background:rgba(255,255,255,.985); border-top:1px solid var(--line-soft);
+  box-shadow:0 -10px 26px -22px rgba(10,38,66,.55);
+}
+body.ui-app .cnav-i{ color:var(--ink-soft) !important; }
+body.ui-app .cnav-i.on{ color:var(--navy) !important; background:linear-gradient(180deg, rgba(11,60,107,.09), rgba(11,60,107,.02)); }
+html[data-theme="dark"] body.ui-app .cnav{
+  background:rgba(9,19,30,.97); border-top-color:#22374B; box-shadow:0 -12px 28px -20px #000;
+}
+html[data-theme="dark"] body.ui-app .cnav-i{ color:#9FB2C4 !important; }
+html[data-theme="dark"] body.ui-app .cnav-i.on{ color:var(--ck-gold) !important; background:linear-gradient(180deg, rgba(201,162,39,.18), rgba(201,162,39,.05)); }

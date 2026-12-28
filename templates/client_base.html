@@ -111,27 +111,9 @@
   </div>
 </div>
 
-{% if not ui_app %}
 {% include '_client_nav.html' %}
-{% endif %}
 
-{% if ui_app %}
-{% set ep = request.endpoint or '' %}
-<nav class="appbar" aria-label="تنقل">
-  <a href="{{ url_for('client') }}" class="{{ 'on' if ep in ('client', 'client_issue') }}">
-    <svg class="ic"><use href="#i-grid"/></svg><span>البرامج</span>
-  </a>
-  <a href="{{ url_for('client_account') if account else url_for('client_login') }}" class="{{ 'on' if ep in ('client_account', 'client_login', 'client_register', 'client_booking') }}">
-    <svg class="ic"><use href="#i-user"/></svg><span>{{ 'حسابي' if account else 'دخول' }}</span>
-  </a>
-  {% set chat_wa_bar = wa2 or wa %}
-  {% if chat_wa_bar %}
-  <a class="gold" href="https://wa.me/{{ chat_wa_bar }}" target="_blank" rel="noopener">
-    <svg class="ic"><use href="#i-wa"/></svg><span>واتساب</span>
-  </a>
-  {% endif %}
-</nav>
-{% endif %}
+
 
 <script>
   if ('serviceWorker' in navigator) {
