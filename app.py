@@ -44,7 +44,7 @@ os.makedirs(OUT_DIR, exist_ok=True)
 
 app = Flask(__name__)
 
-ASSET_VERSION = "20261228-05"   # بيتغير مع كل نشر عشان الكاش يتبطل
+ASSET_VERSION = "20261228-07"   # بيتغير مع كل نشر عشان الكاش يتبطل
 
 
 @app.context_processor

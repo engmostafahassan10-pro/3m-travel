@@ -475,3 +475,17 @@ html[data-theme="dark"] body.ui-app .plist-card-count{
   background:rgba(201,162,39,.16) !important; color:#E8CE7B !important;
   border-color:rgba(201,162,39,.45) !important;
 }
+
+/* ---------- ملاحظة هادية تحت الفوتر: لو ظهر خطأ استنى وجرّب تاني ---------- */
+.foot-note{
+  margin-top:10px !important;
+  padding-inline-start:2px !important;
+  font-size:11.5px !important;
+  line-height:1.6 !important;
+  font-weight:500 !important;
+  letter-spacing:.1px;
+  color:var(--ck-muted) !important;
+  opacity:.9;
+  text-align:start !important;
+}
+html[data-theme="dark"] .foot-note{ color:#8FA3B6 !important; opacity:1; }
