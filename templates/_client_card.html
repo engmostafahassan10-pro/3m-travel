@@ -36,14 +36,20 @@
         <a class="btn waicon" href="{{ c.wa }}" target="_blank" rel="noopener" aria-label="واتساب" title="واتساب">
           <svg class="ic"><use href="#i-wa"/></svg>
         </a>
-        <div class="callboth">
-          <span class="callboth-title">للحجز والاستفسار</span>
-          {% for ct in c.contacts %}
-          <a class="btn call" href="tel:{{ ct.phone }}">
-            <svg class="ic"><use href="#i-phone"/></svg>
-            <span class="callboth-body"><b>{{ ct.name }}</b><em dir="ltr">{{ ct.phone }}</em></span>
-          </a>
-          {% endfor %}
-        </div>
+        {% if c.contacts %}
+        <details class="callone">
+          <summary class="btn call">
+            <svg class="ic"><use href="#i-phone"/></svg><span>اتصال</span>
+          </summary>
+          <div class="callone-list">
+            {% for ct in c.contacts %}
+            <a class="btn call" href="tel:{{ ct.phone }}">
+              <svg class="ic"><use href="#i-phone"/></svg>
+              <span class="callboth-body"><b>{{ ct.name }}</b><em dir="ltr">{{ ct.phone }}</em></span>
+            </a>
+            {% endfor %}
+          </div>
+        </details>
+        {% endif %}
       </div>
     </article>

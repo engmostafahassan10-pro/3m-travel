@@ -44,7 +44,7 @@ os.makedirs(OUT_DIR, exist_ok=True)
 
 app = Flask(__name__)
 
-ASSET_VERSION = "20261227-19"   # بيتغير مع كل نشر عشان الكاش يتبطل
+ASSET_VERSION = "20261228-01"   # بيتغير مع كل نشر عشان الكاش يتبطل
 
 
 @app.context_processor
@@ -137,6 +137,24 @@ def ar_digits(value):
 
 
 app.jinja_env.filters["ard"] = ar_digits
+
+
+def prog_word(count):
+    """كلمة «برنامج» بصيغة الجمع الصح: ١ برنامج واحد · ٢ برنامجين · ٣–١٠ برامج · ١١+ برنامج"""
+    try:
+        n = int(count or 0)
+    except (TypeError, ValueError):
+        return "برنامج"
+    if n == 1:
+        return "برنامج واحد"
+    if n == 2:
+        return "برنامجين"
+    if 3 <= n <= 10:
+        return "برامج"
+    return "برنامج"
+
+
+app.jinja_env.filters["prog_word"] = prog_word
 
 
 def wa_number(phone):
