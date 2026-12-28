@@ -489,3 +489,15 @@ html[data-theme="dark"] body.ui-app .plist-card-count{
   text-align:start !important;
 }
 html[data-theme="dark"] .foot-note{ color:#8FA3B6 !important; opacity:1; }
+
+/* ---------- تعليمات «أضف للشاشة الرئيسية» لو المتصفح مش باعت إشارة التثبيت ---------- */
+.install-hint{
+  font-size:12px !important;
+  color:var(--ck-muted) !important;
+  margin:8px 0 0 !important;
+  line-height:1.7 !important;
+  text-align:start !important;
+}
+html[data-theme="dark"] .install-hint{ color:#9FB2C4 !important; }
+/* جوه وضع التطبيق: التطبيق متثبت أصلاً — مفيش زر ولا تعليمات */
+body.ui-app #installBtn, body.ui-app #installHint{ display:none !important; }

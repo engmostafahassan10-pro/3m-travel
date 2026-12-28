@@ -44,6 +44,7 @@
         <span class="tile-ic"><svg class="ic"><use href="#i-plus"/></svg></span>
         <span class="tile-lbl" data-i18n="client.install">الشاشة الرئيسية</span>
       </button>
+      <p id="installHint" class="install-hint no-print" hidden></p>
       <button class="tile" type="button" onclick="window.print()">
         <span class="tile-ic"><svg class="ic"><use href="#i-print"/></svg></span>
         <span class="tile-lbl" data-i18n="client.print">طباعة PDF</span>
@@ -72,6 +73,7 @@
     <button id="installBtn" class="install-btn no-print" type="button" hidden>
       <svg class="ic"><use href="#i-plus"/></svg><span data-i18n="client.install">أضف للشاشة الرئيسية</span>
     </button>
+    <p id="installHint" class="install-hint no-print" hidden></p>
     <p id="iosInstall" class="ios-install no-print" hidden>على الآيفون: اضغط زر المشاركة ثم «إضافة إلى الشاشة الرئيسية».</p>
     <button class="print no-print" onclick="window.print()">
       <svg class="ic"><use href="#i-print"/></svg><span data-i18n="client.print">طباعة / حفظ PDF</span>
@@ -141,30 +143,64 @@
 
 {% block scripts %}
 <script>
-  // زر التثبيت يظهر بس لما المتصفح يسمح بالتثبيت
+  // زر «أضف للشاشة الرئيسية»:
+  // - جوه التطبيق (?ui=app) أو لو التطبيق متثبت أصلاً: الزر مخفي خالص.
+  // - متصفح عادي على الموبايل: الزر ظاهر دايماً، ولو المتصفح مش باعت إشارة التثبيت بنعرض تعليمات.
   (function () {
     var btn = document.getElementById('installBtn');
+    var hint = document.getElementById('installHint');
     var ios = document.getElementById('iosInstall');
+    var ua = navigator.userAgent || '';
+    var isIOS = /iphone|ipad|ipod/i.test(ua);
+    var inApp = /Telegram|WhatsApp|FBAN|FBAV|FB_IAB|Instagram|Line\/|Twitter/i.test(ua);
+    var standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+    var appMode = document.body.classList.contains('ui-app') || /[?&]ui=app/.test(location.search);
+    var L = (document.documentElement.lang || 'ar').slice(0, 2) === 'en' ? 'en' : 'ar';
+    var TXT = {
+      ar: { inApp: 'افتح اللينك في كروم الأول، وبعدها ضيفه للشاشة الرئيسية.',
+            menu: 'من قائمة كروم ⋮ اختار «إضافة إلى الشاشة الرئيسية».' },
+      en: { inApp: 'Open this link in Chrome first, then add it to your home screen.',
+            menu: 'In Chrome, open the ⋮ menu and choose "Add to Home screen".' }
+    };
     var deferred = null;
-    var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+
+    function hideAll() {
+      if (btn) btn.hidden = true;
+      if (hint) hint.hidden = true;
+      if (ios) ios.hidden = true;
+    }
+
     window.addEventListener('beforeinstallprompt', function (e) {
-      if (isIOS) return;            // آيفون: مفيش تثبيت من المتصفح، بنعرض التعليمات بس
+      if (isIOS) return;
       e.preventDefault();
       deferred = e;
-      if (btn) btn.hidden = false;
     });
+    window.addEventListener('appinstalled', hideAll);
+
+    if (standalone || appMode) {
+      // التطبيق متثبت / جوه وضع التطبيق: مفيش داعي لأي زر أو تعليمات
+      hideAll();
+      return;
+    }
+    if (isIOS) {
+      if (btn) btn.hidden = true;
+      if (hint) hint.hidden = true;
+      if (ios) ios.hidden = false;
+      return;
+    }
+    if (btn) btn.hidden = false;
     if (btn) {
       btn.addEventListener('click', function () {
-        if (!deferred) return;
-        deferred.prompt();
-        deferred.userChoice.then(function () { deferred = null; btn.hidden = true; });
+        if (deferred) {
+          deferred.prompt();
+          deferred.userChoice.then(function () { deferred = null; });
+          return;
+        }
+        if (hint) {
+          hint.textContent = inApp ? TXT[L].inApp : TXT[L].menu;
+          hint.hidden = false;
+        }
       });
-    }
-    window.addEventListener('appinstalled', function () { if (btn) btn.hidden = true; });
-    var standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-    if (ios && isIOS && !standalone) {
-      ios.hidden = false;
-      if (btn) btn.hidden = true;   // آيفون: تعليمات بس، مفيش زرار
     }
   })();
 </script>
