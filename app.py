@@ -44,7 +44,7 @@ os.makedirs(OUT_DIR, exist_ok=True)
 
 app = Flask(__name__)
 
-ASSET_VERSION = "20261228-09"   # بيتغير مع كل نشر عشان الكاش يتبطل
+ASSET_VERSION = "20261228-10"   # بيتغير مع كل نشر عشان الكاش يتبطل
 
 
 @app.context_processor
@@ -1447,19 +1447,40 @@ def _start_backup_thread():
         _BACKUP_THREAD["started"] = False
 
 
+_AUTO_BACKUP_RUN = {"running": False}
+
+
+def _run_auto_backup_bg():
+    """نسخة احتياطية في الخلفية. القفل بيمنع نسختين مع بعض، والخطأ بيتسجل وميوقفش الموقع."""
+    if _AUTO_BACKUP_RUN["running"]:
+        return
+    _AUTO_BACKUP_RUN["running"] = True
+    try:
+        backupmod.auto_backup_if_due(get_conn, settings, _poster_dir, BASE_DIR,
+                                     dbm.DATA_DIR)
+    except Exception:
+        try:
+            app.logger.exception("auto backup failed")
+        except Exception:
+            pass
+    finally:
+        _AUTO_BACKUP_RUN["running"] = False
+
+
 @app.before_request
 def _auto_backup_guard():
-    """نسخة احتياطية تلقائية على السيرفر كل ~٢٠ ساعة، من غير ما يفتح حد الإعدادات."""
+    """النسخة التلقائية (~كل ٢٠ ساعة) بتشتغل في ثريد في الخلفية — الطلب ما بيستنهاش خالص."""
     ep = request.endpoint or ""
     if (ep in ("static", "office_lock", "office_lock_reset", "app_launcher", "notify_feed",
                "admin_login", "wa_channel")
             or ep.startswith("client")):
         return None
-    try:
-        backupmod.auto_backup_if_due(get_conn, settings, _poster_dir, BASE_DIR,
-                                     dbm.DATA_DIR)
-    except Exception:
-        pass
+    if not _AUTO_BACKUP_RUN["running"]:
+        try:
+            threading.Thread(target=_run_auto_backup_bg, name="3m-auto-backup-req",
+                             daemon=True).start()
+        except Exception:
+            pass
     return None
 
 
