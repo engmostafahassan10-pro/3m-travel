@@ -44,7 +44,7 @@ os.makedirs(OUT_DIR, exist_ok=True)
 
 app = Flask(__name__)
 
-ASSET_VERSION = "20261228-02"   # بيتغير مع كل نشر عشان الكاش يتبطل
+ASSET_VERSION = "20261228-03"   # بيتغير مع كل نشر عشان الكاش يتبطل
 
 
 @app.context_processor
@@ -357,6 +357,45 @@ def verify_pin(pin: str, stored: str) -> bool:
         return hmac.compare_digest(dk.hex(), hash_hex)
     except Exception:
         return False
+
+
+def is_hashed(value: str) -> bool:
+    """هل القيمة متخزنة كهاش pbkdf2 ولا نص قديم؟"""
+    return str(value or "").strip().startswith("pbkdf2$")
+
+
+def check_secret(typed: str, stored: str) -> bool:
+    """مقارنة قيمة مكتوبة بمخزّنة: هاش pbkdf2 أو نص قديم (للتوافق مع أي بيانات قديمة)."""
+    stored = (stored or "").strip()
+    if not stored:
+        return False
+    if is_hashed(stored):
+        return verify_pin(typed, stored)
+    return hmac.compare_digest(str(typed or "").strip(), stored)
+
+
+_PIN_MIGRATED = {"done": False}
+
+
+def migrate_office_pin(force: bool = False) -> None:
+    """ترحيل لمرة واحدة: لو الرقم السري للمكتب متخزن نص عادي، نخزّنه هاش.
+
+    الرقم نفسه ما بيتغيّرش — بنهاش نفس القيمة، فالدخول بيه بيفضل شغال.
+    لو أي حاجة فشلت بنسيب القيمة القديمة زي ما هي (الباب مايتقفلش).
+    """
+    if _PIN_MIGRATED["done"] and not force:
+        return
+    try:
+        st = settings()
+        cur = (st.get("office_pin") or "").strip()
+        if cur and not is_hashed(cur):
+            dbm.save_settings(get_conn(), {"office_pin": hash_pin(cur)})
+        rec = (st.get("office_recovery_hash") or "").strip()
+        if rec and not is_hashed(rec):
+            dbm.save_settings(get_conn(), {"office_recovery_hash": hash_pin(rec)})
+        _PIN_MIGRATED["done"] = True
+    except Exception:
+        _PIN_MIGRATED["done"] = False
 
 
 def current_account():
@@ -1134,7 +1173,7 @@ def settings_page():
         if request.form.get("office_pin_clear"):
             values["office_pin"] = ""
         elif new_pin:
-            values["office_pin"] = new_pin
+            values["office_pin"] = hash_pin(new_pin)
         else:
             values.pop("office_pin", None)
         logo = request.files.get("logo")
@@ -1369,6 +1408,7 @@ def _lang_guard():
 @app.before_request
 def _office_guard():
     """لو فيه PIN للمكتب متظبط في الإعدادات، صفحات المكتب بتتقفل عليه."""
+    migrate_office_pin()
     pin = (settings().get("office_pin") or "").strip()
     if not pin:
         return None
@@ -1431,7 +1471,7 @@ def office_lock():
         return redirect(url_for("dashboard"))
     err = None
     if request.method == "POST":
-        if hmac.compare_digest((request.form.get("pin") or "").strip(), pin):
+        if check_secret((request.form.get("pin") or "").strip(), pin):
             session["office_ok"] = True
             nxt = request.args.get("next") or ""
             return redirect(nxt if nxt.startswith("/") else url_for("dashboard"))
@@ -1454,7 +1494,7 @@ def office_lock_reset():
             err = "محاولات كتير غلط — استنى شوية وجرّب تاني"
         elif not stored:
             err = "مفيش كود استعادة متسجل — سجّله من الإعدادات وأنت داخل المكتب"
-        elif not verify_pin(code, stored):
+        elif not check_secret(code, stored):
             session["rec_fails"] = fails + 1
             err = "كود الاستعادة غلط"
         elif not (pin.isdigit() and 4 <= len(pin) <= 8):
@@ -1462,7 +1502,7 @@ def office_lock_reset():
         elif pin != pin2:
             err = "الرقمين مش زي بعض"
         else:
-            dbm.save_settings(get_conn(), {"office_pin": pin})
+            dbm.save_settings(get_conn(), {"office_pin": hash_pin(pin)})
             session["rec_fails"] = 0
             session["office_ok"] = True
             flash("الرقم السري اتغير — أنت داخل المكتب دلوقتي", "ok")
