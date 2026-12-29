@@ -27,8 +27,8 @@ from urllib.parse import quote
 
 from functools import wraps
 
-from flask import (Flask, abort, flash, g, redirect, render_template, request, session,
-                   send_file, send_from_directory, url_for)
+from flask import (Flask, abort, flash, g, jsonify, redirect, render_template, request,
+                   session, send_file, send_from_directory, url_for)
 
 import backup as backupmod
 import db as dbm
@@ -44,7 +44,7 @@ os.makedirs(OUT_DIR, exist_ok=True)
 
 app = Flask(__name__)
 
-ASSET_VERSION = "20261228-10"   # بيتغير مع كل نشر عشان الكاش يتبطل
+ASSET_VERSION = "20261228-11"   # بيتغير مع كل نشر عشان الكاش يتبطل
 
 
 @app.context_processor
@@ -1290,6 +1290,40 @@ def wa_channel():
     return render_template("channel.html")
 
 
+DOOR_MINUTES = 30   # صلاحية باب المكتب بعد الـ٥ ضغطات على اللوجو
+
+
+def _door_open() -> bool:
+    """باب المكتب بيتفتح بس بعد ٥ ضغطات على اللوجو في شاشة البداية، وصلاحيته مؤقتة."""
+    if session.get("office_ok"):
+        return True
+    if not session.get("door_ok"):
+        return False
+    try:
+        exp = float(session.get("door_exp") or 0)
+    except (TypeError, ValueError):
+        exp = 0
+    return exp > time.time()
+
+
+def _open_door():
+    """يفتح الباب لمدة DOOR_MINUTES من دلوقتي."""
+    session["door_ok"] = True
+    session["door_exp"] = time.time() + DOOR_MINUTES * 60
+
+
+def _close_door():
+    session.pop("door_ok", None)
+    session.pop("door_exp", None)
+
+
+def _door_closed():
+    """لو الباب مقفول: أي دخول مباشر على صفحات المكتب بيرجع لشاشة البداية."""
+    if _door_open():
+        return None
+    return redirect(url_for("app_launcher"))
+
+
 @app.route("/app")
 def app_launcher():
     """شاشة البداية في تطبيق الموبايل: صاحب الشركة ولا عميل."""
@@ -1298,9 +1332,28 @@ def app_launcher():
     return render_template("app_launcher.html", st=st, has_admin=bool(email and pwd))
 
 
+@app.route("/app/unlock", methods=["POST"])
+def app_unlock():
+    """بيفتح باب المكتب — بينده من الـ٥ ضغطات على اللوجو في شاشة البداية بس."""
+    src = request.headers.get("Origin") or request.headers.get("Referer") or ""
+    if src:
+        from urllib.parse import urlparse
+        netloc = urlparse(src).netloc
+        if netloc and netloc != request.host:
+            abort(403)
+    _open_door()
+    st = settings()
+    email, pwd = _admin_account(st)
+    return jsonify({"ok": True, "minutes": DOOR_MINUTES,
+                    "href": url_for("admin_login") if (email and pwd) else url_for("office_lock")})
+
+
 @app.route("/admin-login", methods=["GET", "POST"])
 def admin_login():
     """دخول صاحب الشركة بالإيميل والباسوورد بعد ما يتظبطوا من الإعدادات."""
+    gate = _door_closed()
+    if gate:
+        return gate
     st = settings()
     email, pwd_hash = _admin_account(st)
     if not (email and pwd_hash):
@@ -1414,9 +1467,12 @@ def _office_guard():
         return None
     ep = request.endpoint or ""
     if (ep in ("static", "i18n_js", "office_lock", "office_lock_reset", "app_launcher",
-               "admin_login", "wa_channel", "ios_install", "notify_feed", "service_worker")
+               "app_unlock", "admin_login", "wa_channel", "ios_install", "notify_feed",
+               "service_worker", "office_exit")
             or ep.startswith("client") or session.get("office_ok")):
         return None
+    if not _door_open():
+        return redirect(url_for("app_launcher"))
     return redirect(url_for("office_lock", next=request.path))
 
 
@@ -1471,8 +1527,8 @@ def _run_auto_backup_bg():
 def _auto_backup_guard():
     """النسخة التلقائية (~كل ٢٠ ساعة) بتشتغل في ثريد في الخلفية — الطلب ما بيستنهاش خالص."""
     ep = request.endpoint or ""
-    if (ep in ("static", "office_lock", "office_lock_reset", "app_launcher", "notify_feed",
-               "admin_login", "wa_channel")
+    if (ep in ("static", "office_lock", "office_lock_reset", "app_launcher", "app_unlock",
+               "notify_feed", "admin_login", "wa_channel")
             or ep.startswith("client")):
         return None
     if not _AUTO_BACKUP_RUN["running"]:
@@ -1486,6 +1542,9 @@ def _auto_backup_guard():
 
 @app.route("/office-lock", methods=["GET", "POST"])
 def office_lock():
+    gate = _door_closed()
+    if gate:
+        return gate
     st = settings()
     pin = (st.get("office_pin") or "").strip()
     if not pin:
@@ -1503,6 +1562,9 @@ def office_lock():
 @app.route("/office-lock/reset", methods=["GET", "POST"])
 def office_lock_reset():
     """استعادة الرقم السري بكود الاستعادة اللي بيتولد من الإعدادات."""
+    gate = _door_closed()
+    if gate:
+        return gate
     st = settings()
     stored = (st.get("office_recovery_hash") or "").strip()
     err = None
@@ -1535,6 +1597,7 @@ def office_lock_reset():
 @app.route("/office-lock-out", methods=["POST"])
 def office_lock_out():
     session.pop("office_ok", None)
+    _open_door()   # هو أصلاً كان جوه المكتب، فالباب يفضل مفتوح له
     return redirect(url_for("office_lock"))
 
 
@@ -1545,6 +1608,7 @@ def office_exit():
     session.pop("admin_fails", None)
     session.pop("new_recovery_code", None)
     session.pop("rec_fails", None)
+    _close_door()
     return redirect(url_for("app_launcher"))
 
 

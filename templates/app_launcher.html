@@ -52,24 +52,65 @@
     </a>
 
     <p class="launch-foot">{{ st.company_ar }}</p>
+    <p class="launch-note" id="ownerNote" hidden></p>
   </main>
 
   <script>
     (function () {
       var logo = document.getElementById('launchLogo');
       var owner = document.getElementById('ownerCard');
+      var note = document.getElementById('ownerNote');
       if (!logo || !owner) return;
       // مفيش حفظ على الجهاز: زر «صاحب الشركة» بيفضل مخفي لحد ما يتعمل عليه ٥ ضغطات على اللوجو
-      var taps = 0, timer = null;
+      // والباب بيتفتح من السيرفر بـPOST على /app/unlock — من غيرها أي دخول مباشر على /office-lock بيرجع هنا
+      var taps = 0, timer = null, busy = false;
+
+      function say(txt) {
+        if (!note) return;
+        note.textContent = txt || '';
+        note.hidden = !txt;
+      }
+
+      function unlock() {
+        if (busy) return;
+        busy = true;
+        say('');
+        var done = false;
+        var xhr = new XMLHttpRequest();
+        xhr.open('POST', '/app/unlock', true);
+        xhr.setRequestHeader('X-Requested-With', 'fetch');
+        xhr.timeout = 8000;
+        xhr.onload = function () {
+          done = true; busy = false;
+          var data = null;
+          try { data = JSON.parse(xhr.responseText); } catch (err) { data = null; }
+          if (xhr.status === 200 && data && data.ok) {
+            if (data.href) owner.setAttribute('href', data.href);
+            owner.hidden = false;
+            say('');
+          } else {
+            owner.hidden = true;
+            say('مش قادر أفتح المكتب دلوقتي — اضغط على اللوجو ٥ مرات تاني');
+          }
+        };
+        xhr.onerror = xhr.ontimeout = function () {
+          if (done) return;
+          busy = false;
+          owner.hidden = true;
+          say('محتاج نت عشان تفتح المكتب — جرّب تاني');
+        };
+        xhr.send();
+      }
+
       logo.addEventListener('click', function (e) {
         e.preventDefault();
         taps += 1;
         if (timer) clearTimeout(timer);
         timer = setTimeout(function () { taps = 0; }, 1800);
         if (taps >= 5) {
-          owner.hidden = false;
           taps = 0;
           if (timer) { clearTimeout(timer); timer = null; }
+          unlock();
         }
       });
     })();
@@ -124,6 +165,7 @@
     .choice-client small { color: var(--muted); }
 
     .launch-foot { color: rgba(255, 255, 255, .45); font-size: 11.5px; margin: 26px 0 0; }
+    .launch-note { color: rgba(255, 255, 255, .72); font-size: 12px; margin: 10px 0 0; line-height: 1.7; }
 
     @media (min-height: 760px) {
       .launch-logo { width: 104px; height: 104px; }
