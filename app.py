@@ -44,7 +44,7 @@ os.makedirs(OUT_DIR, exist_ok=True)
 
 app = Flask(__name__)
 
-ASSET_VERSION = "20261228-15"   # بيتغير مع كل نشر عشان الكاش يتبطل
+ASSET_VERSION = "20261228-16"   # بيتغير مع كل نشر عشان الكاش يتبطل
 APP_VERSION = "1.1.0"           # رقم الإصدار اللي بيشوفه العميل جوه التطبيق
 
 
@@ -1342,7 +1342,10 @@ def app_launcher():
     """شاشة البداية في تطبيق الموبايل: صاحب الشركة ولا عميل."""
     st = settings()
     email, pwd = _admin_account(st)
-    return render_template("app_launcher.html", st=st, has_admin=bool(email and pwd))
+    # لو العميل داخل بالفعل: انترو سريع وبعدها على صفحته على طول
+    acc = current_account()
+    return render_template("app_launcher.html", st=st, has_admin=bool(email and pwd),
+                           splash_next=(url_for("client_account") if acc else ""))
 
 
 @app.route("/app/unlock", methods=["POST"])
