@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">3M Travel</string>
+    <string name="title_activity_main">3M Travel</string>
+    <string name="package_name">com.m3travel.app</string>
+    <string name="custom_url_scheme">com.m3travel.app</string>
+</resources>
