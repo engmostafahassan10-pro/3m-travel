@@ -233,6 +233,13 @@ def init_db(path: str = DB_PATH) -> None:
             conn.execute("CREATE INDEX IF NOT EXISTS idx_requests_notified ON booking_requests(status, notified_at)")
         except Exception:
             pass
+        # قفل التطبيق الاختياري (PIN) لكل حساب
+        try:
+            accols = {r[1] for r in conn.execute("PRAGMA table_info(accounts)")}
+            if "app_lock_hash" not in accols:
+                conn.execute("ALTER TABLE accounts ADD COLUMN app_lock_hash TEXT")
+        except Exception:
+            pass
         # ترقية قواعد البيانات القديمة: عمود الحالة
         cols = [r[1] for r in conn.execute("PRAGMA table_info(programs)").fetchall()]
         if "status" not in cols:

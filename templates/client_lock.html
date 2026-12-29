@@ -1,0 +1,24 @@
+{% extends 'client_base.html' %}
+{% block title %}قفل التطبيق{% endblock %}
+
+{% block content %}
+  <style>.cnav{ display:none !important; } body{ padding-bottom:24px !important; }</style>
+  <div class="lockwrap">
+    <div class="lockic"><svg class="ic"><use href="#i-lock"/></svg></div>
+    <h2 data-i18n="lock.title">التطبيق مقفول</h2>
+    <p data-i18n="lock.body">اكتب الرقم السري اللي ظبّطته عشان تفتح التطبيق.</p>
+
+    {% if err %}<div class="lockerr">{{ err }}</div>{% endif %}
+
+    <form method="post" action="{{ url_for('client_lock') }}">
+      <input type="hidden" name="next" value="{{ nxt }}">
+      <input class="lockpin" type="password" name="pin" inputmode="numeric" autocomplete="off"
+             maxlength="6" autofocus required placeholder="••••">
+      <button class="set-btn solid full" type="submit" data-i18n="lock.open">افتح</button>
+    </form>
+
+    <form method="post" action="{{ url_for('client_logout') }}" class="lockout">
+      <button type="submit" class="linkbtn" data-i18n="lock.logout">تسجيل خروج</button>
+    </form>
+  </div>
+{% endblock %}

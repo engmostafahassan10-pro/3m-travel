@@ -87,7 +87,7 @@ def _secret_key() -> str:
 app.secret_key = _secret_key()
 app.config["SESSION_COOKIE_HTTPONLY"] = True
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
-app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(days=30)
+app.config["PERMANENT_SESSION_LIFETIME"] = timedelta(days=90)
 
 
 @app.before_request
@@ -417,9 +417,11 @@ def current_account():
 
 
 def _signin(account_id: int) -> None:
+    """جلسة دائمة (٩٠ يوم) مربوطة بالحساب — العميل يفضل داخل لحد ما يعمل خروج."""
     session.clear()
     session.permanent = True
     session["account_id"] = int(account_id)
+    session["login_at"] = tz.now().isoformat(timespec="seconds")
 
 
 def account_required(view=None, allow_pending=False):
@@ -1708,15 +1710,21 @@ def client_register():
             (cust_id, name, phone, pn, hash_pin(pin), status,
              tz.now().isoformat(timespec="seconds")))
     _signin(cur.lastrowid)
+    session["lock_ok_at"] = time.time()
     flash(_welcome_text(name, status), "ok")
-    return redirect(url_for("client"))
+    resp = redirect(url_for("client"))
+    resp.set_cookie("m3_last_phone", (phone or "").strip(), max_age=60 * 60 * 24 * 365,
+                    samesite="Lax")
+    return resp
 
 
 @app.route("/client/login", methods=["GET", "POST"])
 def client_login():
     st = settings()
+    remembered = (request.cookies.get("m3_last_phone") or "").strip()
     if request.method != "POST":
-        return render_template("client_login.html", st=st, error=None, phone="", active="client")
+        return render_template("client_login.html", st=st, error=None, phone=remembered,
+                               active="client")
 
     conn = get_conn()
     pn = norm_phone(request.form.get("phone"))
@@ -1744,23 +1752,26 @@ def client_login():
 
     if err:
         return render_template("client_login.html", st=st, error=err,
-                               phone=request.form.get("phone", ""), active="client")
+                               phone=request.form.get("phone", "") or remembered, active="client")
 
     with conn:
         conn.execute("UPDATE accounts SET failed_count=0, locked_until=NULL, last_login_at=? WHERE id=?",
                      (now, acc["id"]))
     _signin(acc["id"])
+    session["lock_ok_at"] = time.time()
     nxt = request.args.get("next") or ""
-    if nxt.startswith("/client"):
-        return redirect(nxt)
-    return redirect(url_for("client_account"))
+    resp = redirect(nxt if nxt.startswith("/client") else url_for("client_account"))
+    # نفتكر رقم الموبايل بعد الخروج عشان يكتب الباسورد بس
+    resp.set_cookie("m3_last_phone", (acc["phone"] or "").strip(), max_age=60 * 60 * 24 * 365,
+                    samesite="Lax")
+    return resp
 
 
 @app.route("/client/logout", methods=["POST"])
 def client_logout():
     session.clear()
     flash("تم الخروج", "ok")
-    return redirect(url_for("client"))
+    return redirect(url_for("client_login"))
 
 
 @app.route("/client/pending")
@@ -1782,6 +1793,83 @@ def version_json():
     resp = jsonify({"version": APP_VERSION, "build": ASSET_VERSION})
     resp.headers["Cache-Control"] = "no-store, max-age=0"
     return resp
+
+
+APP_LOCK_IDLE_MINUTES = 5   # لو التطبيق اتقفل دقايق، يطلب الرقم السري تاني
+
+
+@app.before_request
+def _app_lock_guard():
+    """قفل التطبيق الاختياري: لو العميل ظبّط رقم سري، الصفحات بتتقفل عليه بعد فترة سكون."""
+    ep = request.endpoint or ""
+    if not (ep.startswith("client") or ep in ("static", "i18n_js", "service_worker")):
+        return None
+    if ep in ("client_lock", "client_login", "client_register", "client_logout", "static",
+              "i18n_js", "service_worker"):
+        return None
+    acc = current_account()
+    if not acc or not (acc["app_lock_hash"] or "").strip():
+        return None
+    last = session.get("lock_ok_at") or 0
+    try:
+        last = float(last)
+    except (TypeError, ValueError):
+        last = 0
+    if time.time() - last > APP_LOCK_IDLE_MINUTES * 60:
+        if request.method == "GET":
+            return redirect(url_for("client_lock", next=request.path))
+        return redirect(url_for("client_lock"))
+    session["lock_ok_at"] = time.time()   # كل استخدام بيجدد
+    return None
+
+
+@app.route("/client/lock", methods=["GET", "POST"])
+def client_lock():
+    """شاشة قفل التطبيق — الرقم السري اللي العميل ظبّطه بنفسه."""
+    acc = current_account()
+    if not acc or not (acc["app_lock_hash"] or "").strip():
+        return redirect(url_for("client"))
+    err = None
+    if request.method == "POST":
+        typed = (request.form.get("pin") or "").strip()
+        if verify_pin(typed, acc["app_lock_hash"]):
+            session["lock_ok_at"] = time.time()
+            nxt = request.form.get("next") or request.args.get("next") or ""
+            return redirect(nxt if nxt.startswith("/") and not nxt.startswith("//") else url_for("client"))
+        err = "الرقم السري غلط"
+    return render_template("client_lock.html", err=err,
+                           nxt=(request.args.get("next") or ""), active="client")
+
+
+@app.route("/client/settings/lock", methods=["POST"])
+@account_required(allow_pending=True)
+def client_settings_lock():
+    """تشغيل/إطفاء قفل التطبيق — الإطفاء محتاج نفس الرقم السري."""
+    acc = current_account()
+    action = (request.form.get("action") or "").strip()
+    pin = (request.form.get("pin") or "").strip()
+    pin2 = (request.form.get("pin2") or "").strip()
+    if action == "off":
+        if not (acc["app_lock_hash"] or "").strip():
+            flash("قفل التطبيق مش مشغّل أصلاً", "err")
+        elif not verify_pin(pin, acc["app_lock_hash"]):
+            flash("الرقم السري غلط — القفل لسه شغال", "err")
+        else:
+            with get_conn() as conn:
+                conn.execute("UPDATE accounts SET app_lock_hash=NULL WHERE id=?", (acc["id"],))
+            session.pop("lock_ok_at", None)
+            flash("قفل التطبيق اتقفل خلاص", "ok")
+        return redirect(url_for("client_settings") + "#lock")
+    if not (pin.isdigit() and 4 <= len(pin) <= 6):
+        flash("الرقم السري لازم يكون من ٤ لـ ٦ أرقام", "err")
+    elif pin != pin2:
+        flash("الرقمين مش زي بعض", "err")
+    else:
+        with get_conn() as conn:
+            conn.execute("UPDATE accounts SET app_lock_hash=? WHERE id=?", (hash_pin(pin), acc["id"]))
+        session["lock_ok_at"] = time.time()
+        flash("قفل التطبيق شغّال — هيتطلب الرقم ده كل ما تفتح التطبيق", "ok")
+    return redirect(url_for("client_settings") + "#lock")
 
 
 @app.route("/client/programs")

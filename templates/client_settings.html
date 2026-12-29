@@ -61,6 +61,46 @@
     {% endif %}
   </section>
 
+  <section class="set-card" id="lock">
+    <div class="set-head">
+      <span class="set-ic"><svg class="ic"><use href="#i-lock"/></svg></span>
+      <div class="set-txt">
+        <strong data-i18n="settings.lock">قفل التطبيق</strong>
+        <small data-i18n="settings.lockHint">رقم سري يطلب كل ما تفتح التطبيق — اختياري</small>
+      </div>
+    </div>
+    {% if account %}
+      {% if account.app_lock_hash %}
+      <p class="set-note" data-i18n="settings.lockOn">قفل التطبيق شغّال.</p>
+      <form class="set-form" method="post" action="{{ url_for('client_settings_lock') }}">
+        <input type="hidden" name="action" value="off">
+        <label class="fld">
+          <span data-i18n="settings.lockPin">الرقم السري الحالي</span>
+          <input type="password" name="pin" inputmode="numeric" maxlength="6" required>
+        </label>
+        <button class="set-btn full" type="submit" data-i18n="settings.lockOff">اقفل قفل التطبيق</button>
+      </form>
+      {% else %}
+      <p class="set-note" data-i18n="settings.lockOff2">قفل التطبيق مقفول. لو عايز تشغّله، اختار رقم سري.</p>
+      <form class="set-form" method="post" action="{{ url_for('client_settings_lock') }}">
+        <input type="hidden" name="action" value="on">
+        <label class="fld">
+          <span data-i18n="settings.newPin">رقم سري جديد (٤–٦ أرقام)</span>
+          <input type="password" name="pin" inputmode="numeric" maxlength="6" required>
+        </label>
+        <label class="fld">
+          <span data-i18n="settings.newPin2">أعد كتابته</span>
+          <input type="password" name="pin2" inputmode="numeric" maxlength="6" required>
+        </label>
+        <button class="set-btn solid full" type="submit" data-i18n="settings.lockOn2">شغّل قفل التطبيق</button>
+      </form>
+      {% endif %}
+    {% else %}
+    <p class="set-note" data-i18n="settings.needLogin">محتاج تدخل بحسابك الأول عشان تغير كلمة السر.</p>
+    <a class="set-btn" href="{{ url_for('client_login') }}" data-i18n="client.login">دخول</a>
+    {% endif %}
+  </section>
+
   <section class="set-card">
     <div class="set-row">
       <span class="set-ic"><svg class="ic"><use href="#i-refresh"/></svg></span>
