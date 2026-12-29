@@ -44,7 +44,7 @@ os.makedirs(OUT_DIR, exist_ok=True)
 
 app = Flask(__name__)
 
-ASSET_VERSION = "20261228-18"   # بيتغير مع كل نشر عشان الكاش يتبطل
+ASSET_VERSION = "20261229-19"   # بيتغير مع كل نشر عشان الكاش يتبطل
 APP_VERSION = "1.1.0"           # رقم الإصدار اللي بيشوفه العميل جوه التطبيق
 
 
