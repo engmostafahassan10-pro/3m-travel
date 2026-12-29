@@ -930,4 +930,42 @@ EN.update({
     "والباقي بعدين": "Rest later",
     "الأرقام دي نية للدفع مش دفعة — المكتب هو اللي بيسجل المدفوع فعلًا في الحجز.":
         "These figures are an intention, not a payment — the office records what is actually paid on the booking.",
+    # ---------- شاشة الإعدادات والتحديث ----------
+    "الإعدادات": "Settings",
+    "اللغة": "Language",
+    "اختار لغة الشاشة": "Choose the screen language",
+    "الوضع الليلي": "Dark mode",
+    "شاشة مريحة للعين بالليل": "Easy on the eyes at night",
+    "تغيير كلمة السر": "Change password",
+    "الرقم السري اللي بتدخل بيه": "The password you sign in with",
+    "كلمة السر الحالية": "Current password",
+    "كلمة السر الجديدة": "New password",
+    "أعد كتابة الجديدة": "Repeat the new password",
+    "احفظ كلمة السر": "Save password",
+    "محتاج تدخل بحسابك الأول عشان تغير كلمة السر.":
+        "Sign in to your account first to change your password.",
+    "اللغة والوضع الليلي وكلمة السر والتحديث": "Language, dark mode, password and updates",
+    "تحديث": "Update",
+    "اتأكد إنك على أحدث إصدار": "Make sure you are on the latest version",
+    "تحقق": "Check",
+    "تحديث دلوقتي": "Update now",
+    "الإصدار": "Version",
+    "آخر تحديث": "Last update",
+    "آخر فحص": "Last check",
+    "أنت على أحدث إصدار": "You are on the latest version",
+    "في إصدار جديد": "New version available",
+    "بيفحص…": "Checking…",
+    "بيتحدّث…": "Updating…",
+    "مش قادر أتأكد دلوقتي — جرّب تاني": "Could not check right now — try again",
+    "في تحديث جديد": "Update available",
+    "نسخة أحدث من التطبيق جاهزة. التحديث بياخد ثانية، وكل بياناتك بتفضل زي ما هي.":
+        "A newer version is ready. Updating takes a second and all your data stays as it is.",
+    "مش دلوقتي": "Not now",
+    "الرقم السري الحالي غلط": "The current password is wrong",
+    "الرقم السري الجديد لازم يكون من ٤ لـ ٨ أرقام":
+        "The new password must be 4 to 8 digits",
+    "الرقمين مش زي بعض": "The two passwords do not match",
+    "الرقم السري اتغير — استخدمه في الدخول بعد كده":
+        "Password changed — use it the next time you sign in",
+    "ادخل بحسابك الأول عشان تغير كلمة السر": "Sign in first to change your password",
 })

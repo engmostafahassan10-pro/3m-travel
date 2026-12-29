@@ -21,9 +21,6 @@
     <input type="password" name="password" required autocomplete="current-password"
            placeholder="الباسوورد">
     <button class="btn btn-primary" type="submit">دخول</button>
-    {% if has_pin %}
-    <a class="lock-back" href="{{ url_for('office_lock') }}">الدخول بالرقم السري</a>
-    {% endif %}
     <a class="lock-back" href="{{ url_for('app_launcher') }}">رجوع</a>
   </form>
   <style>

@@ -44,16 +44,19 @@ os.makedirs(OUT_DIR, exist_ok=True)
 
 app = Flask(__name__)
 
-ASSET_VERSION = "20261228-11"   # بيتغير مع كل نشر عشان الكاش يتبطل
+ASSET_VERSION = "20261228-12"   # بيتغير مع كل نشر عشان الكاش يتبطل
+APP_VERSION = "1.1.0"           # رقم الإصدار اللي بيشوفه العميل جوه التطبيق
 
 
 @app.context_processor
 def _inject_asset_version():
-    return {"asset_v": ASSET_VERSION}
+    return {"asset_v": ASSET_VERSION, "app_version": APP_VERSION,
+            "app_build": ASSET_VERSION}
 app.config["JSON_AS_ASCII"] = False
 
 # علم الصيانة: لو الملف ده موجود، الموقع بيرد بصفحة عربية «التطبيق بيتحدّث» بدل أي صفحة
 MAINTENANCE_FLAG = os.path.join(dbm.DATA_DIR, "maintenance.flag")
+MAINT_MAX_MINUTES = 12   # لو العلم قعد أكتر من كده، الموقع يشتغل لوحده (حماية من نسيان المسح)
 # قوالب تتحدث من غير ما نعمل ريلود للسايت (الريلود بيفتح لحظة 502)
 app.config["TEMPLATES_AUTO_RELOAD"] = True
 
@@ -93,6 +96,14 @@ def _maintenance_guard():
     if request.endpoint == "static":
         return None
     if os.path.exists(MAINTENANCE_FLAG):
+        # أمان: لو العلم قعد أكتر من MAINT_MAX_MINUTES (نسينا نمسحه)، الموقع يرجع يشتغل لوحده
+        try:
+            age = time.time() - os.path.getmtime(MAINTENANCE_FLAG)
+            if age > MAINT_MAX_MINUTES * 60:
+                os.remove(MAINTENANCE_FLAG)
+                return None
+        except OSError:
+            pass
         path = os.path.join(app.static_folder, "maintenance.html")
         try:
             with open(path, encoding="utf-8") as fh:
@@ -1362,17 +1373,25 @@ def admin_login():
             return redirect(url_for("office_lock"))
         return redirect(url_for("dashboard"))
     err = None
+    # العدّاد على السيرفر (مش في المتصفح) — متصفح جديد ما بيرجّعوش صفر
+    fails = _int(st.get("admin_fail_count"))
+    locked_until = (st.get("admin_locked_until") or "").strip()
+    now = tz.now().isoformat(timespec="seconds")
     if request.method == "POST":
-        fails = _int(session.get("admin_fails"))
         typed_email = (request.form.get("email") or "").strip().lower()
         typed_pwd = request.form.get("password") or ""
-        if fails >= 5:
-            err = "محاولات كتير غلط — استنى شوية وجرّب تاني"
+        if locked_until and locked_until > now:
+            err = "محاولات كتير غلط — استنى ربع ساعة وجرب تاني"
         elif typed_email != email.lower() or not verify_pin(typed_pwd, pwd_hash):
-            session["admin_fails"] = fails + 1
+            fails += 1
+            values = {"admin_fail_count": fails}
+            if fails >= 5:
+                values["admin_locked_until"] = (tz.now() + timedelta(minutes=15)).isoformat(timespec="seconds")
+                values["admin_fail_count"] = 0
+            dbm.save_settings(get_conn(), values)
             err = "الإيميل أو الباسوورد غلط"
         else:
-            session["admin_fails"] = 0
+            dbm.save_settings(get_conn(), {"admin_fail_count": 0, "admin_locked_until": ""})
             session["office_ok"] = True
             flash("أهلاً — أنت داخل المكتب", "ok")
             return redirect(url_for("dashboard"))
@@ -1460,19 +1479,23 @@ def _lang_guard():
 
 @app.before_request
 def _office_guard():
-    """لو فيه PIN للمكتب متظبط في الإعدادات، صفحات المكتب بتتقفل عليه."""
+    """صفحات المكتب ما بتفتحش غير بعد دخول ناجح (إيميل وباسورد، أو PIN لو مفيش حساب)."""
     migrate_office_pin()
-    pin = (settings().get("office_pin") or "").strip()
-    if not pin:
-        return None
+    _st = settings()
+    pin = (_st.get("office_pin") or "").strip()
+    _email, _pwd = _admin_account(_st)
+    if not pin and not (_email and _pwd):
+        return None   # مفيش أي وسيلة دخول متظبطة (تنصيب جديد) — ما نقفلش الباب على صاحبه
     ep = request.endpoint or ""
     if (ep in ("static", "i18n_js", "office_lock", "office_lock_reset", "app_launcher",
                "app_unlock", "admin_login", "wa_channel", "ios_install", "notify_feed",
-               "service_worker", "office_exit")
+               "service_worker", "office_exit", "version_json")
             or ep.startswith("client") or session.get("office_ok")):
         return None
     if not _door_open():
         return redirect(url_for("app_launcher"))
+    if _email and _pwd:
+        return redirect(url_for("admin_login"))
     return redirect(url_for("office_lock", next=request.path))
 
 
@@ -1528,7 +1551,7 @@ def _auto_backup_guard():
     """النسخة التلقائية (~كل ٢٠ ساعة) بتشتغل في ثريد في الخلفية — الطلب ما بيستنهاش خالص."""
     ep = request.endpoint or ""
     if (ep in ("static", "office_lock", "office_lock_reset", "app_launcher", "app_unlock",
-               "notify_feed", "admin_login", "wa_channel")
+               "notify_feed", "admin_login", "wa_channel", "version_json")
             or ep.startswith("client")):
         return None
     if not _AUTO_BACKUP_RUN["running"]:
@@ -1546,6 +1569,10 @@ def office_lock():
     if gate:
         return gate
     st = settings()
+    _email, _pwd = _admin_account(st)
+    if _email and _pwd:
+        # الدخول بقى بالإيميل والباسورد بس — مسار الرقم السري مقفول
+        return redirect(url_for("admin_login"))
     pin = (st.get("office_pin") or "").strip()
     if not pin:
         return redirect(url_for("dashboard"))
@@ -1566,6 +1593,8 @@ def office_lock_reset():
     if gate:
         return gate
     st = settings()
+    email, pwd_hash = _admin_account(st)
+    password_mode = bool(email and pwd_hash)   # الدخول بالإيميل والباسورد بس
     stored = (st.get("office_recovery_hash") or "").strip()
     err = None
     if request.method == "POST":
@@ -1580,18 +1609,28 @@ def office_lock_reset():
         elif not check_secret(code, stored):
             session["rec_fails"] = fails + 1
             err = "كود الاستعادة غلط"
-        elif not (pin.isdigit() and 4 <= len(pin) <= 8):
+        elif password_mode and len(pin) < 4:
+            err = "كلمة السر الجديدة لازم ٤ حروف أو أرقام على الأقل"
+        elif (not password_mode) and not (pin.isdigit() and 4 <= len(pin) <= 8):
             err = "الرقم السري الجديد لازم يكون من ٤ لـ ٨ أرقام"
         elif pin != pin2:
-            err = "الرقمين مش زي بعض"
+            err = "الكلمتين مش زي بعض"
         else:
-            dbm.save_settings(get_conn(), {"office_pin": hash_pin(pin)})
+            if password_mode:
+                dbm.save_settings(get_conn(), {
+                    "admin_password_hash": hash_pin(pin),
+                    "admin_fail_count": 0, "admin_locked_until": "",
+                })
+                msg = "كلمة سر المكتب اتغيرت — أنت داخل المكتب دلوقتي"
+            else:
+                dbm.save_settings(get_conn(), {"office_pin": hash_pin(pin)})
+                msg = "الرقم السري اتغير — أنت داخل المكتب دلوقتي"
             session["rec_fails"] = 0
             session["office_ok"] = True
-            flash("الرقم السري اتغير — أنت داخل المكتب دلوقتي", "ok")
+            flash(msg, "ok")
             return redirect(url_for("dashboard"))
     return render_template("office_lock_reset.html", st=st, err=err,
-                           has_code=bool(stored))
+                           has_code=bool(stored), password_mode=password_mode)
 
 
 @app.route("/office-lock-out", methods=["POST"])
@@ -1732,6 +1771,42 @@ def client_pending():
         session.clear()
         return redirect(url_for("client_login"))
     return redirect(url_for("client"))
+
+
+@app.route("/version.json")
+def version_json():
+    """إصدار الموقع الحالي — التطبيق بيسأل عليه عشان يعرف في تحديث ولا لأ."""
+    resp = jsonify({"version": APP_VERSION, "build": ASSET_VERSION})
+    resp.headers["Cache-Control"] = "no-store, max-age=0"
+    return resp
+
+
+@app.route("/client/settings")
+def client_settings():
+    """شاشة إعدادات العميل: اللغة، الوضع الليلي، كلمة السر، التحديث، الإصدار."""
+    return render_template("client_settings.html", active="client")
+
+
+@app.route("/client/settings/password", methods=["POST"])
+@account_required(allow_pending=True)
+def client_settings_password():
+    acc = current_account()
+    cur = (request.form.get("current") or "").strip()
+    new = (request.form.get("new") or "").strip()
+    new2 = (request.form.get("new2") or "").strip()
+    if not acc:
+        flash("ادخل بحسابك الأول عشان تغير كلمة السر", "err")
+    elif not verify_pin(cur, acc["pin_hash"]):
+        flash("الرقم السري الحالي غلط", "err")
+    elif not (new.isdigit() and 4 <= len(new) <= 8):
+        flash("الرقم السري الجديد لازم يكون من ٤ لـ ٨ أرقام", "err")
+    elif new != new2:
+        flash("الرقمين مش زي بعض", "err")
+    else:
+        with get_conn() as conn:
+            conn.execute("UPDATE accounts SET pin_hash=? WHERE id=?", (hash_pin(new), acc["id"]))
+        flash("الرقم السري اتغير — استخدمه في الدخول بعد كده", "ok")
+    return redirect(url_for("client_settings") + "#password")
 
 
 @app.route("/client/account")

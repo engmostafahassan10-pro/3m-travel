@@ -1,0 +1,142 @@
+{% extends 'client_base.html' %}
+{% block title %}الإعدادات{% endblock %}
+{% block screen_title %}الإعدادات{% endblock %}
+
+{% block content %}
+  <div class="lead">
+    <h2 data-i18n="settings.title">الإعدادات</h2>
+    <p data-i18n="settings.lead">اللغة والوضع الليلي وكلمة السر والتحديث</p>
+  </div>
+
+  <section class="set-card">
+    <div class="set-row">
+      <span class="set-ic"><svg class="ic"><use href="#i-globe"/></svg></span>
+      <div class="set-txt">
+        <strong data-i18n="settings.lang">اللغة</strong>
+        <small data-i18n="settings.langHint">اختار لغة الشاشة</small>
+      </div>
+      <div class="seg">
+        <a class="seg-i{{ ' on' if (request.cookies.get('m3_lang') or 'ar') != 'en' }}" href="{{ url_for('client_settings') }}?lang=ar">عربي</a>
+        <a class="seg-i{{ ' on' if (request.cookies.get('m3_lang') or 'ar') == 'en' }}" href="{{ url_for('client_settings') }}?lang=en">English</a>
+      </div>
+    </div>
+
+    <div class="set-row">
+      <span class="set-ic"><svg class="ic moon"><use href="#i-moon"/></svg></span>
+      <div class="set-txt">
+        <strong data-i18n="settings.dark">الوضع الليلي</strong>
+        <small data-i18n="settings.darkHint">شاشة مريحة للعين بالليل</small>
+      </div>
+      <button class="sw" type="button" data-theme-toggle aria-label="الوضع الليلي"><span class="sw-knob"></span></button>
+    </div>
+  </section>
+
+  <section class="set-card" id="password">
+    <div class="set-head">
+      <span class="set-ic"><svg class="ic"><use href="#i-lock"/></svg></span>
+      <div class="set-txt">
+        <strong data-i18n="settings.password">تغيير كلمة السر</strong>
+        <small data-i18n="settings.passwordHint">الرقم السري اللي بتدخل بيه</small>
+      </div>
+    </div>
+    {% if account %}
+    <form class="set-form" method="post" action="{{ url_for('client_settings_password') }}">
+      <label class="fld">
+        <span data-i18n="settings.current">كلمة السر الحالية</span>
+        <input type="password" name="current" inputmode="numeric" autocomplete="current-password" maxlength="8" required>
+      </label>
+      <label class="fld">
+        <span data-i18n="settings.new">كلمة السر الجديدة</span>
+        <input type="password" name="new" inputmode="numeric" autocomplete="new-password" maxlength="8" required>
+      </label>
+      <label class="fld">
+        <span data-i18n="settings.new2">أعد كتابة الجديدة</span>
+        <input type="password" name="new2" inputmode="numeric" autocomplete="new-password" maxlength="8" required>
+      </label>
+      <button class="set-btn solid" type="submit" data-i18n="settings.savePassword">احفظ كلمة السر</button>
+    </form>
+    {% else %}
+    <p class="set-note" data-i18n="settings.needLogin">محتاج تدخل بحسابك الأول عشان تغير كلمة السر.</p>
+    <a class="set-btn" href="{{ url_for('client_login') }}" data-i18n="client.login">دخول</a>
+    {% endif %}
+  </section>
+
+  <section class="set-card">
+    <div class="set-row">
+      <span class="set-ic"><svg class="ic"><use href="#i-refresh"/></svg></span>
+      <div class="set-txt">
+        <strong data-i18n="settings.update">تحديث</strong>
+        <small id="updState" data-i18n="settings.updateHint">اتأكد إنك على أحدث إصدار</small>
+      </div>
+      <button class="set-btn sm" type="button" id="updCheck" data-i18n="settings.check">تحقق</button>
+    </div>
+    <button class="set-btn solid full" type="button" id="updNow" hidden data-i18n="settings.updateNow">تحديث دلوقتي</button>
+
+    <div class="set-row">
+      <span class="set-ic"><svg class="ic"><use href="#i-info"/></svg></span>
+      <div class="set-txt">
+        <strong data-i18n="settings.version">الإصدار</strong>
+        <small data-latin>{{ app_version }}</small>
+      </div>
+      <button class="set-info" type="button" id="verInfo" aria-label="معلومات الإصدار">i</button>
+    </div>
+    <div class="set-meta" id="verBox" hidden>
+      <div><span data-i18n="settings.version">الإصدار</span><b data-latin>{{ app_version }}</b></div>
+      <div><span data-i18n="settings.build">آخر تحديث</span><b data-latin>{{ app_build }}</b></div>
+      <div><span data-i18n="settings.checked">آخر فحص</span><b id="verChecked" data-latin>—</b></div>
+    </div>
+  </section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  var st = document.getElementById('updState');
+  var btn = document.getElementById('updCheck');
+  var now = document.getElementById('updNow');
+  var info = document.getElementById('verInfo');
+  var box = document.getElementById('verBox');
+  var checked = document.getElementById('verChecked');
+  var U = window.M3Update;
+
+  if (info && box) {
+    info.addEventListener('click', function () { box.hidden = !box.hidden; });
+  }
+
+  function setState(txt, ok) {
+    if (!st) return;
+    st.textContent = txt;
+    st.classList.toggle('ok', !!ok);
+  }
+
+  if (btn && U) {
+    btn.addEventListener('click', function () {
+      btn.disabled = true;
+      setState('بيفحص…');
+      U.check().then(function (data) {
+        btn.disabled = false;
+        if (checked) checked.textContent = new Date().toLocaleString('en-GB', {day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+        if (data && data.version && data.version !== U.current) {
+          setState('في إصدار جديد: ' + data.version, true);
+          if (now) now.hidden = false;
+        } else {
+          setState('أنت على أحدث إصدار', true);
+          if (now) now.hidden = true;
+        }
+      }).catch(function () {
+        btn.disabled = false;
+        setState('مش قادر أتأكد دلوقتي — جرّب تاني');
+      });
+    });
+  }
+
+  if (now && U) {
+    now.addEventListener('click', function () {
+      now.disabled = true;
+      now.textContent = 'بيتحدّث…';
+      U.apply();
+    });
+  }
+})();
+</script>
+{% endblock %}

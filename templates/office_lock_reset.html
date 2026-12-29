@@ -15,17 +15,17 @@
     <img src="{{ url_for('static', filename='img/app-icon-512.png') }}" alt="3M">
     <h1>استعادة الرقم السري</h1>
     {% if has_code %}
-    <p>اكتب كود الاستعادة اللي حفظته، وبعده الرقم السري الجديد.</p>
+    <p>اكتب كود الاستعادة اللي حفظته، وبعده {% if password_mode %}كلمة السر الجديدة{% else %}الرقم السري الجديد{% endif %}.</p>
     {% if err %}<div class="lock-err">{{ err }}</div>{% endif %}
     <input type="text" name="code" dir="ltr" autofocus required placeholder="XXXX-XXXX-XXXX"
            style="letter-spacing:.08em;font-size:17px;text-align:center">
-    <input type="password" name="pin" inputmode="numeric" required placeholder="الرقم السري الجديد">
-    <input type="password" name="pin2" inputmode="numeric" required placeholder="تأكيد الرقم الجديد">
-    <button class="btn btn-primary" type="submit">غيّر الرقم وادخل</button>
+    <input type="password" name="pin" {% if not password_mode %}inputmode="numeric"{% endif %} required placeholder="{% if password_mode %}كلمة السر الجديدة{% else %}الرقم السري الجديد{% endif %}">
+    <input type="password" name="pin2" {% if not password_mode %}inputmode="numeric"{% endif %} required placeholder="{% if password_mode %}تأكيد كلمة السر{% else %}تأكيد الرقم الجديد{% endif %}">
+    <button class="btn btn-primary" type="submit">{% if password_mode %}غيّر كلمة السر وادخل{% else %}غيّر الرقم وادخل{% endif %}</button>
     {% else %}
     <p>مفيش كود استعادة متسجل على التطبيق ده.</p>
     <div class="lock-note">
-      ادخل المكتب بالرقم السري الأول، وبعدها من «الإعدادات» اضغط «توليد كود استعادة»
+      ادخل المكتب الأول، وبعدها من «الإعدادات» اضغط «توليد كود استعادة»
       واحفظه — بكوده تقدر تغيّر الرقم السري في أي وقت من غير ما تحتاج حد.
     </div>
     {% endif %}

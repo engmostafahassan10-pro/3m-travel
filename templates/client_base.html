@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>{% block title %}برامج العمرة{% endblock %} — {{ settings.company_ar }}</title>
-  <link rel="icon" type="image/png" href="{{ url_for('static', filename='img/app-icon-512.png') }}">
+  <link rel="icon" type="image/png" sizes="48x48" href="{{ url_for('static', filename='img/favicon-48.png') }}?v={{ asset_v }}">
   <meta name="theme-color" content="#0B3C6B">
   <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}?v={{ asset_v }}">
   <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='img/apple-touch-icon-180.png') }}?v={{ asset_v }}">
@@ -16,7 +16,15 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='client.css') }}?v={{ asset_v }}">
   {% if ui_app %}<link rel="stylesheet" href="{{ url_for('static', filename='app-ui.css') }}?v={{ asset_v }}">{% endif %}
   <link rel="stylesheet" href="{{ url_for('static', filename='client-look.css') }}?v={{ asset_v }}">
-  <script src="{{ url_for('i18n_js') }}?v={{ asset_v }}"></script>
+  <script>
+    // قاموس الترجمة (~54 كيلو) بيتحمّل بس لو اللغة إنجليزي — العربي ما بيدفعش تكلفته
+    (function () {
+      var want = '{{ request.args.get("lang") or request.cookies.get("m3_lang") or "ar" }}';
+      try { want = localStorage.getItem('m3_lang') || want; } catch (e) {}
+      if (want === 'en') { document.write('<script src="{{ url_for('i18n_js') }}?v={{ asset_v }}"><\/script>'); }
+    })();
+  </script>
+  <meta name="m3-i18n" content="{{ url_for('i18n_js') }}?v={{ asset_v }}">
   <script src="{{ url_for('static', filename='theme.js') }}?v={{ asset_v }}"></script>
 </head>
 <body class="{{ 'ui-app' if ui_app else '' }}{{ ' inner' if ui_app and request.endpoint != 'client' else '' }}">
@@ -49,6 +57,10 @@
   <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5"/><path d="M6.5 9.8V20h11V9.8"/><path d="M10 20v-5h4v5"/></symbol>
   <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></symbol>
   <symbol id="i-bag" viewBox="0 0 24 24"><path d="M5 8h14l-1.2 12H6.2L5 8Z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 3.2v2.1M12 18.7v2.1M4.8 12H2.7M21.3 12h-2.1M6.9 6.9 5.4 5.4M18.6 18.6l-1.5-1.5M17.1 6.9l1.5-1.5M5.4 18.6l1.5-1.5"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20.5 4.5v5h-5"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M12 11v5.5"/><circle cx="12" cy="8" r="0.9" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.6"/><path d="M3.5 12h17M12 3.4c2.4 2.4 3.6 5.4 3.6 8.6S14.4 18.2 12 20.6C9.6 18.2 8.4 15.2 8.4 12S9.6 5.8 12 3.4Z"/></symbol>
 </svg>
 
 <header class="top{% if request.endpoint == 'client' %} is-home{% endif %}">
@@ -67,7 +79,7 @@
     <svg class="ic" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg><span data-i18n="client.back">رجوع</span>
   </a>
   {% endif %}
-  <img class="logo" src="{{ url_for('static', filename='img/app-icon-144.png') }}" alt="3M Travel" width="72" height="72">
+  <img class="logo" src="{{ url_for('static', filename='img/logo-96.png') }}?v={{ asset_v }}" alt="3M Travel" width="72" height="72" decoding="async">
   <h1><span class="only-ar">{{ settings.company_ar }}</span><span class="only-en">{{ settings.company_en }}</span></h1>
   <p>{{ settings.tagline }}</p>
   {% block top_actions %}
@@ -113,6 +125,7 @@
 </div>
 
 {% include '_client_nav.html' %}
+{% include '_client_update.html' %}
 
 
 

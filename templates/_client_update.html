@@ -1,0 +1,73 @@
+{# شيت التحديث: بيظهر مرة واحدة لكل إصدار، والزرار بيجيب النسخة الجديدة من غير ما العميل ينزّل التطبيق تاني #}
+<div class="upd" id="updSheet" hidden>
+  <div class="upd-back" data-upd-close></div>
+  <div class="upd-card" role="dialog" aria-modal="true" aria-labelledby="updTitle">
+    <div class="upd-ic"><svg class="ic"><use href="#i-refresh"/></svg></div>
+    <strong id="updTitle" data-i18n="update.title">في تحديث جديد</strong>
+    <p data-i18n="update.body">نسخة أحدث من التطبيق جاهزة. التحديث بياخد ثانية، وكل بياناتك بتفضل زي ما هي.</p>
+    <button class="upd-btn solid" type="button" id="updGo" data-i18n="update.now">تحديث دلوقتي</button>
+    <button class="upd-btn ghost" type="button" id="updLater" data-i18n="update.later">مش دلوقتي</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  var CUR = "{{ app_version }}";
+  var BUILD = "{{ app_build }}";
+  var KEY = 'm3_seen_version';
+  var sheet = document.getElementById('updSheet');
+
+  function seen() { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } }
+  function markSeen() { try { localStorage.setItem(KEY, CUR); } catch (e) {} }
+
+  function apply() {
+    var go = function () { location.replace(location.pathname + '?u=' + Date.now() + (location.hash || '')); };
+    try {
+      if ('caches' in window) {
+        caches.keys().then(function (keys) {
+          return Promise.all(keys.map(function (k) { return caches.delete(k); }));
+        }).then(go, go);
+        return;
+      }
+    } catch (e) {}
+    go();
+  }
+
+  window.M3Update = {
+    current: CUR,
+    build: BUILD,
+    apply: apply,
+    check: function () {
+      return fetch('/version.json?t=' + Date.now(), { cache: 'no-store' })
+        .then(function (r) { return r.json(); });
+    }
+  };
+
+  if (!sheet) return;
+
+  function hide() { sheet.hidden = true; }
+  function show() { sheet.hidden = false; }
+
+  var go = document.getElementById('updGo');
+  var later = document.getElementById('updLater');
+  if (go) go.addEventListener('click', function () {
+    go.disabled = true;
+    go.textContent = 'بيتحدّث…';
+    apply();
+  });
+  if (later) later.addEventListener('click', function () { markSeen(); hide(); });
+  var back = sheet.querySelector('[data-upd-close]');
+  if (back) back.addEventListener('click', function () { markSeen(); hide(); });
+
+  // أول زيارة: نسجل الإصدار من غير ما نزعّج. وبعد كده أي إصدار جديد يظهر مرة واحدة.
+  // ولو الصفحة دي جاية بعد تحديث (?u=...)، معناها إنه اتحدّث خلاص — نسجله وما نعرضش الشيت تاني.
+  if (/[?&]u=\d+/.test(location.search)) {
+    markSeen();
+    try { history.replaceState(null, '', location.pathname + (location.hash || '')); } catch (e) {}
+  } else if (!seen()) {
+    markSeen();
+  } else if (seen() !== CUR) {
+    show();
+  }
+})();
+</script>

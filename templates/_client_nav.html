@@ -19,6 +19,9 @@
     <svg class="ic"><use href="#i-lock"/></svg><span>دخول</span>
   </a>
   {% endif %}
+  <a class="cnav-i{{ ' on' if ep == 'client_settings' }}" href="{{ url_for('client_settings') }}" data-nav="settings">
+    <svg class="ic"><use href="#i-gear"/></svg><span>الإعدادات</span>
+  </a>
 </nav>
 <script>
 (function () {
