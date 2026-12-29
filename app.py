@@ -44,7 +44,7 @@ os.makedirs(OUT_DIR, exist_ok=True)
 
 app = Flask(__name__)
 
-ASSET_VERSION = "20261229-20"   # بيتغير مع كل نشر عشان الكاش يتبطل
+ASSET_VERSION = "20261229-21"   # بيتغير مع كل نشر عشان الكاش يتبطل
 APP_VERSION = "1.1.0"           # رقم الإصدار اللي بيشوفه العميل جوه التطبيق
 
 
@@ -352,6 +352,20 @@ def norm_phone(raw) -> str:
     if d.startswith("1") and len(d) == 10:
         d = "0" + d
     return d
+
+
+def norm_email(email: str) -> str:
+    """توحيد الإيميل: حروف صغيرة ومن غير مسافات."""
+    return (email or "").strip().lower()
+
+
+def hash_pwd(pwd: str) -> str:
+    """نفس تشفير الـPIN (pbkdf2) — الباسورد عمره ما بيتخزن نص."""
+    return hash_pin(pwd)
+
+
+def verify_pwd(pwd: str, stored: str) -> bool:
+    return verify_pin(pwd, stored)
 
 
 def hash_pin(pin: str) -> str:
@@ -747,17 +761,24 @@ def bookings():
     if q:
         sql += " AND (c.name LIKE ? OR b.code LIKE ? OR c.phone LIKE ?)"
         params += [f"%{q}%"] * 3
-    sql += " ORDER BY b.id DESC"
-    rows = conn.execute(sql, params).fetchall()
-    live_rows = [r for r in rows if (r["status"] or "") != "ملغي"]
-    totals = {
-        "total": sum(int(r["total"] or 0) for r in live_rows),
-        "paid": sum(int(r["paid_amount"] or 0) for r in live_rows),
-        "remaining": sum(int(r["remaining"] or 0) for r in live_rows),
-    }
+    # القايمة بتتعرض على دفعات (١٠٠ في المرة) — الصفحة كانت بتوصل نص ميجا مع الحجوزات الكتير
+    try:
+        shown = int(request.args.get("limit") or 100)
+    except (TypeError, ValueError):
+        shown = 100
+    shown = max(100, min(shown, 2000))
+    total_count = conn.execute("SELECT COUNT(*) FROM (" + sql + ") t", params).fetchone()[0]
+    rows = conn.execute(sql + " ORDER BY b.id DESC LIMIT ?", params + [shown]).fetchall()
+    # الإجماليات بتتحسب على كل الحجوزات المطابقة مش على المعروض بس
+    agg = conn.execute(
+        "SELECT COALESCE(SUM(total),0) t, COALESCE(SUM(paid_amount),0) p, "
+        "COALESCE(SUM(remaining),0) r FROM (" + sql + ") x WHERE COALESCE(status,'')!='ملغي'",
+        params).fetchone()
+    totals = {"total": int(agg["t"] or 0), "paid": int(agg["p"] or 0), "remaining": int(agg["r"] or 0)}
     docs_map = docmod.states_for(conn, [r["id"] for r in rows])
     return render_template("bookings.html", rows=rows, totals=totals, status=status,
-                           q=q, docs_map=docs_map, active="bookings")
+                           q=q, docs_map=docs_map, shown=shown, total_count=total_count,
+                           active="bookings")
 
 
 @app.route("/bookings/new", methods=["GET", "POST"])
@@ -1681,19 +1702,34 @@ def client_register():
     pn = norm_phone(phone)
     pin = (f.get("pin") or "").strip()
     pin2 = (f.get("pin2") or "").strip()
+    email = (f.get("email") or "").strip()
+    en = norm_email(email)
+    pwd = (f.get("pwd") or "").strip()
+    pwd2 = (f.get("pwd2") or "").strip()
 
     errors = {}
     if len(name) < 3:
         errors["name"] = "اكتب اسمك بالكامل"
     if not (pn.startswith("01") and len(pn) == 11):
         errors["phone"] = "اكتب رقم موبايل صحيح ١١ رقم يبدأ بـ 01"
-    if not (pin.isdigit() and len(pin) == 4):
-        errors["pin"] = "الرقم السري لازم يكون ٤ أرقام"
-    elif pin != pin2:
-        errors["pin2"] = "الرقمين مش زي بعض"
+    if not (en and "@" in en and "." in en.split("@")[-1] and len(en) >= 6):
+        errors["email"] = "اكتب إيميل صحيح (مثال: name@gmail.com)"
+    if len(pwd) < 6:
+        errors["pwd"] = "الباسورد لازم ٦ حروف أو أرقام على الأقل"
+    elif pwd != pwd2:
+        errors["pwd2"] = "الباسوردين مش زي بعض"
+    # الـ٤ أرقام اختياري — لو اتكتب لازم يبقى ٤ أرقام
+    if pin or pin2:
+        if not (pin.isdigit() and len(pin) == 4):
+            errors["pin"] = "الرقم السري لازم يكون ٤ أرقام"
+        elif pin != pin2:
+            errors["pin2"] = "الرقمين مش زي بعض"
     if not errors.get("phone"):
         if conn.execute("SELECT 1 FROM accounts WHERE phone_norm=?", (pn,)).fetchone():
-            errors["phone"] = "الرقم ده متسجل قبل كده — ادخل بالرقم السري بتاعك"
+            errors["phone"] = "الرقم ده متسجل قبل كده — ادخل بحسابك"
+    if not errors.get("email"):
+        if conn.execute("SELECT 1 FROM accounts WHERE email_norm=?", (en,)).fetchone():
+            errors["email"] = "الإيميل ده متسجل قبل كده — ادخل بحسابك"
 
     if errors:
         return render_template("client_register.html", st=st, errors=errors, form=f, active="client")
@@ -1707,10 +1743,13 @@ def client_register():
     mode = (st.get("signup_mode") or "approval").strip()
     status = "active" if mode == "open" else "pending"
     with conn:
+        # لو مفيش رقم سري: بنخزّن بصمة عشوائية (الـPIN بيبقى مقفول، والباسورد هو الدخول)
+        pin_store = hash_pin(pin) if pin else hash_pin(secrets.token_hex(8))
         cur = conn.execute(
-            """INSERT INTO accounts(customer_id, name, phone, phone_norm, pin_hash, status, created_at)
-               VALUES (?,?,?,?,?,?,?)""",
-            (cust_id, name, phone, pn, hash_pin(pin), status,
+            """INSERT INTO accounts(customer_id, name, phone, phone_norm, pin_hash,
+                                    email, email_norm, pwd_hash, status, created_at)
+               VALUES (?,?,?,?,?,?,?,?,?,?)""",
+            (cust_id, name, phone, pn, pin_store, email, en, hash_pwd(pwd), status,
              tz.now().isoformat(timespec="seconds")))
     _signin(cur.lastrowid)
     session["lock_ok_at"] = time.time()
@@ -1727,22 +1766,35 @@ def client_login():
     remembered = (request.cookies.get("m3_last_phone") or "").strip()
     if request.method != "POST":
         return render_template("client_login.html", st=st, error=None, phone=remembered,
+                               email="", mode=(request.args.get("mode") or "email"),
                                active="client")
 
     conn = get_conn()
+    mode = (request.form.get("mode") or "").strip()
+    email = (request.form.get("email") or "").strip()
+    pwd = (request.form.get("pwd") or "").strip()
     pn = norm_phone(request.form.get("phone"))
     pin = (request.form.get("pin") or "").strip()
-    acc = conn.execute("SELECT * FROM accounts WHERE phone_norm=?", (pn,)).fetchone()
+    # الدخول الأساسي: إيميل + باسورد. والقديم: رقم + رقم سري (للحسابات القديمة)
+    by_email = bool(email) or mode == "email"
+    if by_email:
+        en = norm_email(email)
+        acc = conn.execute("SELECT * FROM accounts WHERE email_norm=?", (en,)).fetchone()
+    else:
+        acc = conn.execute("SELECT * FROM accounts WHERE phone_norm=?", (pn,)).fetchone()
     now = tz.now().isoformat(timespec="seconds")
     err = None
+    bad_cred = "الإيميل أو الباسورد غلط" if by_email else "الرقم أو الرقم السري غلط"
 
     if not acc:
-        err = "الرقم أو الرقم السري غلط"
+        err = bad_cred
     elif acc["locked_until"] and acc["locked_until"] > now:
         err = "محاولات كتير غلط — استنى ٥ دقايق وجرب تاني"
     elif acc["status"] == "suspended":
         err = "الحساب موقوف — كلّم المكتب"
-    elif not verify_pin(pin, acc["pin_hash"]):
+    elif by_email and not (acc["pwd_hash"] or "").strip():
+        err = "الحساب ده لسه مالوش باسورد — ادخل بالرقم والرقم السري، وبعدها ظبّط باسوردك"
+    elif (not by_email) and not verify_pin(pin, acc["pin_hash"]):
         fails = int(acc["failed_count"] or 0) + 1
         lock = None
         if fails >= PIN_ATTEMPTS:
@@ -1751,11 +1803,15 @@ def client_login():
         with conn:
             conn.execute("UPDATE accounts SET failed_count=?, locked_until=? WHERE id=?",
                          (fails, lock, acc["id"]))
-        err = "الرقم أو الرقم السري غلط"
+        err = bad_cred
+
+    if by_email and acc and not err and not verify_pwd(pwd, acc["pwd_hash"] or ""):
+        err = bad_cred
 
     if err:
         return render_template("client_login.html", st=st, error=err,
-                               phone=request.form.get("phone", "") or remembered, active="client")
+                               phone=request.form.get("phone", "") or remembered,
+                               email=email, mode="email" if by_email else "pin", active="client")
 
     with conn:
         conn.execute("UPDATE accounts SET failed_count=0, locked_until=NULL, last_login_at=? WHERE id=?",
@@ -1908,6 +1964,39 @@ def client_settings_password():
             conn.execute("UPDATE accounts SET pin_hash=? WHERE id=?", (hash_pin(new), acc["id"]))
         flash("الرقم السري اتغير — استخدمه في الدخول بعد كده", "ok")
     return redirect(url_for("client_settings") + "#password")
+
+
+@app.route("/client/settings/email", methods=["POST"])
+def client_settings_email():
+    """العميل القديم بيظبّط إيميل وباسورد يدخل بيهم زي المكتب."""
+    acc = current_account()
+    email = (request.form.get("email") or "").strip()
+    en = norm_email(email)
+    pwd = (request.form.get("pwd") or "").strip()
+    pwd2 = (request.form.get("pwd2") or "").strip()
+    if not acc:
+        flash("ادخل بحسابك الأول", "err")
+        return redirect(url_for("client_login"))
+    if not (en and "@" in en and "." in en.split("@")[-1] and len(en) >= 6):
+        flash("اكتب إيميل صحيح", "err")
+        return redirect(url_for("client_settings") + "#email")
+    if len(pwd) < 6:
+        flash("الباسورد لازم ٦ حروف أو أرقام على الأقل", "err")
+        return redirect(url_for("client_settings") + "#email")
+    if pwd != pwd2:
+        flash("الباسوردين مش زي بعض", "err")
+        return redirect(url_for("client_settings") + "#email")
+    conn = get_conn()
+    other = conn.execute("SELECT id FROM accounts WHERE email_norm=? AND id<>?",
+                         (en, acc["id"])).fetchone()
+    if other:
+        flash("الإيميل ده متسجل بحساب تاني", "err")
+        return redirect(url_for("client_settings") + "#email")
+    with conn:
+        conn.execute("UPDATE accounts SET email=?, email_norm=?, pwd_hash=? WHERE id=?",
+                     (email, en, hash_pwd(pwd), acc["id"]))
+    flash("تم — تقدر تدخل بالإيميل والباسورد من دلوقتي", "ok")
+    return redirect(url_for("client_settings") + "#email")
 
 
 @app.route("/client/account")
@@ -2179,6 +2268,26 @@ def account_reset_pin(aid):
             "UPDATE accounts SET pin_hash=?, failed_count=0, locked_until=NULL WHERE id=?",
             (hash_pin(pin), aid))
     flash("تم تغيير الرقم السري — قول للعميل الرقم الجديد", "ok")
+    return redirect(url_for("accounts_page"))
+
+
+@app.route("/accounts/<int:aid>/password", methods=["POST"])
+def account_set_password(aid):
+    """المكتب بيعمل باسورد جديد للعميل اللي نسيه — من غير أي إيميلات."""
+    pwd = (request.form.get("pwd") or "").strip()
+    if len(pwd) < 6:
+        flash("الباسورد لازم ٦ حروف أو أرقام على الأقل", "err")
+        return redirect(url_for("accounts_page"))
+    conn = get_conn()
+    acc = conn.execute("SELECT * FROM accounts WHERE id=?", (aid,)).fetchone()
+    if not acc:
+        flash("الحساب مش موجود", "err")
+        return redirect(url_for("accounts_page"))
+    with conn:
+        conn.execute(
+            "UPDATE accounts SET pwd_hash=?, failed_count=0, locked_until=NULL WHERE id=?",
+            (hash_pwd(pwd), aid))
+    flash("تم تعيين باسورد جديد — قول للعميل الباسورد الجديد", "ok")
     return redirect(url_for("accounts_page"))
 
 

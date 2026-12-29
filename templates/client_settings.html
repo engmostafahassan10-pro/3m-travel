@@ -31,6 +31,37 @@
     </div>
   </section>
 
+  <section class="set-card" id="email">
+    <div class="set-head">
+      <span class="set-ic"><svg class="ic"><use href="#i-user"/></svg></span>
+      <div class="set-txt">
+        <strong>الإيميل والباسورد</strong>
+        <small>تدخل بيهم من أي جهاز — زي حساب المكتب</small>
+      </div>
+    </div>
+    {% if account %}
+    <form class="set-form" method="post" action="{{ url_for('client_settings_email') }}">
+      <label class="fld">
+        <span>الإيميل</span>
+        <input type="email" name="email" inputmode="email" autocomplete="email"
+               value="{{ account.email or '' }}" placeholder="name@gmail.com" required>
+      </label>
+      <label class="fld">
+        <span>الباسورد{% if account.pwd_hash %} الجديد{% endif %}</span>
+        <input type="password" name="pwd" autocomplete="new-password" minlength="6" placeholder="٦ حروف أو أرقام" required>
+      </label>
+      <label class="fld">
+        <span>أعد كتابة الباسورد</span>
+        <input type="password" name="pwd2" autocomplete="new-password" minlength="6" required>
+      </label>
+      <button class="set-btn solid" type="submit">احفظ الإيميل والباسورد</button>
+    </form>
+    {% else %}
+    <p class="set-note">محتاج تدخل بحسابك الأول.</p>
+    <a class="set-btn" href="{{ url_for('client_login') }}">دخول</a>
+    {% endif %}
+  </section>
+
   <section class="set-card" id="password">
     <div class="set-head">
       <span class="set-ic"><svg class="ic"><use href="#i-lock"/></svg></span>

@@ -11,7 +11,7 @@
 {% block content %}
 <div class="auth">
   <h2>تسجيل عميل جديد</h2>
-  <p class="auth-sub">اسمك ورقم الواتساب ورقم سري من ٤ أرقام — وبكده تشوف حجوزاتك وأسعارك.</p>
+  <p class="auth-sub">اسمك ورقم الواتساب وإيميلك وباسورد — وبكده تشوف حجوزاتك وأسعارك في أي وقت.</p>
 
   <form method="post" class="auth-form" novalidate>
     <label class="fl">الاسم بالكامل</label>
@@ -24,17 +24,33 @@
            autocomplete="tel" value="{{ form.get('phone', '') }}" placeholder="01xxxxxxxxx" required>
     {% if errors.phone %}<div class="err-msg">{{ errors.phone }}</div>{% endif %}
 
+    <label class="fl">الإيميل</label>
+    <input class="fi {{ 'bad' if errors.email }}" type="email" name="email" autocomplete="email"
+           inputmode="email" value="{{ form.get('email', '') }}" placeholder="name@gmail.com" required>
+    {% if errors.email %}<div class="err-msg">{{ errors.email }}</div>{% endif %}
+
+    <label class="fl">الباسورد (٦ حروف أو أرقام على الأقل)</label>
+    <input class="fi {{ 'bad' if errors.pwd }}" type="password" name="pwd" autocomplete="new-password"
+           minlength="6" placeholder="••••••" required>
+    {% if errors.pwd %}<div class="err-msg">{{ errors.pwd }}</div>{% endif %}
+
+    <label class="fl">تأكيد الباسورد</label>
+    <input class="fi {{ 'bad' if errors.pwd2 }}" type="password" name="pwd2" autocomplete="new-password"
+           minlength="6" placeholder="••••••" required>
+    {% if errors.pwd2 %}<div class="err-msg">{{ errors.pwd2 }}</div>{% endif %}
+
+    <p class="pin-hint">رقم سري ٤ أرقام <b>(اختياري)</b> — لو حبيت تدخل بيه بسرعة بعد كده من غير باسورد</p>
     <div class="pin-row">
       <div>
-        <label class="fl">الرقم السري (٤ أرقام)</label>
+        <label class="fl">الرقم السري</label>
         <input class="fi pin {{ 'bad' if errors.pin }}" type="password" name="pin" inputmode="numeric"
-               pattern="[0-9]{4}" maxlength="4" autocomplete="new-password" placeholder="••••" required>
+               pattern="[0-9]{4}" maxlength="4" autocomplete="new-password" placeholder="••••">
         {% if errors.pin %}<div class="err-msg">{{ errors.pin }}</div>{% endif %}
       </div>
       <div>
         <label class="fl">تأكيد الرقم السري</label>
         <input class="fi pin {{ 'bad' if errors.pin2 }}" type="password" name="pin2" inputmode="numeric"
-               pattern="[0-9]{4}" maxlength="4" autocomplete="new-password" placeholder="••••" required>
+               pattern="[0-9]{4}" maxlength="4" autocomplete="new-password" placeholder="••••">
         {% if errors.pin2 %}<div class="err-msg">{{ errors.pin2 }}</div>{% endif %}
       </div>
     </div>

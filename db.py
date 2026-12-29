@@ -238,6 +238,14 @@ def init_db(path: str = DB_PATH) -> None:
             accols = {r[1] for r in conn.execute("PRAGMA table_info(accounts)")}
             if "app_lock_hash" not in accols:
                 conn.execute("ALTER TABLE accounts ADD COLUMN app_lock_hash TEXT")
+            # حساب العميل بقى بإيميل وباسورد زي المكتب (والـPIN يفضل خيار دخول سريع)
+            if "email" not in accols:
+                conn.execute("ALTER TABLE accounts ADD COLUMN email TEXT")
+            if "email_norm" not in accols:
+                conn.execute("ALTER TABLE accounts ADD COLUMN email_norm TEXT")
+            if "pwd_hash" not in accols:
+                conn.execute("ALTER TABLE accounts ADD COLUMN pwd_hash TEXT")
+            conn.execute("CREATE UNIQUE INDEX IF NOT EXISTS idx_accounts_email ON accounts(email_norm)")
         except Exception:
             pass
         # ترقية قواعد البيانات القديمة: عمود الحالة

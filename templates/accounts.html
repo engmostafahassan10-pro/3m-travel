@@ -74,6 +74,14 @@
                   <button class="btn btn-danger btn-sm" type="submit"><svg class="ic ic-sm"><use href="#i-trash"/></svg>حذف الحساب</button>
                 </form>
                 <details class="pin-reset">
+                  <summary>باسورد جديد</summary>
+                  <form method="post" action="{{ url_for('account_set_password', aid=a.id) }}">
+                    <input name="pwd" type="text" minlength="6" placeholder="باسورد ٦+ حروف" required
+                           style="width:150px;padding:7px 10px;border:1px solid #DDE8F3;border-radius:10px;font:inherit;text-align:center">
+                    <button class="btn btn-soft btn-sm" type="submit">تعيين</button>
+                  </form>
+                </details>
+                <details class="pin-reset">
                   <summary>رقم سري جديد</summary>
                   <form method="post" action="{{ url_for('account_reset_pin', aid=a.id) }}">
                     <input name="pin" inputmode="numeric" maxlength="4" placeholder="٤ أرقام" required

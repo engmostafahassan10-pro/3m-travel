@@ -53,6 +53,15 @@
         {% endfor %}
         </tbody>
       </table>
+      {% if total_count and total_count > shown %}
+      <div style="display:flex;justify-content:center;padding:14px 0 4px">
+        <a class="btn btn-ghost" href="{{ url_for('bookings', status=status or None, q=q or None, limit=shown + 100) }}">
+          عرض المزيد ({{ shown|ar }} من {{ total_count|ar }})
+        </a>
+      </div>
+      {% elif total_count and shown > 100 %}
+      <div style="text-align:center;padding:10px 0;color:#6C8098;font-size:13px">دي كل الحجوزات ({{ total_count|ar }})</div>
+      {% endif %}
     </div>
     {% else %}
     <div class="empty">

@@ -24,6 +24,18 @@
 <div class="lead">
   <h2>أهلاً {{ acc.name.split()[0] }}</h2>
   <p>ده ملخص حجوزاتك وطلباتك مع {{ settings.company_ar }}.</p>
+  {% if not (acc.pwd_hash or '').strip() %}
+  <p class="auth-note" style="margin-top:10px">
+    حسابك لسه بالرقم السري. عايز تدخل بالإيميل والباسورد؟ ظبّطهم من
+    <a href="{{ url_for('client_settings') }}">الإعدادات</a>.
+  </p>
+  {% endif %}
+  <p class="auth-note" style="margin-top:10px">
+    <svg class="ic"><use href="#i-lock"/></svg>
+    نسيت الباسورد؟ كلّم المكتب على واتساب
+    {% if settings.phone1 %}<a href="https://wa.me/{{ settings.phone1 }}" target="_blank" rel="noopener" dir="ltr">{{ settings.phone1 }}</a>{% endif %}
+    وهو بيعملك باسورد جديد.
+  </p>
 </div>
 
 <div class="tiles">
