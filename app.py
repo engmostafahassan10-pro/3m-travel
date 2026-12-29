@@ -44,7 +44,7 @@ os.makedirs(OUT_DIR, exist_ok=True)
 
 app = Flask(__name__)
 
-ASSET_VERSION = "20261228-12"   # بيتغير مع كل نشر عشان الكاش يتبطل
+ASSET_VERSION = "20261228-13"   # بيتغير مع كل نشر عشان الكاش يتبطل
 APP_VERSION = "1.1.0"           # رقم الإصدار اللي بيشوفه العميل جوه التطبيق
 
 
@@ -1506,6 +1506,8 @@ _BACKUP_THREAD = {"started": False}
 
 
 def _backup_loop():
+    # مهلة في الأول: ما نبدأش نسخة ثقيلة في نفس لحظة الريلود وقت ما الزوار بيدخلوا
+    time.sleep(180)
     while True:
         try:
             with app.app_context():
@@ -1535,8 +1537,9 @@ def _run_auto_backup_bg():
         return
     _AUTO_BACKUP_RUN["running"] = True
     try:
-        backupmod.auto_backup_if_due(get_conn, settings, _poster_dir, BASE_DIR,
-                                     dbm.DATA_DIR)
+        with app.app_context():   # الثريد مالهوش سياق طلب، فلازم نبني واحد
+            backupmod.auto_backup_if_due(get_conn, settings, _poster_dir, BASE_DIR,
+                                         dbm.DATA_DIR)
     except Exception:
         try:
             app.logger.exception("auto backup failed")
