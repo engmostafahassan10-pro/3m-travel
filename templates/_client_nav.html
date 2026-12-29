@@ -4,7 +4,7 @@
   <a class="cnav-i{{ ' on' if ep == 'client' }}" href="{{ url_for('client') }}" data-nav="home">
     <svg class="ic"><use href="#i-home"/></svg><span>الرئيسية</span>
   </a>
-  <a class="cnav-i{{ ' on' if ep == 'client_issue' }}" href="{{ url_for('client') }}#programs" data-nav="programs">
+  <a class="cnav-i{{ ' on' if ep in ('client_programs', 'client_issue') }}" href="{{ url_for('client_programs') }}" data-nav="programs">
     <svg class="ic"><use href="#i-grid"/></svg><span>البرامج</span>
   </a>
   {% if account %}

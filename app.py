@@ -1784,6 +1784,13 @@ def version_json():
     return resp
 
 
+@app.route("/client/programs")
+def client_programs():
+    """تاب البرامج: القائمة الكاملة (البوسترات) — الرئيسية بقت كارت واحد بس."""
+    sections = [s for s in _program_sections(status="متاح") if s["count"]]
+    return render_template("client_programs.html", sections=sections, active="client")
+
+
 @app.route("/client/settings")
 def client_settings():
     """شاشة إعدادات العميل: اللغة، الوضع الليلي، كلمة السر، التحديث، الإصدار."""

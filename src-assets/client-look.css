@@ -641,3 +641,15 @@ html[data-theme="dark"] .upd-ic{ background:rgba(201,162,39,.16); color:var(--ck
 html[data-theme="dark"] .upd-btn{ background:#1B3448; border-color:#22374B; color:#EAF1F8; }
 html[data-theme="dark"] .upd-btn.solid{ background:var(--ck-gold); border-color:var(--ck-gold); color:#20190A; }
 html[data-theme="dark"] .upd-btn.ghost{ background:transparent; border-color:transparent; color:#9FB2C4; }
+
+/* زرار «كل البرامج» تحت كارت الرئيسية */
+.all-programs{
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  margin:12px 0 4px; padding:13px 16px; border-radius:16px;
+  background:var(--ck-navy); color:#fff !important; text-decoration:none !important;
+  font-size:14.5px; font-weight:700; box-shadow:0 12px 26px -20px rgba(11,60,107,.8);
+  -webkit-tap-highlight-color:transparent;
+}
+.all-programs .ic{ width:18px; height:18px; stroke:currentColor; fill:none; stroke-width:1.9; stroke-linecap:round; stroke-linejoin:round; }
+.all-programs:active{ transform:scale(.99); }
+html[data-theme="dark"] .all-programs{ background:var(--ck-gold); color:#20190A !important; }

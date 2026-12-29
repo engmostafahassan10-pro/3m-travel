@@ -968,4 +968,5 @@ EN.update({
     "الرقم السري اتغير — استخدمه في الدخول بعد كده":
         "Password changed — use it the next time you sign in",
     "ادخل بحسابك الأول عشان تغير كلمة السر": "Sign in first to change your password",
+    "كل البرامج": "All programs",
 })

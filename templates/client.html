@@ -81,8 +81,10 @@
     {% endif %}
   </div>
 
+  {# الرئيسية: كارت واحد لأحدث برنامج + زرار «كل البرامج» — القائمة الكاملة في تاب البرامج #}
   <div class="plist" id="programs">
-  {% for s in sections %}
+  {% if sections %}
+    {% set s = sections[0] %}
     <a class="plist-card" href="{{ url_for('client_issue', pid=s.poster_id) }}">
       {% if s.poster_id %}
       <img class="plist-card-thumb" src="{{ url_for('client_thumb', pid=s.poster_id, w=140) }}" alt="" loading="lazy" decoding="async" width="72" height="72">
@@ -93,8 +95,12 @@
       </span>
       <span class="plist-card-go" aria-hidden="true">‹</span>
     </a>
-  {% endfor %}
+  {% endif %}
   </div>
+  <a class="all-programs" href="{{ url_for('client_programs') }}">
+    <span data-i18n="client.allPrograms">كل البرامج</span>
+    <svg class="ic"><use href="#i-grid"/></svg>
+  </a>
 
   <details class="terms">
     <summary data-i18n="client.terms">الشروط والمستندات المطلوبة</summary>

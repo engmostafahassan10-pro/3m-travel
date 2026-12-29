@@ -1,0 +1,12 @@
+{% extends 'client_base.html' %}
+{% block title %}كل البرامج{% endblock %}
+{% block screen_title %}كل البرامج{% endblock %}
+
+{% block content %}
+  <div class="lead">
+    <h2 data-i18n="client.allPrograms">كل البرامج</h2>
+    <p data-i18n="client.lead">اختار البوستر، وبعدها تشوف برامجه وأسعاره · السعر للفرد في الغرفة</p>
+  </div>
+
+  {% include '_client_programs.html' %}
+{% endblock %}
