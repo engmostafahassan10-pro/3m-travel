@@ -22,20 +22,9 @@ def log(*a):
     print("[native-patch]", *a)
 
 
-# 1) شاشة الإقلاع: امسح الصور القديمة (أبيض / #111111) وحط النسخ الكحلية
-removed = 0
-for p in glob.glob(os.path.join(RES, "drawable*", "*splash*.png")):
-    os.remove(p)
-    removed += 1
-
-copied = 0
-for src in sorted(glob.glob(os.path.join(HERE, "native", "splash", "*", "splash.png"))):
-    folder = os.path.basename(os.path.dirname(src))
-    dst_dir = os.path.join(RES, folder)
-    os.makedirs(dst_dir, exist_ok=True)
-    shutil.copyfile(src, os.path.join(dst_dir, "splash.png"))
-    copied += 1
-log("splash: removed", removed, "copied", copied)
+# 1) شاشة الإقلاع: بتتولّد من assets/splash.png و assets/splash-dark.png
+#    عن طريق `npx @capacitor/assets generate` — كحلي + اللوجو في الوضعين.
+#    (مفيش لمس لصور res هنا عشان مايحصلش تعارض موارد مكررة)
 
 # 2) اللون الكحلي في colors.xml
 cpath = os.path.join(RES, "values", "colors.xml")
